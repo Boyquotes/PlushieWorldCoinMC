@@ -52,9 +52,9 @@ export const PRICE_BOXES: readonly PriceBoxBlock[] = [
   { symbol: 'TRX', name: 'TRON', linksFacing: 1, position: [-23.5, 1.5, 6], size: [3, 3, 3], color: SAND },
 ];
 
-/** A rank pole is this wide (its sign) and high, and this far from its box. */
+/** A rank pole is this wide (its sign), this high (its sign is over the box), and this far from its box. */
 const RANK_POLE_WIDTH = 1.1;
-const RANK_POLE_HEIGHT = 3.2;
+const RANK_POLE_HEIGHT = 4.8;
 const RANK_POLE_GAP = 0.5;
 
 /** The rank's pole, beside its box: across from the links, at the front so that the box does not hide it. */
