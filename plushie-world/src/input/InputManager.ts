@@ -25,6 +25,9 @@ export class InputManager {
   /** Where the mouse points on the screen, from -1 to 1 (up and right): its middle once the mouse is captured. */
   readonly pointer = new Vector2();
 
+  /** False where there is no mouse to capture. */
+  capturesMouse = !IS_TOUCH;
+
   private readonly element: HTMLElement;
   private enabled = false;
   private readonly held = new Set<string>();
@@ -69,7 +72,7 @@ export class InputManager {
 
   /** Hides the pointer and turns the view with it; the browser may refuse (it needs a recent click). */
   private captureMouse() {
-    if (IS_TOUCH || !this.enabled) return;
+    if (!this.capturesMouse || !this.enabled) return;
     Promise.resolve(this.element.requestPointerLock()).catch(() => {});
   }
 
@@ -87,7 +90,7 @@ export class InputManager {
 
   /** On a touch screen: like `move`, up to a length of 1. */
   setStick(x: number, y: number) {
-    this.stick = { x, y };
+    this.stick = this.enabled ? { x, y } : { x: 0, y: 0 };
   }
 
   /** As if its key was pressed, until `release`. */

@@ -14,7 +14,6 @@ const WHITE = '#ffffff';
 /** The desk in the middle of the world, with a sign on it that says what it is for. */
 export class Kiosk {
   private readonly meshes: THREE.Mesh[];
-  private readonly raycaster = new THREE.Raycaster();
 
   constructor(scene: THREE.Scene, physics: PhysicsSystem) {
     const { position, size, color } = KIOSK;
@@ -35,10 +34,9 @@ export class Kiosk {
     physics.addFixedBox(new THREE.Vector3(...position), new THREE.Vector3(...size));
   }
 
-  /** Whether a point of the screen (from -1 to 1) is on it. */
-  isAt(pointer: THREE.Vector2, camera: THREE.Camera): boolean {
-    this.raycaster.setFromCamera(pointer, camera);
-    return this.raycaster.intersectObjects(this.meshes, false).length > 0;
+  /** Whether a ray meets it. */
+  isAt(raycaster: THREE.Raycaster): boolean {
+    return raycaster.intersectObjects(this.meshes, false).length > 0;
   }
 
   isNear(feet: THREE.Vector3): boolean {

@@ -1,21 +1,6 @@
 import { byId } from '../ui/dom.ts';
 import { bindHudButton, labelHudButton } from '../ui/hudButton.ts';
-import { PRICE_BOXES } from '../world/layout.ts';
-import { searchBoxes } from './search.ts';
-
-const LETTERS = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'];
-const ERASE = '⌫';
-const MAX_LENGTH = 12;
-
-export interface KioskEvents {
-  /** The panel opened: the keys are its own. */
-  onOpen: () => void;
-  onClose: () => void;
-  /** A crypto was chosen. */
-  onChoose: (symbol: string) => void;
-  /** The box that came is to go. */
-  onRemove: () => void;
-}
+import { EMPTY_TEXT, ERASE, KEYS, KioskSearch, NO_RESULT, type KioskEvents } from './KioskSearch.ts';
 
 /** The kiosk's screen: a keyboard to click (the real one works too), and the cryptos found. */
 export class KioskPanel {
@@ -25,11 +10,11 @@ export class KioskPanel {
   private readonly results = byId('kiosk-results');
   private readonly removeButton = byId<HTMLButtonElement>('kiosk-remove');
   private readonly events: KioskEvents;
-  private text = '';
+  private search = new KioskSearch();
 
   constructor(events: KioskEvents) {
     this.events = events;
-    const keys = [...LETTERS, ERASE].map((label) => createButton(label, () => this.press(label)));
+    const keys = KEYS.map((label) => createButton(label, () => this.press(label)));
     byId('kiosk-keys').append(...keys);
     const closeButton = byId<HTMLButtonElement>('kiosk-close');
     labelHudButton(closeButton, 'Close', '(Esc)');
@@ -62,11 +47,13 @@ export class KioskPanel {
     if (this.isOpen) return;
     this.root.hidden = false;
     this.openButton.hidden = true;
-    this.setText('');
+    this.search = new KioskSearch();
+    this.show();
     this.events.onOpen();
   }
 
-  private close() {
+  close() {
+    if (!this.isOpen) return;
     this.root.hidden = true;
     this.events.onClose();
   }
@@ -84,7 +71,7 @@ export class KioskPanel {
     if (event.key === 'Escape') this.close();
     else if (event.key === 'Backspace') this.press(ERASE);
     else if (event.key === 'Enter' && !event.repeat) this.pressEnter();
-    else if (LETTERS.includes(event.key.toUpperCase())) this.press(event.key.toUpperCase());
+    else if (KEYS.includes(event.key.toUpperCase())) this.press(event.key.toUpperCase());
   }
 
   /** The button reached with Tab, or else the first crypto found. */
@@ -95,17 +82,17 @@ export class KioskPanel {
   }
 
   private press(key: string) {
-    this.setText(key === ERASE ? this.text.slice(0, -1) : (this.text + key).slice(0, MAX_LENGTH));
+    this.search.press(key);
+    this.show();
   }
 
-  private setText(text: string) {
-    this.text = text;
-    this.typed.textContent = text || 'Type a name or a symbol';
-    const buttons = searchBoxes(text, PRICE_BOXES).map(({ symbol, name }) =>
+  private show() {
+    this.typed.textContent = this.search.text || EMPTY_TEXT;
+    const buttons = this.search.results.map(({ symbol, name }) =>
       createButton(`${symbol} · ${name}`, () => this.choose(symbol))
     );
     if (buttons.length) this.results.replaceChildren(...buttons);
-    else this.results.replaceChildren('No box with this name');
+    else this.results.replaceChildren(NO_RESULT);
   }
 }
 

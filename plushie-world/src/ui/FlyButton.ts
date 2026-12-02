@@ -6,19 +6,25 @@ const FLY_KEY = 'f';
 /** Turns flying on and off, with a button or a key, during a debug game. */
 export class FlyButton {
   private readonly button = byId<HTMLButtonElement>('hud-fly');
+  private readonly onChange: (flying: boolean) => void;
   private flying = false;
 
   constructor(onChange: (flying: boolean) => void) {
     this.apply();
-    bindHudButton(this.button, FLY_KEY, () => {
-      this.flying = !this.flying;
-      this.apply();
-      onChange(this.flying);
-    });
+    this.onChange = onChange;
+    bindHudButton(this.button, FLY_KEY, () => this.toggle());
   }
 
   show() {
     this.button.hidden = false;
+  }
+
+  /** Out of a debug game, nothing. */
+  toggle() {
+    if (this.button.hidden) return;
+    this.flying = !this.flying;
+    this.apply();
+    this.onChange(this.flying);
   }
 
   private apply() {

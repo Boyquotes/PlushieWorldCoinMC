@@ -1,8 +1,9 @@
-// Production server: the built game (dist/) and the multiplayer relay, on one port.
+// Production server: the built game (dist/), the multiplayer relay, and plushie-api's answers, on one port.
 import { createReadStream } from 'node:fs';
 import { stat } from 'node:fs/promises';
 import { createServer } from 'node:http';
 import { extname, join, resolve, sep } from 'node:path';
+import { answerFromApi, isApiRequest } from './apiProxy.ts';
 import { createRelay } from './relay.ts';
 
 const PORT = Number(process.env.PORT ?? 8090);
@@ -29,7 +30,9 @@ async function findFile(url: string): Promise<string | null> {
 }
 
 const server = createServer(async (request, response) => {
-  const file = await findFile(request.url ?? '/');
+  const url = request.url ?? '/';
+  if (isApiRequest(url)) return answerFromApi(url, response);
+  const file = await findFile(url);
   if (!file) {
     response.writeHead(404, { 'Content-Type': 'text/plain' }).end('Not found');
     return;

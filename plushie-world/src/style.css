@@ -454,3 +454,7 @@ body {
     grid-area: 3 / 2;
   }
 }
+
+.touch #menu-vr {
+  display: block;
+}

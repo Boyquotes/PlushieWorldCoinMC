@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Starts plushie-api (prices) and plushie-world (the game) together. Ctrl+C stops both.
-# With --lan, the phones, tablets, and computers of the same network can play too.
+# With --lan, the phones, tablets, and computers of the same network can play too. With --https as well (it implies
+# --lan), so can VR headsets: they need a secure page.
 set -euo pipefail
 # Each program gets its own process group: stopping one also stops what it started, and nothing else.
 set -m
@@ -13,6 +14,8 @@ GAME_PORT=5180
 API_PID=''
 LAN_IP=''
 GAME_PID=''
+GAME_SCHEME=http
+CERT_DIR="$ROOT/.certificate"
 
 fail() {
   echo "Error: $*" >&2
@@ -65,23 +68,35 @@ find_lan_ip() {
   node -p "Object.values(os.networkInterfaces()).flat().find((a) => a.family === 'IPv4' && !a.internal)?.address ?? ''"
 }
 
+# A certificate for this computer's addresses of now; browsers warn about it, as this computer made it itself.
+make_certificate() {
+  mkdir -p "$CERT_DIR"
+  export TLS_CERT="$CERT_DIR/game.pem" TLS_KEY="$CERT_DIR/game-key.pem"
+  openssl req -x509 -newkey rsa:2048 -nodes -days 365 -subj '/CN=Plushie World' \
+    -addext "subjectAltName=DNS:localhost,IP:127.0.0.1,IP:$LAN_IP" \
+    -keyout "$TLS_KEY" -out "$TLS_CERT" 2>/dev/null || fail 'the certificate could not be made (openssl).'
+  chmod 600 "$TLS_KEY"
+}
+
 command -v node >/dev/null || fail 'Node is missing: install version 22.18 or newer.'
 [[ -f "$API_ENV" ]] || fail "plushie-api/.env is missing: copy plushie-api/.env.example to it and put your key in."
 API_PORT="$(env_value PORT)"
 [[ -n "$API_PORT" ]] || fail 'PORT is missing in plushie-api/.env.'
 
 GAME_OPTIONS=(--strictPort --port "$GAME_PORT")
-if [[ "${1:-}" == --lan ]]; then
+for option in "$@"; do
+  case "$option" in
+    --lan) ;;
+    --https) GAME_SCHEME=https ;;
+    *) fail "unknown option: $option (there are --lan and --https)." ;;
+  esac
   LAN_IP="$(find_lan_ip)"
   [[ -n "$LAN_IP" ]] || fail 'this computer is on no network.'
-  # These win over plushie-api's .env.
-  export HOST=0.0.0.0
-  CORS_ORIGINS="$(env_value CORS_ORIGINS),http://$LAN_IP:$GAME_PORT"
-  export CORS_ORIGINS
-  GAME_OPTIONS+=(--host)
-elif [[ -n "${1:-}" ]]; then
-  fail "unknown option: $1 (there is only --lan)."
-fi
+done
+[[ -z "$LAN_IP" ]] || GAME_OPTIONS+=(--host)
+[[ "$GAME_SCHEME" == http ]] || make_certificate
+# The game's server gives the API's answers: only this computer asks the API.
+export API_URL="http://127.0.0.1:$API_PORT"
 
 install_if_missing "$API_DIR" nest
 install_if_missing "$GAME_DIR" vite
@@ -100,8 +115,8 @@ GAME_PID=$!
 wait_for_port "$API_PID" "$API_PORT" 'The API'
 wait_for_port "$GAME_PID" "$GAME_PORT" 'The game'
 echo
-echo "Game:  http://localhost:$GAME_PORT"
-[[ -z "$LAN_IP" ]] || echo "Other devices of the network: http://$LAN_IP:$GAME_PORT"
+echo "Game:  $GAME_SCHEME://localhost:$GAME_PORT"
+[[ -z "$LAN_IP" ]] || echo "Other devices of the network: $GAME_SCHEME://$LAN_IP:$GAME_PORT"
 echo "API:   http://127.0.0.1:$API_PORT/status"
 echo 'Ctrl+C stops both.'
 

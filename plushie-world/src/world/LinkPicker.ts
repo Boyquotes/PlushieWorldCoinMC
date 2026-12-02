@@ -8,13 +8,12 @@ const REACH = 12;
 /** The board stands a little out of its box, whose surface must not hide it. */
 const SURFACE_MARGIN = 0.2;
 
-/** Finds the link the player aims at, with the mouse's pointer or the middle of the screen. */
+/** Finds the link the player aims at. */
 export class LinkPicker {
   private readonly panels: readonly LinkPanel[];
   private readonly physics: PhysicsSystem;
   /** A copy of a panel's stand. */
   private clone: { object: THREE.Object3D; panel: LinkPanel } | null = null;
-  private readonly raycaster = new THREE.Raycaster();
 
   constructor(panels: readonly LinkPanel[], physics: PhysicsSystem) {
     this.panels = panels;
@@ -26,20 +25,18 @@ export class LinkPicker {
     this.clone = clone;
   }
 
-  /** Also lights up its button. `pointer`: on the screen, from -1 to 1. */
-  pick(pointer: THREE.Vector2, camera: THREE.Camera, player: THREE.Vector3): Link | null {
-    const found = this.find(pointer, camera, player);
+  /** Also lights up its button. */
+  pick(raycaster: THREE.Raycaster, player: THREE.Vector3): Link | null {
+    const found = this.find(raycaster, player);
     for (const panel of this.panels) panel.setAimed(panel === found?.panel ? found.link : null);
     return found?.link ?? null;
   }
 
-  private find(pointer: THREE.Vector2, camera: THREE.Camera, player: THREE.Vector3) {
-    this.raycaster.setFromCamera(pointer, camera);
-    this.raycaster.camera = camera;
+  private find(raycaster: THREE.Raycaster, player: THREE.Vector3) {
     const targets: THREE.Object3D[] = this.panels.map(({ mesh }) => mesh);
     if (this.clone) targets.push(this.clone.object);
-    const [hit] = this.raycaster.intersectObjects(targets);
-    if (!hit || hit.point.distanceTo(player) > REACH || this.isHidden(hit.distance)) return null;
+    const [hit] = raycaster.intersectObjects(targets);
+    if (!hit || hit.point.distanceTo(player) > REACH || this.isHidden(raycaster.ray, hit.distance)) return null;
     const inClone = hit.object.name === LINK_PANEL ? this.clone?.panel : undefined;
     const panel = this.panels.find(({ mesh }) => mesh === hit.object) ?? inClone;
     const link = panel?.linkAt(hit);
@@ -47,8 +44,7 @@ export class LinkPicker {
   }
 
   /** Something solid stands before that distance along the ray. */
-  private isHidden(distance: number): boolean {
-    const { origin, direction } = this.raycaster.ray;
+  private isHidden({ origin, direction }: THREE.Ray, distance: number): boolean {
     return this.physics.raycastWorld(origin, direction, distance - SURFACE_MARGIN) !== null;
   }
 }

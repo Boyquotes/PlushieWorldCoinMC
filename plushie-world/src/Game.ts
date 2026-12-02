@@ -12,6 +12,7 @@ import { TouchControls } from './input/TouchControls.ts';
 import { CoinClone } from './kiosk/CoinClone.ts';
 import { Kiosk } from './kiosk/Kiosk.ts';
 import { KioskPanel } from './kiosk/KioskPanel.ts';
+import type { KioskEvents } from './kiosk/KioskSearch.ts';
 import type { Link } from './market/links.ts';
 import type { NetworkManager } from './network/NetworkManager.ts';
 import { PoseSender } from './network/PoseSender.ts';
@@ -30,6 +31,10 @@ import { CoinStand } from './world/CoinStand.ts';
 import { PRICE_BOXES, SPAWN } from './world/layout.ts';
 import { LinkPicker } from './world/LinkPicker.ts';
 import { buildWorld } from './world/World.ts';
+import { VrButton } from './vr/VrButton.ts';
+import { VrHud } from './vr/VrHud.ts';
+import { VrKiosk } from './vr/VrKiosk.ts';
+import { VrMode } from './vr/VrMode.ts';
 
 /** The physics runs at this rate whatever the screen's, so everyone jumps as high. */
 const STEP = 1 / 60;
@@ -43,6 +48,9 @@ const FALL_LIMIT = -20;
 const ALONE_ID = 'alone';
 /** Players appear up to this far from the spawn point, so that they do not all stand in one place. */
 const SPAWN_SPREAD = 2;
+
+/** The VR laser's, on nothing. */
+const LASER_LENGTH = 10;
 
 const UP = new THREE.Vector3(0, 1, 0);
 
@@ -69,6 +77,12 @@ export class Game {
   private readonly kiosk: Kiosk;
   private readonly kioskPanel: KioskPanel;
   private coinClone: CoinClone | null = null;
+  private readonly vr: VrMode;
+  private readonly vrHud: VrHud;
+  private readonly vrKiosk: VrKiosk;
+  /** Where the player points: with the mouse, the middle of the screen, or a VR controller. */
+  private readonly raycaster = new THREE.Raycaster();
+  private debug = false;
   private readonly sounds = new Sounds();
   private readonly coinField: CoinField;
   private readonly hunt: CoinHunt;
@@ -108,13 +122,25 @@ export class Game {
     this.coinStands = PRICE_BOXES.map((block) => new CoinStand(this.scene, physics, block));
     this.linkPicker = new LinkPicker(this.coinStands.map(({ linkPanel }) => linkPanel), physics);
     this.kiosk = new Kiosk(this.scene, physics);
-    this.kioskPanel = new KioskPanel({
+    const kioskEvents: KioskEvents = {
       onOpen: () => this.input.disable(),
       onClose: () => this.input.enable(),
       onChoose: (symbol) => this.chooseBox(symbol),
       onRemove: () => this.chooseBox(null),
-    });
+    };
+    this.kioskPanel = new KioskPanel(kioskEvents);
     this.input.onClick = () => this.openAimedLink() || this.openAimedKiosk();
+
+    this.vr = new VrMode(this.renderer, this.scene, this.orbit.camera, this.input, {
+      onStart: () => this.enterVr(),
+      onEnd: () => this.leaveVr(),
+      onSelect: () => this.pressInVr(),
+      onTurn: (angle) => (this.orbit.yaw += angle),
+      onFly: () => this.flyButton.toggle(),
+    });
+    this.vrHud = new VrHud(this.orbit.camera);
+    this.vrKiosk = new VrKiosk(this.vr.rig, kioskEvents);
+    new VrButton(VrMode.isSupported(), () => void this.vr.toggle().catch(console.error));
 
     this.player = new PlayerController(physics, spawnPoint());
     this.previousFeet.copy(this.player.feet);
@@ -138,7 +164,7 @@ export class Game {
     this.resize();
     window.addEventListener('resize', () => this.resize());
     // The world behind the menu, until the game starts.
-    this.renderer.setAnimationLoop(() => this.frame());
+    this.renderer.setAnimationLoop((_time, xrFrame) => this.frame(xrFrame));
   }
 
   /** Starts playing: alone, or with the others of the room `network` is in. */
@@ -147,6 +173,7 @@ export class Game {
     this.nameTag = new NameTag((name && network?.self.name) || name || 'You');
     this.plushie.object.add(this.nameTag.sprite);
     this.sounds.enable();
+    this.debug = debug;
     if (debug) {
       this.fpsMeter.show();
       this.flyButton.show();
@@ -161,10 +188,18 @@ export class Game {
     this.playing = true;
   }
 
-  /** The link under the pointer, or in the middle of the screen; none behind the menu. */
+  private aim(): THREE.Raycaster {
+    const { camera } = this.orbit;
+    if (this.vr.presenting) this.vr.aim(this.raycaster);
+    else this.raycaster.setFromCamera(this.input.pointer, camera);
+    this.raycaster.camera = camera;
+    return this.raycaster;
+  }
+
+  /** The link pointed at; none behind the menu. */
   private aimedLink(): Link | null {
     if (!this.playing) return null;
-    return this.linkPicker.pick(this.input.pointer, this.orbit.camera, this.player.feet);
+    return this.linkPicker.pick(this.aim(), this.player.feet);
   }
 
   /** Whether there was a link to open. */
@@ -177,13 +212,45 @@ export class Game {
   /** Pressing the kiosk opens it, from as near as the key does. */
   private isKioskAimed(): boolean {
     const near = this.playing && this.kiosk.isNear(this.player.feet);
-    return near && this.kiosk.isAt(this.input.pointer, this.orbit.camera);
+    return near && this.kiosk.isAt(this.aim());
   }
 
   private openAimedKiosk(): boolean {
     const aimed = this.isKioskAimed();
-    if (aimed) this.kioskPanel.open();
+    if (aimed && this.vr.presenting) this.vrKiosk.open(this.vr.head);
+    else if (aimed) this.kioskPanel.open();
     return aimed;
+  }
+
+  private enterVr() {
+    this.kioskPanel.close();
+    this.input.capturesMouse = false;
+    document.exitPointerLock?.();
+  }
+
+  private leaveVr() {
+    if (this.vrKiosk.isOpen) this.vrKiosk.close();
+    this.vrHud.hide();
+    this.input.capturesMouse = !IS_TOUCH;
+    this.showSelf(true);
+    this.resize();
+  }
+
+  /** The trigger: a key of the kiosk's keyboard, a link, or the kiosk. */
+  private pressInVr() {
+    if (!this.vrKiosk.isOpen) {
+      // The page that opens can only be seen out of VR.
+      if (this.openAimedLink()) void this.vr.leave();
+      else this.openAimedKiosk();
+      return;
+    }
+    this.vrKiosk.aim(this.aim());
+    this.vrKiosk.press();
+  }
+
+  /** The player's own plushie, unseen when they see through its eyes. */
+  private showSelf(shown: boolean) {
+    this.plushie.object.visible = shown;
   }
 
   /** A player chose the box to have in the circle, or none: all those of the room see it. */
@@ -203,6 +270,7 @@ export class Game {
       this.linkPicker.setClone({ object: this.coinClone.object, panel: stand.linkPanel });
     }
     this.kioskPanel.setRemovable(this.coinClone !== null);
+    this.vrKiosk.setRemovable(this.coinClone !== null);
   }
 
   private connect(network: NetworkManager) {
@@ -271,10 +339,12 @@ export class Game {
     this.sounds.victory();
   }
 
-  private frame() {
+  /** `xrFrame`: in VR only. */
+  private frame(xrFrame?: XRFrame) {
     const elapsed = this.clock.getDelta();
     this.fpsMeter.update(elapsed);
     const deltaTime = Math.min(elapsed, MAX_FRAME_TIME);
+    if (this.vr.presenting) this.vr.readControllers();
     if (this.playing) this.stepPlayer(deltaTime);
 
     const feet = this.previousFeet.clone().lerp(this.player.feet, this.unstepped / STEP);
@@ -290,9 +360,29 @@ export class Game {
     this.confetti.update(deltaTime, feet);
     this.sendPose(deltaTime);
 
-    this.orbit.update(deltaTime, feet, this.physics);
-    this.renderer.domElement.style.cursor = this.aimedLink() || this.isKioskAimed() ? 'pointer' : '';
+    if (xrFrame && this.vr.presenting) {
+      this.updateVr(deltaTime, xrFrame, feet);
+    } else {
+      this.orbit.update(deltaTime, feet, this.physics);
+      this.renderer.domElement.style.cursor = this.aimedLink() || this.isKioskAimed() ? 'pointer' : '';
+    }
     this.renderer.render(this.scene, this.orbit.camera);
+  }
+
+  private updateVr(deltaTime: number, xrFrame: XRFrame, feet: THREE.Vector3) {
+    this.vr.update(deltaTime, xrFrame, feet, this.orbit.yaw, this.physics);
+    this.showSelf(!this.vr.firstPerson);
+    // The keyboard must not be hidden behind the wrist.
+    this.vrHud.update(this.hud.text, this.debug, this.vrKiosk.isOpen ? null : this.vr.hand('left'));
+    const raycaster = this.aim();
+    const { origin, direction } = raycaster.ray;
+    const wall = this.physics.raycastWorld(origin, direction, LASER_LENGTH)?.distance ?? LASER_LENGTH;
+    if (this.vrKiosk.isOpen) {
+      const board = this.vrKiosk.aim(raycaster);
+      this.vr.showLaser(board ?? wall, this.vrKiosk.isButtonAimed);
+    } else {
+      this.vr.showLaser(wall, this.aimedLink() !== null || this.isKioskAimed());
+    }
   }
 
   private stepPlayer(deltaTime: number) {
@@ -323,7 +413,7 @@ export class Game {
   /** The keys held, turned with the view. */
   private moveDirection(): THREE.Vector3 {
     const { x, y } = this.input.move;
-    return new THREE.Vector3(x, 0, -y).clampLength(0, 1).applyAxisAngle(UP, this.orbit.yaw);
+    return new THREE.Vector3(x, 0, -y).clampLength(0, 1).applyAxisAngle(UP, this.vr.presenting ? this.vr.headYaw : this.orbit.yaw);
   }
 
   private respawn() {
@@ -332,6 +422,8 @@ export class Game {
   }
 
   private resize() {
+    // The headset has its own size.
+    if (this.vr.presenting) return;
     this.renderer.setSize(window.innerWidth, window.innerHeight);
     this.orbit.resize(window.innerWidth / window.innerHeight);
   }

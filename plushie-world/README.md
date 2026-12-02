@@ -14,8 +14,8 @@ npm run dev          # http://localhost:5180
 The prices, links, ranks, and logos of the boxes come from `../plushie-api`: start it too (see its README). Without it, the game works and
 the boxes say they have none.
 
-To let other devices on your network join: `npm run dev -- --host`.
-For the price there too, set `HOST=0.0.0.0` in plushie-api's `.env` and add the game's address to its `CORS_ORIGINS`.
+To let other devices on your network join: `npm run dev -- --host`. The game's server asks plushie-api for them (at
+`API_URL`, http://127.0.0.1:3090 unless set).
 
 | Control                          | Action         |
 | -------------------------------- | -------------- |
@@ -47,6 +47,21 @@ The name chosen in the menu and the sound turned off are kept in the browser for
 To play together, one player creates a room and gives its code to the others: the C key copies it, or
 Esc then the button at the top of the screen. The others paste it in the menu.
 
+## VR
+
+Headsets only let secure pages (https) into VR: `../start.sh --https`, then open the address it says in the headset's
+browser (it warns about the certificate, made by this computer: go on). Start a game, then press Play in VR.
+
+| Controller           | Action                                    |
+| -------------------- | ----------------------------------------- |
+| Left stick           | Move where you look (to its edge: run)    |
+| Right stick          | Turn                                      |
+| A                    | Jump, twice: higher                       |
+| Trigger              | Press what the laser is on: links, kiosk  |
+| Right stick, pressed | From behind, or through the plushie's eyes |
+| X (debug)            | Fly: A goes up, B down                    |
+| Y                    | Center the view                           |
+
 ## Other commands
 
 ```sh
@@ -67,6 +82,7 @@ npm start            # serve dist/ and multiplayer at http://127.0.0.1:8090 (POR
 | `src/network/`     | The room's connection, and the poses players send              |
 | `src/hunt/`        | The coins, the winner, and the confetti                        |
 | `src/kiosk/`       | The desk where a copy of a box is asked for                    |
+| `src/vr/`          | The game in a headset                                          |
 | `src/audio/`       | The sounds, all made by the code                               |
 | `src/input/`       | Keyboard and mouse                                             |
 | `src/ui/`          | The menu, and the text over the game                           |

@@ -6,6 +6,13 @@ const COPY_KEY = 'c';
 /** How long the copy button says whether it worked. */
 const COPY_NOTICE_MS = 1500;
 
+export interface HudText {
+  status: string;
+  coins: string;
+  /** Empty for none. */
+  announcement: string;
+}
+
 /** The text over the game: who is here, the coins, the winner, the room's code to copy, and a hint, or the crosshair once the mouse is captured. */
 export class Hud {
   private readonly root = byId('hud');
@@ -26,6 +33,12 @@ export class Hud {
     });
     this.labelCopyButton();
     bindHudButton(this.copyButton, COPY_KEY, () => void this.copyRoomCode());
+  }
+
+  /** For those who cannot see the screen (in VR). */
+  get text(): HudText {
+    const textOf = (element: HTMLElement) => element.textContent ?? '';
+    return { status: textOf(this.status), coins: textOf(this.coins), announcement: textOf(this.announcement) };
   }
 
   show() {

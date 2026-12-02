@@ -1,4 +1,4 @@
-const API_PORT = 3090;
+import { API_PATH } from '../../shared/api.ts';
 
 /** What plushie-api answers, or null if it does not. */
 export async function getFromApi(path: string): Promise<unknown> {
@@ -10,8 +10,7 @@ export async function getFromApi(path: string): Promise<unknown> {
   }
 }
 
-/** plushie-api on the game's own machine, unless VITE_API_URL says elsewhere. */
+/** plushie-api, behind the game's own address (shared/api.ts), unless VITE_API_URL says elsewhere. */
 export function apiUrl(): string {
-  const { protocol, hostname } = window.location;
-  return import.meta.env.VITE_API_URL ?? `${protocol}//${hostname}:${API_PORT}`;
+  return import.meta.env.VITE_API_URL ?? API_PATH;
 }
