@@ -19,9 +19,9 @@ npm run dev          # http://127.0.0.1:3090
 
 | Address           | Answer                                       |
 | ----------------- | -------------------------------------------- |
-| `GET /prices/BTC` (or `ETH`, `SOL`, `BNB`, `XRP`, `DOGE`) | The price, its 24 h change, the coin's rank, and when it was read |
-| `GET /links/BTC` (or `ETH`, `SOL`, `BNB`, `XRP`, `DOGE`) | The coin's pages: website, X, Discord, and others, those CoinMarketCap knows |
-| `GET /logos/BTC` (or `ETH`, `SOL`, `BNB`, `XRP`, `DOGE`) | The coin's logo (PNG, 200 × 200), kept here a day |
+| `GET /prices/BTC` (or `ETH`, `SOL`, `BNB`, `XRP`, `DOGE`, `ADA`) | The price, its 24 h change, the coin's rank, and when it was read |
+| `GET /links/BTC` (or `ETH`, `SOL`, `BNB`, `XRP`, `DOGE`, `ADA`) | The coin's pages: website, X, Discord, and others, those CoinMarketCap knows |
+| `GET /logos/BTC` (or `ETH`, `SOL`, `BNB`, `XRP`, `DOGE`, `ADA`) | The coin's logo (PNG, 200 × 200), kept here a day |
 | `GET /status`     | The plan in use, and what is left of it      |
 
 ## Change plan

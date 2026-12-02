@@ -47,6 +47,7 @@ export const PRICE_BOXES: readonly PriceBoxBlock[] = [
   { symbol: 'BNB', linksFacing: -1, position: [3.5, 1.5, -6], size: [3, 3, 3], color: SAND },
   { symbol: 'XRP', linksFacing: 1, position: [-13, 1.5, 5], size: [3, 3, 3], color: BLUE },
   { symbol: 'DOGE', linksFacing: -1, position: [13, 1.5, 6.5], size: [3, 3, 3], color: YELLOW },
+  { symbol: 'ADA', linksFacing: -1, position: [22, 1.5, 4], size: [3, 3, 3], color: CORAL },
 ];
 
 /** A rank pole is this wide (its sign) and high, and this far from its box. */
