@@ -137,7 +137,7 @@ export class Game {
       onRemove: () => this.chooseBox(null),
     };
     this.kioskPanel = new KioskPanel(kioskEvents);
-    this.input.onClick = () => this.openAimedLink() || this.openAimedKiosk();
+    this.input.onClick = () => void (this.openAimedLink() || this.openAimedKiosk());
 
     this.pauseMenu = new PauseMenu(this.settings, {
       onOpen: () => this.input.disable(),
@@ -426,7 +426,7 @@ export class Game {
       this.updateVr(deltaTime, xrFrame, feet);
     } else {
       this.orbit.update(deltaTime, feet, this.physics);
-      this.renderer.domElement.style.cursor = this.aimedLink() || this.isKioskAimed() ? 'pointer' : '';
+      this.hud.setAimed(this.aimedLink() !== null || this.isKioskAimed());
     }
     this.renderer.render(this.scene, this.orbit.camera);
   }

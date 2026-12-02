@@ -63,6 +63,11 @@ export class Hud {
     this.coins.textContent = `Coins: ${mine} · ${left} left of ${total}`;
   }
 
+  /** Whether a click would press something. */
+  setAimed(aimed: boolean) {
+    this.crosshair.classList.toggle('aimed', aimed);
+  }
+
   /** Large, over the game; an empty text takes it away. */
   announce(text: string) {
     this.announcement.textContent = text;

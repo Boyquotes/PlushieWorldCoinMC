@@ -13,6 +13,10 @@ const KEYS = {
   down: ['KeyE'],
 } as const;
 
+/** Browsers refuse the mouse for a little more than a second after Esc. */
+const CAPTURE_TRIES = 5;
+const CAPTURE_RETRY_MS = 400;
+
 export type Action = keyof typeof KEYS;
 
 /**
@@ -20,8 +24,8 @@ export type Action = keyof typeof KEYS;
  * (its room code has W, A, S, and D in it).
  */
 export class InputManager {
-  /** A click in the game; true if it did something, otherwise it captures the mouse. */
-  onClick: () => boolean = () => false;
+  /** A click in the game, with the mouse captured, or a finger's tap. */
+  onClick: () => void = () => {};
   /** The player let the mouse go themselves (Esc). */
   onMouseFreed: () => void = () => {};
   /** Where the mouse points on the screen, from -1 to 1 (up and right): its middle once the mouse is captured. */
@@ -43,9 +47,10 @@ export class InputManager {
   constructor(element: HTMLElement) {
     this.element = element;
     element.addEventListener('click', (event) => {
-      // A finger's tap points where it is.
-      if (!document.pointerLockElement) this.pointAt(event);
-      if (!this.onClick()) this.captureMouse();
+      // A finger's tap points where it is; the mouse is captured first, then points at the middle of the screen.
+      if (!this.capturesMouse) this.pointAt(event);
+      if (this.capturesMouse && !document.pointerLockElement) this.captureMouse();
+      else this.onClick();
     });
     document.addEventListener('pointerlockchange', () => {
       this.pointer.set(0, 0);
@@ -64,12 +69,14 @@ export class InputManager {
   /** The game starts, or goes on. */
   enable() {
     this.enabled = true;
+    this.hideCursor(true);
     this.captureMouse();
   }
 
   /** The keys and the mouse are for something else, until `enable`. */
   disable() {
     this.enabled = false;
+    this.hideCursor(false);
     this.held.clear();
     this.touched.clear();
     this.stick = { x: 0, y: 0 };
@@ -77,10 +84,20 @@ export class InputManager {
     document.exitPointerLock?.();
   }
 
-  /** Hides the pointer and turns the view with it; the browser may refuse (it needs a recent click). */
-  private captureMouse() {
-    if (!this.capturesMouse || !this.enabled) return;
-    Promise.resolve(this.element.requestPointerLock()).catch(() => {});
+  /** Over the game; its buttons still show it. */
+  private hideCursor(hidden: boolean) {
+    this.element.style.cursor = hidden && this.capturesMouse ? 'none' : '';
+  }
+
+  /**
+   * Turns the view with the mouse, which disappears. The browser may refuse: it needs a recent press, and some time
+   * after Esc. It is then asked again a few times.
+   */
+  private captureMouse(triesLeft = CAPTURE_TRIES) {
+    if (!this.capturesMouse || !this.enabled || document.pointerLockElement) return;
+    Promise.resolve(this.element.requestPointerLock()).catch(() => {
+      if (triesLeft > 0) setTimeout(() => this.captureMouse(triesLeft - 1), CAPTURE_RETRY_MS);
+    });
   }
 
   isHeld(action: Action): boolean {
@@ -154,14 +171,12 @@ export class InputManager {
     // Neither scroll the page nor press the last button clicked.
     event.preventDefault();
     this.held.add(event.code);
+    if (!event.repeat && !document.pointerLockElement) this.captureMouse();
     if (event.code === KEYS.jump[0] && !event.repeat) this.jumpPressed = true;
   }
 
   private onMouseMove(event: MouseEvent) {
-    if (document.pointerLockElement !== this.element) {
-      this.pointAt(event);
-      return;
-    }
+    if (document.pointerLockElement !== this.element) return;
     this.look.x += event.movementX;
     this.look.y += event.movementY;
   }
