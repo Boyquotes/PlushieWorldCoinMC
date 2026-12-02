@@ -23,6 +23,7 @@ npm run dev          # http://127.0.0.1:3090
 | `GET /links/BTC` (or `ETH`, `SOL`, `BNB`, `XRP`, `DOGE`, `ADA`, `TRX`, `LINK`, `HYPE`) | The coin's pages: website, X, Discord, and others, those CoinMarketCap knows |
 | `GET /logos/BTC` (or `ETH`, `SOL`, `BNB`, `XRP`, `DOGE`, `ADA`, `TRX`, `LINK`, `HYPE`) | The coin's logo (PNG, 200 × 200), kept here a day |
 | `GET /coins?search=bit` | The coins found among all of CoinMarketCap's (in any script), or the best ranked without a text |
+| `GET /fear-and-greed` | CoinMarketCap's Fear and Greed index, renewed each hour |
 | `GET /status`     | The plan in use, and what is left of it      |
 
 Any coin of the list is also known by its CoinMarketCap id: `/prices/24478`. Searching is free: the list is read once a day.

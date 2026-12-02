@@ -1,6 +1,6 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { CONFIG, type Config } from '../config/config.js';
-import type { CmcCoinInfo, CmcKeyInfo, CmcListedCoin, CmcQuotedCoin, CmcResponse } from './coinmarketcap.types.js';
+import type { CmcCoinInfo, CmcFearGreed, CmcKeyInfo, CmcListedCoin, CmcQuotedCoin, CmcResponse } from './coinmarketcap.types.js';
 import { PlanBudget } from './plan-budget.js';
 
 const OFFICIAL_API = 'https://pro-api.coinmarketcap.com';
@@ -52,6 +52,11 @@ export class CoinMarketCapClient {
   async coinInfos(ids: readonly number[]): Promise<CmcCoinInfo[]> {
     const params = { id: ids.join(','), aux: 'urls,logo' };
     return Object.values(await this.getWithCredits<Record<string, CmcCoinInfo>>('/v2/cryptocurrency/info', params));
+  }
+
+  /** The Fear and Greed index: one credit. */
+  fearAndGreed(): Promise<CmcFearGreed> {
+    return this.getWithCredits('/v3/fear-and-greed/latest', {});
   }
 
   /** A logo's PNG image, from the address in the coin's info: a plain file, free and asked for without the key. */

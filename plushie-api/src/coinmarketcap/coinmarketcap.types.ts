@@ -35,6 +35,12 @@ export interface CmcCoinInfo {
   >;
 }
 
+/** GET /v3/fear-and-greed/latest */
+export interface CmcFearGreed {
+  value: number;
+  value_classification: string;
+}
+
 /** GET /v1/key/info */
 export interface CmcKeyInfo {
   plan: { credit_limit_monthly: number; rate_limit_minute: number };
