@@ -1,36 +1,40 @@
 import * as THREE from 'three';
-import type { Link } from '../market/links.ts';
 import type { PhysicsSystem } from '../physics/PhysicsSystem.ts';
-import { LINK_PANEL, type LinkPanel } from './LinkPanel.ts';
+import { LINK_PANEL } from './LinkPanel.ts';
+import type { Press, Pressable } from './Pressable.ts';
 
-/** Links farther than this from the player cannot be pressed. */
+/** Buttons farther than this from the player cannot be pressed. */
 const REACH = 12;
 /** The board stands a little out of its box, whose surface must not hide it. */
 const SURFACE_MARGIN = 0.2;
 
-/** Finds the link the player aims at. */
-export class LinkPicker {
-  private readonly panels: readonly LinkPanel[];
+/** Finds the button the player aims at, on the panels of the world. */
+export class PressPicker {
+  private readonly panels: Pressable[];
   private readonly physics: PhysicsSystem;
   /** The stand in the circle, often a copy of another. */
-  private circleStand: { object: THREE.Object3D; panel: LinkPanel } | null = null;
+  private circleStand: { object: THREE.Object3D; panel: Pressable } | null = null;
 
-  constructor(panels: readonly LinkPanel[], physics: PhysicsSystem) {
-    this.panels = panels;
+  constructor(panels: readonly Pressable[], physics: PhysicsSystem) {
+    this.panels = [...panels];
     this.physics = physics;
   }
 
+  add(panel: Pressable) {
+    this.panels.push(panel);
+  }
+
   /** The links of this stand work too, and it hides those behind it. */
-  setCircleStand(stand: { object: THREE.Object3D; panel: LinkPanel } | null) {
+  setCircleStand(stand: { object: THREE.Object3D; panel: Pressable } | null) {
     this.circleStand = stand;
   }
 
-  /** Also lights up its button. */
-  pick(raycaster: THREE.Raycaster, player: THREE.Vector3): Link | null {
+  /** Also lights it up. */
+  pick(raycaster: THREE.Raycaster, player: THREE.Vector3): Press | null {
     const found = this.find(raycaster, player);
     const panels = this.circleStand ? [...this.panels, this.circleStand.panel] : this.panels;
-    for (const panel of panels) panel.setAimed(panel === found?.panel ? found.link : null);
-    return found?.link ?? null;
+    for (const panel of panels) panel.setAimed(panel === found?.panel ? found.press : null);
+    return found?.press ?? null;
   }
 
   private find(raycaster: THREE.Raycaster, player: THREE.Vector3) {
@@ -40,8 +44,8 @@ export class LinkPicker {
     if (!hit || hit.point.distanceTo(player) > REACH || this.isHidden(raycaster.ray, hit.distance)) return null;
     const inCircle = hit.object.name === LINK_PANEL ? this.circleStand?.panel : undefined;
     const panel = this.panels.find(({ mesh }) => mesh === hit.object) ?? inCircle;
-    const link = panel?.linkAt(hit);
-    return panel && link ? { panel, link } : null;
+    const press = panel?.pressAt(hit);
+    return panel && press ? { panel, press } : null;
   }
 
   /** Something solid stands before that distance along the ray. */

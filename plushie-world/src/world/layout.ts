@@ -104,6 +104,28 @@ export function rankPoleOf({ position: [x, , z], size, linksFacing, color }: Pri
   };
 }
 
+/** A chart's billboard: wide, above the players' heads, on a pole this far from the box. */
+const CHART_SIZE: Vector3Tuple = [5.2, 3.4, 0.25];
+const CHART_BOTTOM = 3.4;
+const CHART_POLE_WIDTH = 0.35;
+const CHART_POLE_GAP = 2.8;
+
+/** Across the box from the rank's pole: one walks under it to the links. */
+export function chartBoardOf({ position: [x, , z], size, linksFacing, color }: PriceBoxBlock): Record<'board' | 'pole', Block> {
+  const chartX = x + linksFacing * (size[0] / 2 + CHART_POLE_GAP);
+  return {
+    board: { position: [chartX, CHART_BOTTOM + CHART_SIZE[1] / 2, z], size: CHART_SIZE, color },
+    pole: {
+      position: [chartX, CHART_BOTTOM / 2, z],
+      size: [CHART_POLE_WIDTH, CHART_BOTTOM, CHART_POLE_WIDTH],
+      color,
+    },
+  };
+}
+
+/** Of all the boxes, though not all have a chart: coins are the same for all players. */
+export const CHART_POLES: readonly Block[] = PRICE_BOXES.map((block) => chartBoardOf(block).pole);
+
 export const RANK_POLES: readonly Block[] = PRICE_BOXES.map(rankPoleOf);
 
 /** The circle in the middle of the world, where a copy of a box comes: the boxes stand around it, and nothing in it. */

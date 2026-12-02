@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { Link } from '../market/links.ts';
 import type { Block } from './layout.ts';
+import type { Press, Pressable } from './Pressable.ts';
 
 const PIXELS = 512;
 const PADDING = 24;
@@ -22,12 +23,12 @@ const COVER = 0.9;
 export const LINK_PANEL = 'link-panel';
 
 /** A board with a coin's links on one side of its box: each row is a button. */
-export class LinkPanel {
+export class LinkPanel implements Pressable {
   readonly mesh: THREE.Mesh;
   private readonly context: CanvasRenderingContext2D;
   private readonly texture: THREE.CanvasTexture;
   private links: readonly Link[] = [];
-  private aimed: Link | null = null;
+  private aimed: Press | null = null;
 
   /** `facing`: 1 for the box's right side (+X), -1 for its left side. */
   constructor(parent: THREE.Object3D, { position, size }: Block, facing: 1 | -1) {
@@ -55,8 +56,7 @@ export class LinkPanel {
     this.draw();
   }
 
-  /** The link whose button a ray meets there. */
-  linkAt({ uv, face }: THREE.Intersection): Link | null {
+  pressAt({ uv, face }: THREE.Intersection): Link | null {
     const onFront = face?.normal.z === 1;
     if (!uv || !onFront) return null;
     const y = (1 - uv.y) * PIXELS;
@@ -64,10 +64,9 @@ export class LinkPanel {
     return this.links[index] ?? null;
   }
 
-  /** Shows which button a click would press. */
-  setAimed(link: Link | null) {
-    if (link === this.aimed) return;
-    this.aimed = link;
+  setAimed(press: Press | null) {
+    if (press === this.aimed) return;
+    this.aimed = press;
     this.draw();
   }
 

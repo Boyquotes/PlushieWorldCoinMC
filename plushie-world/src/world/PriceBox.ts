@@ -1,11 +1,10 @@
 import * as THREE from 'three';
+import { formatChange, formatUsd } from '../market/format.ts';
 import type { Price } from '../market/prices.ts';
 import type { PhysicsSystem } from '../physics/PhysicsSystem.ts';
 import type { Block } from './layout.ts';
 
 const PIXELS = 512;
-/** Below this, only the digits that count are shown. */
-const SMALL_USD = 0.01;
 const NIGHT = '#10263a';
 const WHITE = '#ffffff';
 const GRAY = '#8fa3b3';
@@ -68,9 +67,8 @@ export class PriceBox {
   }
 
   private writeChange(percent: number, stale: boolean) {
-    const up = percent >= 0;
-    const color = up ? GREEN : RED;
-    this.write(`${up ? '▲' : '▼'} ${formatPercent(percent)}`, 0.7, 64, stale ? GRAY : color);
+    const color = percent >= 0 ? GREEN : RED;
+    this.write(`${formatChange(percent)} 24h`, 0.7, 64, stale ? GRAY : color);
   }
 
   /** A centered line; `y`: its middle, from 0 (top) to 1. */
@@ -81,23 +79,4 @@ export class PriceBox {
     this.context.textBaseline = 'middle';
     this.context.fillText(text, PIXELS / 2, y * PIXELS, PIXELS * 0.92);
   }
-}
-
-/** Whole dollars for large prices, more digits for small ones. */
-function formatUsd(usd: number): string {
-  if (usd < SMALL_USD) {
-    return usd.toLocaleString('en-US', { style: 'currency', currency: 'USD', maximumSignificantDigits: 4 });
-  }
-  const digits = usd >= 1000 ? 0 : usd >= 1 ? 2 : 6;
-  return usd.toLocaleString('en-US', {
-    style: 'currency',
-    currency: 'USD',
-    minimumFractionDigits: Math.min(digits, 2),
-    maximumFractionDigits: digits,
-  });
-}
-
-/** Without its sign: the arrow and the color say it. */
-function formatPercent(percent: number): string {
-  return `${Math.abs(percent).toFixed(2)}% 24h`;
 }

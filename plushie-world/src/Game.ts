@@ -14,7 +14,7 @@ import { Kiosk } from './kiosk/Kiosk.ts';
 import { KioskPanel } from './kiosk/KioskPanel.ts';
 import type { KioskEvents } from './kiosk/KioskSearch.ts';
 import { fearGreedColor, followFearGreed } from './market/fearGreed.ts';
-import type { Link } from './market/links.ts';
+import { loadChartList } from './market/charts.ts';
 import type { NetworkManager } from './network/NetworkManager.ts';
 import { PoseSender } from './network/PoseSender.ts';
 import { PhysicsSystem } from './physics/PhysicsSystem.ts';
@@ -31,9 +31,11 @@ import type { Hud } from './ui/Hud.ts';
 import { FullscreenButton } from './ui/FullscreenButton.ts';
 import { IS_TOUCH } from './ui/touch.ts';
 import { SoundButton } from './ui/SoundButton.ts';
+import { ChartBoard } from './world/ChartBoard.ts';
 import { CoinStand } from './world/CoinStand.ts';
 import { PRICE_BOXES, SPAWN, circleBlock } from './world/layout.ts';
-import { LinkPicker } from './world/LinkPicker.ts';
+import type { Press } from './world/Pressable.ts';
+import { PressPicker } from './world/PressPicker.ts';
 import { Sky } from './world/Sky.ts';
 import { Portico } from './world/Portico.ts';
 import { buildWorld } from './world/World.ts';
@@ -82,7 +84,7 @@ export class Game {
   /** None behind the menu. */
   private nameTag: NameTag | null = null;
   private readonly coinStands: readonly CoinStand[];
-  private readonly linkPicker: LinkPicker;
+  private readonly pressPicker: PressPicker;
   private readonly kiosk: Kiosk;
   private readonly kioskPanel: KioskPanel;
   private circleBox: CircleBox | null = null;
@@ -141,7 +143,8 @@ export class Game {
     });
     this.coinStands = PRICE_BOXES.map((block) => new CoinStand(physics, block));
     this.scene.add(...this.coinStands.map(({ object }) => object));
-    this.linkPicker = new LinkPicker(this.coinStands.map(({ linkPanel }) => linkPanel), physics);
+    this.pressPicker = new PressPicker(this.coinStands.map(({ linkPanel }) => linkPanel), physics);
+    void this.addCharts();
     this.kiosk = new Kiosk(this.scene, physics);
     const kioskEvents: KioskEvents = {
       onOpen: () => this.input.disable(),
@@ -150,7 +153,7 @@ export class Game {
       onRemove: () => this.chooseBox(null),
     };
     this.kioskPanel = new KioskPanel(kioskEvents);
-    this.input.onClick = () => void (this.openAimedLink() || this.openAimedKiosk());
+    this.input.onClick = () => void (this.pressAimed() ?? this.openAimedKiosk());
 
     this.pauseMenu = new PauseMenu(this.settings, {
       onOpen: () => this.input.disable(),
@@ -256,6 +259,15 @@ export class Game {
     this.fpsMeter.setShown(this.debug || this.settings.values.showFps);
   }
 
+  /** A billboard for each coin that has a chart with the API's plan. */
+  private async addCharts() {
+    const { coinIds, periods } = await loadChartList();
+    if (periods.length === 0) return;
+    for (const block of PRICE_BOXES.filter(({ id }) => coinIds.includes(id))) {
+      this.pressPicker.add(new ChartBoard(this.scene, this.physics, block, periods));
+    }
+  }
+
   private aim(): THREE.Raycaster {
     const { camera } = this.orbit;
     if (this.vr.presenting) this.vr.aim(this.raycaster);
@@ -264,17 +276,18 @@ export class Game {
     return this.raycaster;
   }
 
-  /** The link pointed at; none behind the menu. */
-  private aimedLink(): Link | null {
+  /** The button pointed at, on a panel; none behind the menu. */
+  private aimedPress(): Press | null {
     if (!this.playing) return null;
-    return this.linkPicker.pick(this.aim(), this.player.feet);
+    return this.pressPicker.pick(this.aim(), this.player.feet);
   }
 
-  /** Whether there was a link to open. */
-  private openAimedLink(): boolean {
-    const link = this.aimedLink();
-    if (link) window.open(link.url, '_blank', 'noopener,noreferrer');
-    return link !== null;
+  /** Opens its page, or does what it is for. */
+  private pressAimed(): Press | null {
+    const press = this.aimedPress();
+    press?.run?.();
+    if (press?.url) window.open(press.url, '_blank', 'noopener,noreferrer');
+    return press;
   }
 
   /** Pressing the kiosk opens it, from as near as the key does. */
@@ -312,12 +325,12 @@ export class Game {
     if (board) {
       board.aim(this.aim());
       board.press();
-    } else if (this.openAimedLink()) {
-      // The page that opens can only be seen out of VR.
-      void this.vr.leave();
-    } else {
-      this.openAimedKiosk();
+      return;
     }
+    const press = this.pressAimed();
+    if (!press) this.openAimedKiosk();
+    // The page that opens can only be seen out of VR.
+    else if (press.url) void this.vr.leave();
   }
 
   /** The board before the player in VR, if there is one. */
@@ -354,7 +367,7 @@ export class Game {
       this.circleBox = CircleBox.fromSky(this.scene, this.physics, this.circleStand);
     }
     const { linkPanel } = stand ?? this.circleStand!;
-    this.linkPicker.setCircleStand({ object: this.circleBox.object, panel: linkPanel });
+    this.pressPicker.setCircleStand({ object: this.circleBox.object, panel: linkPanel });
     this.setBoxRemovable(true);
   }
 
@@ -363,7 +376,7 @@ export class Game {
     this.circleBox = null;
     this.circleStand?.dispose();
     this.circleStand = null;
-    this.linkPicker.setCircleStand(null);
+    this.pressPicker.setCircleStand(null);
     this.setBoxRemovable(false);
   }
 
@@ -465,7 +478,7 @@ export class Game {
       this.updateVr(deltaTime, xrFrame, feet);
     } else {
       this.orbit.update(deltaTime, feet, this.physics);
-      this.hud.setAimed(this.aimedLink() !== null || this.isKioskAimed());
+      this.hud.setAimed(this.aimedPress() !== null || this.isKioskAimed());
     }
     this.renderer.render(this.scene, this.orbit.camera);
   }
@@ -482,7 +495,7 @@ export class Game {
       const distance = board.aim(raycaster);
       this.vr.showLaser(distance ?? wall, board.isButtonAimed);
     } else {
-      this.vr.showLaser(wall, this.aimedLink() !== null || this.isKioskAimed());
+      this.vr.showLaser(wall, this.aimedPress() !== null || this.isKioskAimed());
     }
   }
 
