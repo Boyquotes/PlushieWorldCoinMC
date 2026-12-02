@@ -17,6 +17,7 @@ import { OrbitCamera } from './player/OrbitCamera.ts';
 import { PlayerController } from './player/PlayerController.ts';
 import { Plushie, loadPlushieModel, type PlushieModel } from './player/Plushie.ts';
 import { RemotePlayer } from './player/RemotePlayer.ts';
+import { FlyButton } from './ui/FlyButton.ts';
 import { FpsMeter } from './ui/FpsMeter.ts';
 import type { Hud } from './ui/Hud.ts';
 import { SoundButton } from './ui/SoundButton.ts';
@@ -63,6 +64,7 @@ export class Game {
   private readonly hunt: CoinHunt;
   private readonly confetti: Confetti;
   private readonly fpsMeter = new FpsMeter();
+  private readonly flyButton = new FlyButton((flying) => (this.player.flying = flying));
   /** Time not stepped yet, and where the player was before the last step: frames are drawn in between. */
   private unstepped = 0;
   private readonly previousFeet = new THREE.Vector3();
@@ -123,7 +125,10 @@ export class Game {
     this.nameTag = new NameTag((name && network?.self.name) || name || 'You');
     this.plushie.object.add(this.nameTag.sprite);
     this.sounds.enable();
-    if (debug) this.fpsMeter.show();
+    if (debug) {
+      this.fpsMeter.show();
+      this.flyButton.show();
+    }
     this.hunt.start(network?.coinCount ?? coinCount);
     if (network) this.connect(network);
     else this.hunt.playAlone(ALONE_ID);
@@ -241,11 +246,12 @@ export class Game {
 
     const direction = this.moveDirection();
     const run = this.input.isHeld('run');
+    const { climb } = this.input;
     this.unstepped += deltaTime;
     while (this.unstepped >= STEP) {
       this.unstepped -= STEP;
       this.previousFeet.copy(this.player.feet);
-      this.player.step(STEP, { direction, run, jump: this.input.takeJump() });
+      this.player.step(STEP, { direction, run, jump: this.input.takeJump(), climb });
       this.physics.step(STEP);
     }
     if (this.player.feet.y < FALL_LIMIT) this.respawn();

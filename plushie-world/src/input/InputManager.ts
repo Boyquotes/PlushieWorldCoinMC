@@ -7,7 +7,9 @@ const KEYS = {
   left: ['KeyA', 'ArrowLeft'],
   right: ['KeyD', 'ArrowRight'],
   run: ['ShiftLeft', 'ShiftRight'],
+  /** Also up, while flying. */
   jump: ['Space'],
+  down: ['KeyE'],
 } as const;
 
 type Action = keyof typeof KEYS;
@@ -62,6 +64,11 @@ export class InputManager {
       x: Number(this.isHeld('right')) - Number(this.isHeld('left')),
       y: Number(this.isHeld('forward')) - Number(this.isHeld('backward')),
     };
+  }
+
+  /** The keys held to fly up (1) or down (-1). */
+  get climb(): number {
+    return Number(this.isHeld('jump')) - Number(this.isHeld('down'));
   }
 
   /** Whether jump was pressed since the last call. */

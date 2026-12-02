@@ -11,8 +11,8 @@ const LEAVES = 0x4f9a4f;
 const GROUND_THICKNESS = 1;
 const HEDGE_HEIGHT = 1.2;
 const HEDGE_THICKNESS = 1;
-/** The hedge is solid far above its top, so that nobody jumps over it. */
-const BARRIER_HEIGHT = 20;
+/** The hedge is solid far above its top, so that nobody jumps or flies over it. */
+const BARRIER_HEIGHT = 60;
 const TRUNK_HEIGHT = 2;
 const TRUNK_WIDTH = 0.8;
 

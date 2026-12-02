@@ -33,7 +33,7 @@ Take the coins (21, or from 1 to 100 as chosen in the menu by who starts the gam
 leaves gives their coins back.
 
 Tick Debug in the menu to see the frames per second, alone or in a room (each player chooses for themselves). It also puts 2 coins
-in the menu, which can still be changed.
+in the menu, which can still be changed, and adds a Fly button (F): Space goes up, E down, and Shift is faster.
 
 The name chosen in the menu and the sound turned off are kept in the browser for the next time.
 

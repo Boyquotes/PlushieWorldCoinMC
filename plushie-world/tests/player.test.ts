@@ -3,6 +3,7 @@ import { test } from 'node:test';
 import * as THREE from 'three';
 import { PhysicsSystem } from '../src/physics/PhysicsSystem.ts';
 import {
+  FLY_CEILING,
   PLAYER_HEIGHT,
   PLAYER_RADIUS,
   PlayerController,
@@ -13,7 +14,7 @@ import { buildWorld } from '../src/world/World.ts';
 import { WORLD_SIZE } from '../src/world/layout.ts';
 
 const STEP = 1 / 60;
-const STAY: MoveIntent = { direction: new THREE.Vector3(), run: false, jump: false };
+const STAY: MoveIntent = { direction: new THREE.Vector3(), run: false, jump: false, climb: 0 };
 const NORTH = new THREE.Vector3(0, 0, -1);
 
 async function playerAt(x: number, z: number) {
@@ -94,7 +95,7 @@ test('runs up the ramp without being stopped or thrown off', async () => {
 
 test('cannot leave the world', async () => {
   const { player, run } = await playerAt(-20, 20);
-  run(5, { direction: new THREE.Vector3(0, 0, 1), run: true, jump: true });
+  run(5, { ...STAY, direction: new THREE.Vector3(0, 0, 1), run: true, jump: true });
   assert.ok(player.feet.z < WORLD_SIZE / 2 - 1);
   assertNear(player.feet.y, 0, 0.05);
 });
@@ -152,4 +153,37 @@ test('is in the air while jumping, and counts jumps', async () => {
   run(1, STAY);
   assert.equal(player.gait, 'idle');
   assert.equal(player.jumps, 1);
+});
+
+test('flies up, stays there, and falls back once it stops flying', async () => {
+  const { player, run } = await playerAt(0, 12);
+  player.flying = true;
+  run(0.5, { ...STAY, climb: 1 });
+  run(0.5, STAY);
+  const { y } = player.feet;
+  assert.ok(y > 4, `only ${y} high`);
+  run(1, { ...STAY, jump: true });
+  assertNear(player.feet.y, y, 0.05);
+  assert.equal(player.gait, 'air');
+  assert.equal(player.jumps, 0);
+  run(0.3, { ...STAY, climb: -1 });
+  assert.ok(player.feet.y < y - 2);
+  player.flying = false;
+  run(1.5, STAY);
+  assertNear(player.feet.y, 0, 0.05);
+  assert.equal(player.gait, 'idle');
+});
+
+test('flies faster than it runs, but neither through walls nor out of the world', async () => {
+  const { player, run } = await playerAt(0, 12);
+  player.flying = true;
+  run(1, { ...STAY, direction: NORTH, run: true });
+  // Running goes 13 meters, and flying needs a moment to reach its speed.
+  assert.ok(player.feet.z < 12 - 20, `only at ${player.feet.z}`);
+  run(5, { ...STAY, climb: 1, run: true });
+  assertNear(player.feet.y, FLY_CEILING, 1);
+  run(5, { ...STAY, direction: NORTH, run: true, climb: 1 });
+  assert.ok(player.feet.z > -WORLD_SIZE / 2 + 1);
+  run(5, { ...STAY, run: true, climb: -1 });
+  assertNear(player.feet.y, 0, 0.1);
 });

@@ -9,6 +9,11 @@ const WALK_SPEED = 6;
 const RUN_SPEED = 13;
 const GROUND_ACCELERATION = 80;
 const AIR_ACCELERATION = 24;
+/** Flying goes this many times faster than on the ground, up to this height. */
+const FLY_FACTOR = 2;
+export const FLY_CEILING = 50;
+/** The fastest climb near the ceiling, for each meter left below it (per second). */
+const CEILING_SLOWING = 3;
 
 const JUMP_HEIGHT = 2.4;
 /** Seconds to the top of a jump: with the height, it gives the take-off speed and the gravity. */
@@ -40,6 +45,8 @@ export interface MoveIntent {
   run: boolean;
   /** Pressed since the last step. */
   jump: boolean;
+  /** While flying: 1 for up, -1 for down. */
+  climb: number;
 }
 
 interface GroundContact {
@@ -54,6 +61,8 @@ export class PlayerController {
   yaw = 0;
   /** How many times they jumped. */
   jumps = 0;
+  /** Free of the ground and of gravity, but still stopped by what is solid. */
+  flying = false;
 
   private readonly physics: PhysicsSystem;
   private readonly body: RigidBody;
@@ -88,6 +97,25 @@ export class PlayerController {
   /** Sets the body's velocity for the next physics step. */
   step(deltaTime: number, intent: MoveIntent) {
     this.velocity.copy(this.body.linvel());
+    if (this.flying) this.fly(deltaTime, intent);
+    else this.moveOnGround(deltaTime, intent);
+    this.body.setLinvel(this.velocity, true);
+  }
+
+  private fly(deltaTime: number, intent: MoveIntent) {
+    const { direction, run, climb } = intent;
+    const speed = FLY_FACTOR * (run ? RUN_SPEED : WALK_SPEED);
+    // Slower and slower near the ceiling, to stop there.
+    const climbSpeed = Math.min(climb * speed, (FLY_CEILING - this.feet.y) * CEILING_SLOWING);
+    this.accelerate(direction.clone().multiplyScalar(speed).setY(climbSpeed), GROUND_ACCELERATION * deltaTime);
+    this.face(direction);
+    this.coyoteTimer = 0;
+    this.jumpBuffer = 0;
+    this.takingOff = false;
+  }
+
+  /** On the ground, or jumping off it and falling back. */
+  private moveOnGround(deltaTime: number, intent: MoveIntent) {
     const ground = this.findGround();
     const climb = ground ? this.climbSpeed(ground) : 0;
     if (this.velocity.y <= Math.max(0, climb) + TAKE_OFF_SPEED) this.takingOff = false;
@@ -106,8 +134,6 @@ export class PlayerController {
     } else {
       this.velocity.y -= GRAVITY * deltaTime;
     }
-
-    this.body.setLinvel(this.velocity, true);
   }
 
   private jump() {
@@ -120,10 +146,16 @@ export class PlayerController {
 
   /** Brings the horizontal velocity closer to the wanted one. */
   private moveAcross(deltaTime: number, { direction, run }: MoveIntent, grounded: boolean) {
-    const wanted = direction.clone().multiplyScalar(run ? RUN_SPEED : WALK_SPEED);
-    const change = new THREE.Vector3(wanted.x - this.velocity.x, 0, wanted.z - this.velocity.z);
-    change.clampLength(0, (grounded ? GROUND_ACCELERATION : AIR_ACCELERATION) * deltaTime);
-    this.velocity.add(change);
+    const wanted = direction.clone().multiplyScalar(run ? RUN_SPEED : WALK_SPEED).setY(this.velocity.y);
+    this.accelerate(wanted, (grounded ? GROUND_ACCELERATION : AIR_ACCELERATION) * deltaTime);
+    this.face(direction);
+  }
+
+  private accelerate(wanted: THREE.Vector3, maxChange: number) {
+    this.velocity.add(wanted.sub(this.velocity).clampLength(0, maxChange));
+  }
+
+  private face(direction: THREE.Vector3) {
     if (direction.lengthSq() > 0) this.yaw = Math.atan2(direction.x, direction.z);
   }
 

@@ -126,7 +126,7 @@ body {
   user-select: text;
 }
 
-#hud-top button {
+#hud button {
   padding: 8px 16px;
   border: 0;
   border-radius: 999px;
@@ -191,10 +191,16 @@ body {
   padding: 8px;
 }
 
-#hud-fps {
+#hud-debug {
   position: absolute;
   top: 16px;
   left: 16px;
+  display: grid;
+  gap: 8px;
+  justify-items: start;
+}
+
+#hud-fps {
   padding: 6px 12px;
   border-radius: 8px;
   background: rgb(16 38 58 / 80%);

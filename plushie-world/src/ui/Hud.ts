@@ -1,7 +1,8 @@
 import { copyText } from './clipboard.ts';
 import { byId } from './dom.ts';
+import { bindHudButton } from './hudButton.ts';
 
-const COPY_KEY = 'KeyC';
+const COPY_KEY = 'c';
 const COPY_LABEL = 'Copy code (C)';
 /** How long the copy button says whether it worked. */
 const COPY_NOTICE_MS = 1500;
@@ -24,15 +25,7 @@ export class Hud {
       this.hint.hidden = captured;
       this.crosshair.hidden = !captured;
     });
-    this.copyButton.addEventListener('click', () => {
-      // Space must jump again, not press the button.
-      this.copyButton.blur();
-      void this.copyRoomCode();
-    });
-    window.addEventListener('keydown', (event) => {
-      const alone = !event.repeat && !event.ctrlKey && !event.metaKey && !event.altKey;
-      if (event.code === COPY_KEY && alone) void this.copyRoomCode();
-    });
+    bindHudButton(this.copyButton, COPY_KEY, () => void this.copyRoomCode());
   }
 
   show() {

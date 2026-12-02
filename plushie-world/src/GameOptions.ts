@@ -4,6 +4,6 @@ export interface GameOptions {
   name: string;
   /** In someone else's room, its creator's number counts. */
   coinCount: number;
-  /** Shows the frames per second. */
+  /** Shows the frames per second, and the button to fly. */
   debug: boolean;
 }
