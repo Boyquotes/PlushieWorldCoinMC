@@ -15,7 +15,7 @@ export class RankPole {
   private readonly texture: THREE.CanvasTexture;
 
   /** `block`: the whole pole, its sign included. */
-  constructor(parent: THREE.Object3D, physics: PhysicsSystem, block: Block) {
+  constructor(parent: THREE.Object3D, physics: PhysicsSystem | null, block: Block) {
     const canvas = document.createElement('canvas');
     canvas.width = canvas.height = PIXELS;
     this.context = canvas.getContext('2d')!;
@@ -37,20 +37,24 @@ export class RankPole {
       mesh.castShadow = true;
       parent.add(mesh);
     }
-    physics.addFixedBox(pole.position, poleSize);
-    physics.addFixedBox(sign.position, signSize);
-    this.show(null);
+    physics?.addFixedBox(pole.position, poleSize);
+    physics?.addFixedBox(sign.position, signSize);
+    this.draw('…');
   }
 
-  /** Null: not known. */
+  /** Null: it has none. */
   show(rank: number | null) {
+    this.draw(rank === null ? 'None' : `#${rank}`);
+  }
+
+  private draw(text: string) {
     const { context } = this;
     context.fillStyle = BOARD;
     context.fillRect(0, 0, PIXELS, PIXELS);
     context.textAlign = 'center';
     context.textBaseline = 'middle';
     this.write('RANK', 0.2, 44, WHITE);
-    this.write(rank === null ? '…' : `#${rank}`, 0.6, 130, GOLD);
+    this.write(text, 0.6, 130, GOLD);
     this.texture.needsUpdate = true;
   }
 

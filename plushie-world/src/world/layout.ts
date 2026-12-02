@@ -35,6 +35,8 @@ export const BLOCKS: readonly Block[] = [
 
 /** A box with a coin's price on its sides, its links on one, its rank on a pole beside it, and its logo over it; plushie-api must know the coin (its coins.ts). */
 export interface PriceBoxBlock extends Block {
+  /** CoinMarketCap's. */
+  id: number;
   symbol: string;
   name: string;
   /** The side with the coin's links instead of its price: 1 for the right (+X), -1 for the left. */
@@ -42,16 +44,16 @@ export interface PriceBoxBlock extends Block {
 }
 
 /** The coins with a box, around the circle: from the left of the start to its right. */
-const BOX_COINS: readonly Pick<PriceBoxBlock, 'symbol' | 'name' | 'color'>[] = [
-  { symbol: 'BTC', name: 'Bitcoin', color: YELLOW },
-  { symbol: 'XRP', name: 'XRP', color: BLUE },
-  { symbol: 'TRX', name: 'TRON', color: SAND },
-  { symbol: 'SOL', name: 'Solana', color: CORAL },
-  { symbol: 'LINK', name: 'Chainlink', color: BLUE },
-  { symbol: 'BNB', name: 'BNB', color: SAND },
-  { symbol: 'ADA', name: 'Cardano', color: CORAL },
-  { symbol: 'DOGE', name: 'Dogecoin', color: YELLOW },
-  { symbol: 'ETH', name: 'Ethereum', color: BLUE },
+const BOX_COINS: readonly Pick<PriceBoxBlock, 'id' | 'symbol' | 'name' | 'color'>[] = [
+  { id: 1, symbol: 'BTC', name: 'Bitcoin', color: YELLOW },
+  { id: 52, symbol: 'XRP', name: 'XRP', color: BLUE },
+  { id: 1958, symbol: 'TRX', name: 'TRON', color: SAND },
+  { id: 5426, symbol: 'SOL', name: 'Solana', color: CORAL },
+  { id: 1975, symbol: 'LINK', name: 'Chainlink', color: BLUE },
+  { id: 1839, symbol: 'BNB', name: 'BNB', color: SAND },
+  { id: 2010, symbol: 'ADA', name: 'Cardano', color: CORAL },
+  { id: 74, symbol: 'DOGE', name: 'Dogecoin', color: YELLOW },
+  { id: 1027, symbol: 'ETH', name: 'Ethereum', color: BLUE },
 ];
 const BOX_SIZE = 3;
 /** From the middle of the world to the middle of each box. */
@@ -69,6 +71,19 @@ export const PRICE_BOXES: readonly PriceBoxBlock[] = BOX_COINS.map((coin, index)
     linksFacing: x < 0 ? 1 : -1,
   };
 });
+
+/** The box of a coin that is not around the circle, in the middle of it. */
+export function circleBlock(coinId: number): PriceBoxBlock {
+  return {
+    id: coinId,
+    symbol: '…',
+    name: '',
+    color: CORAL,
+    position: [0, BOX_SIZE / 2, 0],
+    size: [BOX_SIZE, BOX_SIZE, BOX_SIZE],
+    linksFacing: 1,
+  };
+}
 
 /** A rank pole is this wide (its sign), this high (its sign is over the box), and this far from its box. */
 const RANK_POLE_WIDTH = 1.1;

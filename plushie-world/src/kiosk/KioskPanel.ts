@@ -1,21 +1,34 @@
 import { byId } from '../ui/dom.ts';
 import { bindHudButton, labelHudButton } from '../ui/hudButton.ts';
-import { EMPTY_TEXT, ERASE, KEYS, KioskSearch, NO_RESULT, type KioskEvents } from './KioskSearch.ts';
+import { EMPTY_TEXT, KioskSearch, labelOf, type KioskEvents } from './KioskSearch.ts';
+import { DIGITS, LAYOUTS } from './layouts.ts';
+import { ERASE, MAX_LENGTH, SPACE } from './typing.ts';
 
 /** The kiosk's screen: a keyboard to click (the real one works too), and the cryptos found. */
 export class KioskPanel {
   private readonly root = byId('kiosk');
   private readonly openButton = byId<HTMLButtonElement>('hud-kiosk');
-  private readonly typed = byId('kiosk-typed');
+  private readonly typed = byId<HTMLInputElement>('kiosk-typed');
   private readonly results = byId('kiosk-results');
+  private readonly keys = byId('kiosk-keys');
+  private readonly layouts = byId<HTMLSelectElement>('kiosk-layout');
   private readonly removeButton = byId<HTMLButtonElement>('kiosk-remove');
   private readonly events: KioskEvents;
-  private search = new KioskSearch();
+  private readonly search = new KioskSearch(() => this.onResults());
+  /** Enter was pressed before the results came: the first of them is chosen then. */
+  private choosesFirst = false;
 
   constructor(events: KioskEvents) {
     this.events = events;
-    const keys = KEYS.map((label) => createButton(label, () => this.press(label)));
-    byId('kiosk-keys').append(...keys);
+    this.typed.placeholder = EMPTY_TEXT;
+    this.typed.maxLength = MAX_LENGTH;
+    this.typed.addEventListener('input', () => this.setText(this.typed.value));
+    this.layouts.append(...LAYOUTS.map(({ id, label }) => new Option(label, id)));
+    this.layouts.addEventListener('change', () => {
+      this.search.setLayout(this.layouts.value);
+      this.showKeys();
+      this.layouts.blur();
+    });
     const closeButton = byId<HTMLButtonElement>('kiosk-close');
     labelHudButton(closeButton, 'Close', '(Esc)');
     closeButton.addEventListener('click', () => this.close());
@@ -47,64 +60,111 @@ export class KioskPanel {
     if (this.isOpen) return;
     this.root.hidden = false;
     this.openButton.hidden = true;
-    this.search = new KioskSearch();
-    this.show();
+    this.layouts.value = this.search.layout.id;
+    this.showKeys();
+    this.type('');
+    // No keyboard of the device comes with it (inputmode="none"): the kiosk has its own.
+    this.typed.focus();
     this.events.onOpen();
   }
 
   close() {
     if (!this.isOpen) return;
     this.root.hidden = true;
+    this.choosesFirst = false;
+    this.typed.blur();
     this.events.onClose();
   }
 
-  private choose(symbol: string) {
+  private choose(coinId: number) {
     this.close();
-    this.events.onChoose(symbol);
+    this.events.onChoose(coinId);
   }
 
   private onKeyDown(event: KeyboardEvent) {
-    if (!this.isOpen || event.ctrlKey || event.metaKey || event.altKey) return;
+    if (!this.isOpen) return;
     event.stopPropagation();
-    if (event.key === 'Tab') return;
-    event.preventDefault();
-    if (event.key === 'Escape') this.close();
-    else if (event.key === 'Backspace') this.press(ERASE);
-    else if (event.key === 'Enter' && !event.repeat) this.pressEnter();
-    else if (KEYS.includes(event.key.toUpperCase())) this.press(event.key.toUpperCase());
+    // Enter then chooses among the words an input method offers (Chinese, Japanese...).
+    if (event.isComposing) return;
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      this.close();
+    } else if (event.key === 'Enter') {
+      event.preventDefault();
+      if (!event.repeat) this.pressEnter();
+    } else if (event.key.length === 1 && document.activeElement !== this.layouts) {
+      this.typed.focus();
+    }
   }
 
   /** The button reached with Tab, or else the first crypto found. */
   private pressEnter() {
     const { activeElement } = document;
     if (activeElement instanceof HTMLButtonElement && this.root.contains(activeElement)) activeElement.click();
-    else this.results.querySelector('button')?.click();
+    else if (this.search.isSearching) this.choosesFirst = true;
+    else this.chooseFirst();
+  }
+
+  private chooseFirst() {
+    const [first] = this.search.results;
+    if (first) this.choose(first.id);
+  }
+
+  private onResults() {
+    const { choosesFirst } = this;
+    this.choosesFirst = false;
+    this.showResults();
+    if (choosesFirst && this.isOpen) this.chooseFirst();
   }
 
   private press(key: string) {
     this.search.press(key);
-    this.show();
+    this.type(this.search.text);
   }
 
-  private show() {
-    this.typed.textContent = this.search.text || EMPTY_TEXT;
-    const buttons = this.search.results.map(({ symbol, name }) =>
-      createButton(`${symbol} · ${name}`, () => this.choose(symbol))
-    );
+  /** From the kiosk's own keys. */
+  private type(text: string) {
+    this.typed.value = text;
+    this.setText(text);
+  }
+
+  private setText(text: string) {
+    this.choosesFirst = false;
+    this.search.setText(text);
+    this.showResults();
+  }
+
+  private showResults() {
+    const { results, message, isSearching, text } = this.search;
+    // The results before stay until the next ones come, except the boxes of the world.
+    if (isSearching && this.results.querySelector('button') && text.length > 1) return;
+    const buttons = isSearching ? [] : results.map((coin) => createButton(labelOf(coin), () => this.choose(coin.id)));
     if (buttons.length) this.results.replaceChildren(...buttons);
-    else this.results.replaceChildren(NO_RESULT);
+    else this.results.replaceChildren(message);
+  }
+
+  private showKeys() {
+    const rows = [DIGITS, ...this.search.layout.rows, [SPACE, ERASE]];
+    this.keys.replaceChildren(
+      ...rows.map((keys) => {
+        const row = document.createElement('div');
+        row.append(...keys.map((key) => createButton(key, () => this.press(key))));
+        return row;
+      })
+    );
   }
 }
+
+const SPOKEN: Readonly<Record<string, string>> = { [ERASE]: 'Erase', [SPACE]: 'Space' };
 
 function createButton(label: string, onClick: () => void): HTMLButtonElement {
   const button = document.createElement('button');
   button.type = 'button';
   button.textContent = label;
-  if (label === ERASE) button.setAttribute('aria-label', 'Erase');
-  button.addEventListener('click', () => {
-    // Enter must choose the first crypto found, not press this button again.
-    button.blur();
-    onClick();
-  });
+  if (label in SPOKEN) button.setAttribute('aria-label', SPOKEN[label]);
+  // The text keeps the real keyboard.
+  button.addEventListener('pointerdown', (event) => event.preventDefault());
+  button.addEventListener('mousedown', (event) => event.preventDefault());
+  button.addEventListener('click', onClick);
   return button;
 }

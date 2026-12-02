@@ -9,7 +9,7 @@ import { CoinHunt } from './hunt/CoinHunt.ts';
 import { Confetti } from './hunt/Confetti.ts';
 import { InputManager } from './input/InputManager.ts';
 import { TouchControls } from './input/TouchControls.ts';
-import { CoinClone } from './kiosk/CoinClone.ts';
+import { CircleBox } from './kiosk/CircleBox.ts';
 import { Kiosk } from './kiosk/Kiosk.ts';
 import { KioskPanel } from './kiosk/KioskPanel.ts';
 import type { KioskEvents } from './kiosk/KioskSearch.ts';
@@ -28,7 +28,7 @@ import type { Hud } from './ui/Hud.ts';
 import { IS_TOUCH } from './ui/touch.ts';
 import { SoundButton } from './ui/SoundButton.ts';
 import { CoinStand } from './world/CoinStand.ts';
-import { PRICE_BOXES, SPAWN } from './world/layout.ts';
+import { PRICE_BOXES, SPAWN, circleBlock } from './world/layout.ts';
 import { LinkPicker } from './world/LinkPicker.ts';
 import { buildWorld } from './world/World.ts';
 import { VrButton } from './vr/VrButton.ts';
@@ -76,7 +76,9 @@ export class Game {
   private readonly linkPicker: LinkPicker;
   private readonly kiosk: Kiosk;
   private readonly kioskPanel: KioskPanel;
-  private coinClone: CoinClone | null = null;
+  private circleBox: CircleBox | null = null;
+  /** The stand made for the circle, when its coin has none in the world. */
+  private circleStand: CoinStand | null = null;
   private readonly vr: VrMode;
   private readonly vrHud: VrHud;
   private readonly vrKiosk: VrKiosk;
@@ -119,13 +121,14 @@ export class Game {
     this.touchControls = new TouchControls(this.input, this.renderer.domElement);
 
     buildWorld(this.scene, physics);
-    this.coinStands = PRICE_BOXES.map((block) => new CoinStand(this.scene, physics, block));
+    this.coinStands = PRICE_BOXES.map((block) => new CoinStand(physics, block));
+    this.scene.add(...this.coinStands.map(({ object }) => object));
     this.linkPicker = new LinkPicker(this.coinStands.map(({ linkPanel }) => linkPanel), physics);
     this.kiosk = new Kiosk(this.scene, physics);
     const kioskEvents: KioskEvents = {
       onOpen: () => this.input.disable(),
       onClose: () => this.input.enable(),
-      onChoose: (symbol) => this.chooseBox(symbol),
+      onChoose: (coinId) => this.chooseBox(coinId),
       onRemove: () => this.chooseBox(null),
     };
     this.kioskPanel = new KioskPanel(kioskEvents);
@@ -254,23 +257,39 @@ export class Game {
   }
 
   /** A player chose the box to have in the circle, or none: all those of the room see it. */
-  private chooseBox(symbol: string | null) {
-    if (this.network) this.network.chooseBox(symbol);
-    else this.showBox(symbol);
+  private chooseBox(coinId: number | null) {
+    if (this.network) this.network.chooseBox(coinId);
+    else this.showBox(coinId);
   }
 
-  /** A copy of this coin's stand comes into the circle; null: it stays empty. */
-  private showBox(symbol: string | null) {
-    this.coinClone?.remove();
-    this.coinClone = null;
-    this.linkPicker.setClone(null);
-    const stand = this.coinStands.find(({ block }) => block.symbol === symbol);
+  /** This coin's box comes into the circle: a copy of its stand, or else one made for it. Null: it stays empty. */
+  private showBox(coinId: number | null) {
+    this.removeBox();
+    if (coinId === null) return;
+    const stand = this.coinStands.find(({ block }) => block.id === coinId);
     if (stand) {
-      this.coinClone = new CoinClone(this.scene, this.physics, stand);
-      this.linkPicker.setClone({ object: this.coinClone.object, panel: stand.linkPanel });
+      this.circleBox = CircleBox.copyOf(this.scene, this.physics, stand);
+    } else {
+      this.circleStand = new CoinStand(null, circleBlock(coinId));
+      this.circleBox = CircleBox.fromSky(this.scene, this.physics, this.circleStand);
     }
-    this.kioskPanel.setRemovable(this.coinClone !== null);
-    this.vrKiosk.setRemovable(this.coinClone !== null);
+    const { linkPanel } = stand ?? this.circleStand!;
+    this.linkPicker.setCircleStand({ object: this.circleBox.object, panel: linkPanel });
+    this.setBoxRemovable(true);
+  }
+
+  private removeBox() {
+    this.circleBox?.remove();
+    this.circleBox = null;
+    this.circleStand?.dispose();
+    this.circleStand = null;
+    this.linkPicker.setCircleStand(null);
+    this.setBoxRemovable(false);
+  }
+
+  private setBoxRemovable(removable: boolean) {
+    this.kioskPanel.setRemovable(removable);
+    this.vrKiosk.setRemovable(removable);
   }
 
   private connect(network: NetworkManager) {
@@ -294,7 +313,7 @@ export class Game {
       onPose: (peerId, pose) => this.remotePlayers.get(peerId)?.applyPose(pose, this.player.feet),
       onCoinTaken: (coin, peerId) => this.hunt.take(coin, peerId),
       onNewRound: () => this.hunt.restart(),
-      onBox: (symbol) => this.showBox(symbol),
+      onBox: (coinId) => this.showBox(coinId),
       onConnectionLost: () => this.disconnect(),
     });
   }
@@ -355,7 +374,8 @@ export class Game {
     this.plushie.update(deltaTime, feet);
     for (const remote of this.remotePlayers.values()) remote.update(deltaTime, feet);
     for (const stand of this.coinStands) stand.update(deltaTime);
-    this.coinClone?.update(deltaTime, this.player.feet);
+    this.circleStand?.update(deltaTime);
+    this.circleBox?.update(deltaTime, this.player.feet);
     this.coinField.update(deltaTime);
     this.confetti.update(deltaTime, feet);
     this.sendPose(deltaTime);

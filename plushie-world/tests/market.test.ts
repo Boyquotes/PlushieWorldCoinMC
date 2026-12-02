@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { searchBoxes } from '../src/kiosk/search.ts';
 import { parseLinks } from '../src/market/links.ts';
-import { parsePrice } from '../src/market/PriceFeed.ts';
+import { parsePrice } from '../src/market/prices.ts';
 import { PRICE_BOXES } from '../src/world/layout.ts';
 
 const PRICE = { symbol: 'BTC', rank: 1, usd: 60000, change24h: -2.5, stale: false };
@@ -10,7 +10,8 @@ const PRICE = { symbol: 'BTC', rank: 1, usd: 60000, change24h: -2.5, stale: fals
 test('only valid prices are read', () => {
   assert.deepEqual(parsePrice({ ...PRICE, name: 'Bitcoin' }), PRICE);
   assert.equal(parsePrice({ ...PRICE, rank: undefined })?.rank, null);
-  for (const bad of [null, 'price', {}, { ...PRICE, usd: '60000' }, { ...PRICE, change24h: null }]) {
+  assert.equal(parsePrice({ ...PRICE, change24h: null })?.change24h, null);
+  for (const bad of [null, 'price', {}, { ...PRICE, usd: '60000' }, { ...PRICE, usd: null }]) {
     assert.equal(parsePrice(bad), null);
   }
 });

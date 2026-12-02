@@ -1,22 +1,28 @@
 import * as THREE from 'three';
-import { EMPTY_TEXT, ERASE, KEYS, KioskSearch, NO_RESULT, type KioskEvents } from '../kiosk/KioskSearch.ts';
+import { EMPTY_TEXT, KioskSearch, labelOf, type KioskEvents } from '../kiosk/KioskSearch.ts';
+import { DIGITS, LAYOUTS } from '../kiosk/layouts.ts';
+import { ERASE, SPACE } from '../kiosk/typing.ts';
+import type { CoinSummary } from '../market/coins.ts';
 import { Board } from './Board.ts';
 
 /** From the eyes. */
 const DISTANCE = 1.4;
 const BELOW_EYES = 0.15;
 const WIDTH = 1.3;
-const HEIGHT = 0.95;
+const HEIGHT = 1;
 const PIXELS_PER_METER = 800;
 const PADDING = 28;
-const GAP = 10;
-const ROW_HEIGHT = 78;
-const KEY_COLUMNS = 9;
+const GAP = 8;
+const ROW_HEIGHT = 66;
 const RESULT_COLUMNS = 3;
-const RESULT_ROWS = 3;
+const RESULT_ROWS = 2;
+const LAYOUT_COLUMNS = 4;
+/** Below the text, the results, the digits, and the largest keyboard. */
+const LAST_ROW = 9;
 
 const NIGHT = '#10263a';
 const BLUE = '#2f7fb8';
+const NAVY = '#1d4f77';
 const GOLD = '#f5b301';
 const CORAL = '#f0876a';
 const WHITE = '#ffffff';
@@ -35,7 +41,8 @@ interface Button {
 export class VrKiosk {
   private readonly events: KioskEvents;
   private readonly board = new Board(WIDTH, HEIGHT, PIXELS_PER_METER);
-  private search = new KioskSearch();
+  private readonly search = new KioskSearch(() => this.isOpen && this.draw());
+  private choosesLayout = false;
   private buttons: Button[] = [];
   private aimed = -1;
   private removable = false;
@@ -63,7 +70,8 @@ export class VrKiosk {
     mesh.position.z -= Math.cos(head.yaw) * DISTANCE;
     mesh.rotation.y = head.yaw;
     mesh.visible = true;
-    this.search = new KioskSearch();
+    this.search.clear();
+    this.choosesLayout = false;
     this.draw();
     this.events.onOpen();
   }
@@ -104,60 +112,85 @@ export class VrKiosk {
 
   private draw() {
     const { board, search } = this;
-    this.buttons = this.createButtons();
+    this.buttons = this.choosesLayout ? this.layoutButtons() : this.keyboardButtons();
     board.draw(NIGHT, () => {
       board.fillRect(PADDING, PADDING, board.width - 2 * PADDING, ROW_HEIGHT, WHITE);
-      board.write(search.text || EMPTY_TEXT, board.width / 2, PADDING + ROW_HEIGHT / 2, 40, NIGHT, board.width * 0.8);
-      if (search.results.length === 0) {
-        board.write(NO_RESULT, board.width / 2, this.rowTop(1) + ROW_HEIGHT / 2, 36, WHITE, board.width * 0.8);
+      const title = this.choosesLayout ? 'Choose a keyboard' : search.text || EMPTY_TEXT;
+      board.write(title, board.width / 2, PADDING + ROW_HEIGHT / 2, 38, NIGHT, board.width * 0.8);
+      if (!this.choosesLayout && this.results.length === 0) {
+        board.write(search.message, board.width / 2, this.rowTop(1) + ROW_HEIGHT / 2, 34, WHITE, board.width * 0.8);
       }
       this.buttons.forEach(({ label, x, y, width, color, textColor }, index) => {
         board.fillRect(x, y, width, ROW_HEIGHT, index === this.aimed ? CORAL : color);
-        board.write(label, x + width / 2, y + ROW_HEIGHT / 2, 34, textColor, width * 0.9);
+        board.write(label, x + width / 2, y + ROW_HEIGHT / 2, 32, textColor, width * 0.92);
       });
     });
   }
 
-  private createButtons(): Button[] {
-    const { search } = this;
-    const results = search.results.slice(0, RESULT_COLUMNS * RESULT_ROWS).map(({ symbol, name }, index) =>
-      this.createButton(`${symbol} · ${name}`, index, RESULT_COLUMNS, 1, GOLD, NIGHT, () => {
+  private get results(): readonly CoinSummary[] {
+    return this.search.isSearching ? [] : this.search.results.slice(0, RESULT_COLUMNS * RESULT_ROWS);
+  }
+
+  private keyboardButtons(): Button[] {
+    const results = this.results.map((coin, index) => {
+      const row = 1 + Math.floor(index / RESULT_COLUMNS);
+      return this.createButton(labelOf(coin), index % RESULT_COLUMNS, RESULT_COLUMNS, row, GOLD, NIGHT, () => {
         this.close();
-        this.events.onChoose(symbol);
-      })
+        this.events.onChoose(coin.id);
+      });
+    });
+    const keyRows = [DIGITS, ...this.search.layout.rows];
+    const keys = keyRows.flatMap((row, rowIndex) =>
+      row.map((key, index) =>
+        this.createButton(key, index, row.length, 1 + RESULT_ROWS + rowIndex, BLUE, WHITE, () => this.search.press(key))
+      )
     );
-    const keys = KEYS.map((key, index) =>
-      this.createButton(key, index, KEY_COLUMNS, 1 + RESULT_ROWS, BLUE, WHITE, () => search.press(key))
-    );
-    const lastRow = 1 + RESULT_ROWS + Math.ceil(KEYS.length / KEY_COLUMNS);
-    const actions = [this.createButton('Close', 1, 2, lastRow, BLUE, WHITE, () => this.close())];
+    return [...results, ...keys, ...this.actionButtons()];
+  }
+
+  private actionButtons(): Button[] {
+    const actions: [label: string, press: () => void][] = [
+      [this.search.layout.label, () => (this.choosesLayout = true)],
+      ['Space', () => this.search.press(SPACE)],
+      [`${ERASE} Erase`, () => this.search.press(ERASE)],
+    ];
     if (this.removable) {
-      actions.push(
-        this.createButton('Remove the box', 0, 2, lastRow, BLUE, WHITE, () => {
+      actions.push([
+        'Remove the box',
+        () => {
           this.close();
           this.events.onRemove();
-        })
-      );
+        },
+      ]);
     }
-    return [...results, ...keys, ...actions].map((button) =>
-      button.label === ERASE ? { ...button, color: CORAL } : button
+    actions.push(['Close', () => this.close()]);
+    return actions.map(([label, press], index) =>
+      this.createButton(label, index, actions.length, LAST_ROW, NAVY, WHITE, press)
     );
   }
 
-  /** `index`: its place in a grid of so many columns that starts at `firstRow`. */
+  private layoutButtons(): Button[] {
+    return LAYOUTS.map(({ id, label }, index) => {
+      const row = 1 + Math.floor(index / LAYOUT_COLUMNS);
+      return this.createButton(label, index % LAYOUT_COLUMNS, LAYOUT_COLUMNS, row, BLUE, WHITE, () => {
+        this.search.setLayout(id);
+        this.choosesLayout = false;
+      });
+    });
+  }
+
+  /** In a row of so many columns. */
   private createButton(
     label: string,
-    index: number,
+    column: number,
     columns: number,
-    firstRow: number,
+    row: number,
     color: string,
     textColor: string,
     press: () => void
   ): Button {
     const width = (this.board.width - 2 * PADDING - (columns - 1) * GAP) / columns;
-    const x = PADDING + (index % columns) * (width + GAP);
-    const y = this.rowTop(firstRow + Math.floor(index / columns));
-    return { label, x, y, width, color, textColor, press };
+    return { label, x: PADDING + column * (width + GAP), y: this.rowTop(row), width, color, textColor, press };
   }
 
   private rowTop(row: number): number {

@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { loadLinks } from '../market/links.ts';
 import { loadLogo } from '../market/logos.ts';
-import { PriceFeed } from '../market/PriceFeed.ts';
+import { followPrice, type Price } from '../market/prices.ts';
 import type { PhysicsSystem } from '../physics/PhysicsSystem.ts';
 import { CoinLogo } from './CoinLogo.ts';
 import { rankPoleOf, type PriceBoxBlock } from './layout.ts';
@@ -16,12 +16,14 @@ export class CoinStand {
   readonly object = new THREE.Group();
   readonly linkPanel: LinkPanel;
   private readonly logo: CoinLogo;
+  private readonly life = new AbortController();
 
-  constructor(scene: THREE.Scene, physics: PhysicsSystem, block: PriceBoxBlock) {
-    const { symbol, linksFacing } = block;
+  /** Without `physics`, it is only drawn. */
+  constructor(physics: PhysicsSystem | null, block: PriceBoxBlock) {
+    const { id, symbol, linksFacing } = block;
     const { object } = this;
+    const { signal } = this.life;
     this.block = block;
-    scene.add(object);
     const priceBox = new PriceBox(object, physics, symbol, block);
     const rankPole = new RankPole(object, physics, rankPoleOf(block));
     const linkPanel = new LinkPanel(object, block, linksFacing);
@@ -29,16 +31,31 @@ export class CoinStand {
     this.linkPanel = linkPanel;
     this.logo = logo;
 
-    new PriceFeed(symbol, (price) => {
+    const showPrice = (price: Price | null) => {
       priceBox.show(price);
       // The last rank stays: it hardly ever changes.
       if (price) rankPole.show(price.rank);
-    }).start();
-    void loadLinks(symbol).then((links) => linkPanel.show(links));
-    void loadLogo(symbol).then((texture) => logo.show(texture));
+    };
+    followPrice(id, showPrice, signal);
+    void loadLinks(id, signal).then((links) => links && linkPanel.show(links));
+    void loadLogo(id, signal).then((texture) => texture && logo.show(texture));
   }
 
   update(deltaTime: number) {
     this.logo.update(deltaTime);
+  }
+
+  /** It is no longer seen: nothing more is asked for it, and the graphics memory it took is freed. */
+  dispose() {
+    this.life.abort();
+    this.object.removeFromParent();
+    this.object.traverse((object) => {
+      if (!(object instanceof THREE.Mesh) && !(object instanceof THREE.Sprite)) return;
+      if (object instanceof THREE.Mesh) object.geometry.dispose();
+      for (const material of [object.material].flat()) {
+        material.map?.dispose();
+        material.dispose();
+      }
+    });
   }
 }

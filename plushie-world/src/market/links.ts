@@ -1,4 +1,5 @@
 import { getFromApi } from './api.ts';
+import { wait } from './wait.ts';
 
 /** One of a coin's pages, as plushie-api sends it. */
 export interface Link {
@@ -8,13 +9,14 @@ export interface Link {
 
 const RETRY_MS = 15_000;
 
-/** A coin's pages; waits as long as plushie-api does not answer. */
-export async function loadLinks(symbol: string): Promise<Link[]> {
-  for (;;) {
-    const answer = await getFromApi(`/links/${symbol}`);
+/** A coin's pages; waits as long as plushie-api does not answer, or until `signal` says to stop (then null). */
+export async function loadLinks(coinId: number, signal: AbortSignal): Promise<Link[] | null> {
+  while (!signal.aborted) {
+    const answer = await getFromApi(`/links/${coinId}`);
     if (Array.isArray(answer)) return parseLinks(answer);
-    await new Promise((resolve) => setTimeout(resolve, RETRY_MS));
+    await wait(RETRY_MS, signal);
   }
+  return null;
 }
 
 /** Only the valid links: a click opens them, so nothing but web addresses. */

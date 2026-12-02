@@ -1,31 +1,84 @@
-import { PRICE_BOXES, type PriceBoxBlock } from '../world/layout.ts';
+import { findCoins, type CoinSummary } from '../market/coins.ts';
+import { loadPreference, savePreference } from '../preferences.ts';
+import { PRICE_BOXES } from '../world/layout.ts';
+import { layoutById, type KeyboardLayout } from './layouts.ts';
 import { searchBoxes } from './search.ts';
+import { typeKey } from './typing.ts';
 
-export const ERASE = '⌫';
-export const KEYS = [...'ABCDEFGHIJKLMNOPQRSTUVWXYZ', ERASE];
 export const EMPTY_TEXT = 'Type a name or a symbol';
-export const NO_RESULT = 'No box with this name';
-const MAX_LENGTH = 12;
+/** Not at each key: once the player stops for a moment. */
+const DELAY_MS = 200;
 
 export interface KioskEvents {
   /** The keyboard opened: the keys are its own. */
   onOpen: () => void;
   onClose: () => void;
-  /** A crypto was chosen. */
-  onChoose: (symbol: string) => void;
+  /** A crypto was chosen: its CoinMarketCap id. */
+  onChoose: (coinId: number) => void;
   /** The box that came is to go. */
   onRemove: () => void;
 }
 
-/** What is typed at the kiosk, and the boxes found. */
+/** What is typed at the kiosk, with which keyboard, and the cryptos found among all of CoinMarketCap's. */
 export class KioskSearch {
   text = '';
+  results: readonly CoinSummary[] = [];
+  /** The results are not yet those of the text. */
+  isSearching = false;
+  layout: KeyboardLayout = layoutById(loadPreference('keyboard'));
 
-  get results(): PriceBoxBlock[] {
-    return searchBoxes(this.text, PRICE_BOXES);
+  private readonly onResults: () => void;
+  private timer = 0;
+
+  constructor(onResults: () => void) {
+    this.onResults = onResults;
+    this.clear();
+  }
+
+  /** Back to nothing typed: the boxes of the world. */
+  clear() {
+    this.setText('');
   }
 
   press(key: string) {
-    this.text = key === ERASE ? this.text.slice(0, -1) : (this.text + key).slice(0, MAX_LENGTH);
+    this.setText(typeKey(this.text, key));
   }
+
+  setText(text: string) {
+    this.text = text;
+    clearTimeout(this.timer);
+    this.isSearching = text.trim() !== '';
+    if (this.isSearching) this.timer = window.setTimeout(() => void this.search(), DELAY_MS);
+    else this.results = toSummaries('');
+  }
+
+  setLayout(id: string) {
+    this.layout = layoutById(id);
+    savePreference('keyboard', this.layout.id);
+  }
+
+  /** What to say when there is nothing to choose. */
+  get message(): string {
+    return this.isSearching ? 'Searching…' : 'No crypto with this name';
+  }
+
+  private async search() {
+    const { text } = this;
+    const found = await findCoins(text);
+    // Something else was typed meanwhile.
+    if (text !== this.text) return;
+    this.isSearching = false;
+    // Without the API, at least the boxes of the world.
+    this.results = found ?? toSummaries(text);
+    this.onResults();
+  }
+}
+
+function toSummaries(text: string): CoinSummary[] {
+  return searchBoxes(text, PRICE_BOXES).map(({ id, symbol, name }) => ({ id, symbol, name, rank: null }));
+}
+
+/** On a result's button. */
+export function labelOf({ symbol, name, rank }: CoinSummary): string {
+  return `${symbol} · ${name}${rank === null ? '' : ` · #${rank}`}`;
 }

@@ -33,8 +33,9 @@ To let other devices on your network join: `npm run dev -- --host`. The game's s
 Take the coins (21, or from 1 to 100 as chosen in the menu by who starts the game): whoever has the most when none is left wins, and a new round starts 15 seconds later. A player who
 leaves gives their coins back.
 
-At the kiosk, type a crypto on its keyboard (clicked, or the real one): a copy of its box comes into the circle, for
-all the players of the room. The next one takes its place.
+At the kiosk, type a crypto on its keyboard (clicked, or the real one): any of CoinMarketCap's (about 8,000), in
+any script, and choose: its box comes into the circle, for all the players of the room. Its keyboard is AZERTY, or one of
+30 others (`src/kiosk/layouts.ts`). The next one takes its place.
 
 On a phone or a tablet, a stick moves (pushed to its edge: runs), ▲ jumps, one finger looks around, two zoom, and a tap
 opens links and the kiosk. `../start.sh --lan` lets them play.

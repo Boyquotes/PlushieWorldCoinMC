@@ -12,7 +12,8 @@ export function isApiRequest(url: string): boolean {
 /** plushie-api only has things to read. */
 export async function answerFromApi(url: string, response: ServerResponse) {
   try {
-    const path = new URL(url, 'http://game').pathname.slice(API_PATH.length);
+    const { pathname, search } = new URL(url, 'http://game');
+    const path = pathname.slice(API_PATH.length) + search;
     const answer = await fetch(new URL(`${API_URL}${path}`), { signal: AbortSignal.timeout(TIMEOUT_MS) });
     const contentType = answer.headers.get('Content-Type') ?? 'text/plain';
     const body = Buffer.from(await answer.arrayBuffer());

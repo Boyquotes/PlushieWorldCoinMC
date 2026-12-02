@@ -1,17 +1,20 @@
 import * as THREE from 'three';
 import { apiUrl } from './api.ts';
+import { wait } from './wait.ts';
 
 const RETRY_MS = 15_000;
 
-/** A coin's logo; waits as long as plushie-api does not give it. */
-export async function loadLogo(symbol: string): Promise<THREE.Texture> {
-  for (;;) {
+/** A coin's logo; waits as long as plushie-api does not give it, or until `signal` says to stop (then null). */
+export async function loadLogo(coinId: number, signal: AbortSignal): Promise<THREE.Texture | null> {
+  while (!signal.aborted) {
     try {
-      return roundTexture(await loadImage(`${apiUrl()}/logos/${symbol}`));
+      const image = await loadImage(`${apiUrl()}/logos/${coinId}`);
+      return signal.aborted ? null : roundTexture(image);
     } catch {
-      await new Promise((resolve) => setTimeout(resolve, RETRY_MS));
+      await wait(RETRY_MS, signal);
     }
   }
+  return null;
 }
 
 async function loadImage(url: string): Promise<ImageBitmap> {

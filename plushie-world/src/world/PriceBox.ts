@@ -1,23 +1,25 @@
 import * as THREE from 'three';
-import type { Price } from '../market/PriceFeed.ts';
+import type { Price } from '../market/prices.ts';
 import type { PhysicsSystem } from '../physics/PhysicsSystem.ts';
 import type { Block } from './layout.ts';
 
 const PIXELS = 512;
+/** Below this, only the digits that count are shown. */
+const SMALL_USD = 0.01;
 const NIGHT = '#10263a';
 const WHITE = '#ffffff';
 const GRAY = '#8fa3b3';
 const GREEN = '#3ddc84';
 const RED = '#ff6b6b';
 
-/** A solid box with a coin's price on its four sides. */
+/** A box with a coin's price on its four sides. */
 export class PriceBox {
-  private readonly symbol: string;
+  private symbol: string;
   private readonly context: CanvasRenderingContext2D;
   private readonly texture: THREE.CanvasTexture;
   private price: Price | null = null;
 
-  constructor(parent: THREE.Object3D, physics: PhysicsSystem, symbol: string, block: Block) {
+  constructor(parent: THREE.Object3D, physics: PhysicsSystem | null, symbol: string, block: Block) {
     this.symbol = symbol;
     const canvas = document.createElement('canvas');
     canvas.width = canvas.height = PIXELS;
@@ -34,15 +36,19 @@ export class PriceBox {
     mesh.position.set(...position);
     mesh.castShadow = true;
     parent.add(mesh);
-    physics.addFixedBox(mesh.position, new THREE.Vector3(...size));
+    physics?.addFixedBox(mesh.position, new THREE.Vector3(...size));
 
     this.draw('Loading…');
   }
 
   /** Null: the price is not available now; the last one stays, in gray. */
   show(price: Price | null) {
-    if (price) this.price = price;
-    else if (this.price) this.price = { ...this.price, stale: true };
+    if (price) {
+      this.price = price;
+      this.symbol = price.symbol;
+    } else if (this.price) {
+      this.price = { ...this.price, stale: true };
+    }
     this.draw('No price now');
   }
 
@@ -52,15 +58,19 @@ export class PriceBox {
     this.context.fillRect(0, 0, PIXELS, PIXELS);
     this.write(this.symbol, 0.2, 110, GRAY);
     if (price) {
-      const up = price.change24h >= 0;
-      const changeColor = up ? GREEN : RED;
       this.write(formatUsd(price.usd), 0.47, 110, price.stale ? GRAY : WHITE);
-      this.write(`${up ? '▲' : '▼'} ${formatPercent(price.change24h)}`, 0.7, 64, price.stale ? GRAY : changeColor);
+      if (price.change24h !== null) this.writeChange(price.change24h, price.stale);
     } else {
       this.write(textWithoutPrice, 0.5, 60, GRAY);
     }
     this.write('Data: CoinMarketCap', 0.9, 34, GRAY);
     this.texture.needsUpdate = true;
+  }
+
+  private writeChange(percent: number, stale: boolean) {
+    const up = percent >= 0;
+    const color = up ? GREEN : RED;
+    this.write(`${up ? '▲' : '▼'} ${formatPercent(percent)}`, 0.7, 64, stale ? GRAY : color);
   }
 
   /** A centered line; `y`: its middle, from 0 (top) to 1. */
@@ -75,6 +85,9 @@ export class PriceBox {
 
 /** Whole dollars for large prices, more digits for small ones. */
 function formatUsd(usd: number): string {
+  if (usd < SMALL_USD) {
+    return usd.toLocaleString('en-US', { style: 'currency', currency: 'USD', maximumSignificantDigits: 4 });
+  }
   const digits = usd >= 1000 ? 0 : usd >= 1 ? 2 : 6;
   return usd.toLocaleString('en-US', {
     style: 'currency',

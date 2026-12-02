@@ -36,7 +36,7 @@ interface Room {
   peers: Map<string, Client>;
   coins: CoinRound;
   /** The coin whose box is in the circle. */
-  box: string | null;
+  box: number | null;
   newRoundTimer?: NodeJS.Timeout;
 }
 
@@ -56,7 +56,7 @@ interface Client {
 /** A player further behind than this is dropped: the server would otherwise buffer for them without limit. */
 const MAX_BUFFERED_BYTES = 1024 * 1024;
 
-const COIN_SYMBOL = /^[A-Z0-9]{1,12}$/;
+const MAX_COIN_ID = 999_999_999;
 
 function toPlayer({ peerId, name }: Client): RoomPlayer {
   return { peerId, name };
@@ -161,11 +161,11 @@ export function createRelay(options: RelayOptions = {}) {
     }, newRoundMs);
   }
 
-  function chooseBox(room: Room, symbol: unknown) {
-    const isSymbol = typeof symbol === 'string' && COIN_SYMBOL.test(symbol);
-    if (symbol !== null && !isSymbol) return;
-    room.box = symbol;
-    sendToAll(room, { op: 'box', symbol });
+  function chooseBox(room: Room, coinId: unknown) {
+    const isId = typeof coinId === 'number' && Number.isInteger(coinId) && coinId > 0 && coinId <= MAX_COIN_ID;
+    if (coinId !== null && !isId) return;
+    room.box = coinId;
+    sendToAll(room, { op: 'box', coinId });
   }
 
   function handleMessage(client: Client, raw: RawData) {
@@ -181,7 +181,7 @@ export function createRelay(options: RelayOptions = {}) {
       } else if (request?.op === 'take-coin') {
         takeCoin(client, client.room, request.coin);
       } else if (request?.op === 'choose-box') {
-        chooseBox(client.room, request.symbol);
+        chooseBox(client.room, request.coinId);
       } else {
         fail(client, 'Unknown request.');
       }

@@ -36,10 +36,11 @@
 
     <div id="kiosk" role="dialog" aria-label="Find a crypto" hidden>
       <div class="kiosk-panel">
-        <div id="kiosk-typed"></div>
+        <input id="kiosk-typed" aria-label="Name or symbol" inputmode="none" dir="auto" autocomplete="off" autocapitalize="off" spellcheck="false" />
         <div id="kiosk-results"></div>
         <div id="kiosk-keys"></div>
         <div class="kiosk-actions">
+          <select id="kiosk-layout" aria-label="Keyboard"></select>
           <button id="kiosk-remove" type="button" hidden>Remove the box</button>
           <button id="kiosk-close" type="button"></button>
         </div>

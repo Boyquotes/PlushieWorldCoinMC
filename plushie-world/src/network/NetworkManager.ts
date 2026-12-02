@@ -16,7 +16,7 @@ export interface NetworkEvents {
   onPose(peerId: string, pose: Pose): void;
   onCoinTaken(coin: number, peerId: string): void;
   onNewRound(): void;
-  onBox(symbol: string | null): void;
+  onBox(coinId: number | null): void;
   onConnectionLost(): void;
 }
 
@@ -31,7 +31,7 @@ export class NetworkManager {
   coinCount = DEFAULT_COIN_COUNT;
   coins: readonly [coin: number, peerId: string][] = [];
   /** The coin whose box was in the circle then. */
-  box: string | null = null;
+  box: number | null = null;
   /** The code the other players join with. */
   roomCode = '';
 
@@ -66,8 +66,8 @@ export class NetworkManager {
   }
 
   /** The box to have in the circle, for all (`onBox`); null: none. */
-  chooseBox(symbol: string | null) {
-    this.request({ op: 'choose-box', symbol });
+  chooseBox(coinId: number | null) {
+    this.request({ op: 'choose-box', coinId });
   }
 
   close() {
@@ -139,7 +139,7 @@ export class NetworkManager {
         this.events?.onNewRound();
         break;
       case 'box':
-        this.events?.onBox(reply.symbol);
+        this.events?.onBox(reply.coinId);
         break;
       case 'message': {
         const pose = parsePose(reply.data);

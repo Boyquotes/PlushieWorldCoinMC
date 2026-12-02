@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import * as THREE from 'three';
-import { CoinClone } from '../src/kiosk/CoinClone.ts';
+import { CircleBox } from '../src/kiosk/CircleBox.ts';
 import { PhysicsSystem } from '../src/physics/PhysicsSystem.ts';
 import {
   FLY_CEILING,
@@ -216,7 +216,7 @@ test('cannot jump in the air without having jumped from the ground', async () =>
 test('a box that comes into the circle is solid only once the player is out of it', async () => {
   const { physics, player, run } = await playerAt(0, 0);
   const [block] = PRICE_BOXES;
-  const clone = new CoinClone(new THREE.Scene(), physics, { block, object: new THREE.Group() });
+  const clone = CircleBox.copyOf(new THREE.Scene(), physics, { block, object: new THREE.Group() });
   const update = () => clone.update(STEP, player.feet);
   run(2, STAY, update);
   assertNear(player.feet.y, 0, 0.05);

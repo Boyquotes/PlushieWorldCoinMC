@@ -34,14 +34,14 @@ async function until(condition: () => boolean) {
 
 /** Records what a player hears of the others. */
 function listen(network: NetworkManager) {
-  const heard = { joined: [] as string[], left: [] as string[], poses: [] as Pose[], coins: [] as [number, string][], rounds: 0, boxes: [] as (string | null)[], lost: 0 };
+  const heard = { joined: [] as string[], left: [] as string[], poses: [] as Pose[], coins: [] as [number, string][], rounds: 0, boxes: [] as (number | null)[], lost: 0 };
   const events: NetworkEvents = {
     onPeerJoined: ({ peerId }) => heard.joined.push(peerId),
     onPeerLeft: (peerId) => heard.left.push(peerId),
     onPose: (_peerId, pose) => heard.poses.push(pose),
     onCoinTaken: (coin, peerId) => heard.coins.push([coin, peerId]),
     onNewRound: () => heard.rounds++,
-    onBox: (symbol) => heard.boxes.push(symbol),
+    onBox: (coinId) => heard.boxes.push(coinId),
     onConnectionLost: () => heard.lost++,
   };
   network.setEvents(events);
@@ -197,16 +197,18 @@ test('all the players of a room have the same box in the circle', async () => {
   await first.createRoom('', DEFAULT_COIN_COUNT);
   await second.joinRoom(first.roomCode, '');
   assert.equal(second.box, null);
-  second.chooseBox('<b>');
-  second.chooseBox('SOL');
+  second.chooseBox(-1);
+  second.chooseBox(1.5);
+  second.chooseBox('<b>' as unknown as number);
+  second.chooseBox(5426);
   first.chooseBox(null);
   await until(() => heard.boxes.length === 2);
-  first.chooseBox('TRX');
+  first.chooseBox(1958);
   await until(() => heard.boxes.length === 3 && heardToo.boxes.length === 3);
-  assert.equal(heard.boxes.at(-1), 'TRX');
+  assert.equal(heard.boxes.at(-1), 1958);
   assert.deepEqual(heard.boxes, heardToo.boxes);
-  assert.ok(heard.boxes.includes('SOL') && heard.boxes.includes(null));
+  assert.ok(heard.boxes.includes(5426) && heard.boxes.includes(null));
   await late.joinRoom(first.roomCode, '');
-  assert.equal(late.box, 'TRX');
+  assert.equal(late.box, 1958);
   for (const player of [first, second, late]) player.close();
 });

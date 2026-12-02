@@ -12,33 +12,34 @@ const SURFACE_MARGIN = 0.2;
 export class LinkPicker {
   private readonly panels: readonly LinkPanel[];
   private readonly physics: PhysicsSystem;
-  /** A copy of a panel's stand. */
-  private clone: { object: THREE.Object3D; panel: LinkPanel } | null = null;
+  /** The stand in the circle, often a copy of another. */
+  private circleStand: { object: THREE.Object3D; panel: LinkPanel } | null = null;
 
   constructor(panels: readonly LinkPanel[], physics: PhysicsSystem) {
     this.panels = panels;
     this.physics = physics;
   }
 
-  /** The links of this copy of a stand work too, and it hides those behind it. */
-  setClone(clone: { object: THREE.Object3D; panel: LinkPanel } | null) {
-    this.clone = clone;
+  /** The links of this stand work too, and it hides those behind it. */
+  setCircleStand(stand: { object: THREE.Object3D; panel: LinkPanel } | null) {
+    this.circleStand = stand;
   }
 
   /** Also lights up its button. */
   pick(raycaster: THREE.Raycaster, player: THREE.Vector3): Link | null {
     const found = this.find(raycaster, player);
-    for (const panel of this.panels) panel.setAimed(panel === found?.panel ? found.link : null);
+    const panels = this.circleStand ? [...this.panels, this.circleStand.panel] : this.panels;
+    for (const panel of panels) panel.setAimed(panel === found?.panel ? found.link : null);
     return found?.link ?? null;
   }
 
   private find(raycaster: THREE.Raycaster, player: THREE.Vector3) {
     const targets: THREE.Object3D[] = this.panels.map(({ mesh }) => mesh);
-    if (this.clone) targets.push(this.clone.object);
+    if (this.circleStand) targets.push(this.circleStand.object);
     const [hit] = raycaster.intersectObjects(targets);
     if (!hit || hit.point.distanceTo(player) > REACH || this.isHidden(raycaster.ray, hit.distance)) return null;
-    const inClone = hit.object.name === LINK_PANEL ? this.clone?.panel : undefined;
-    const panel = this.panels.find(({ mesh }) => mesh === hit.object) ?? inClone;
+    const inCircle = hit.object.name === LINK_PANEL ? this.circleStand?.panel : undefined;
+    const panel = this.panels.find(({ mesh }) => mesh === hit.object) ?? inCircle;
     const link = panel?.linkAt(hit);
     return panel && link ? { panel, link } : null;
   }
