@@ -1,4 +1,4 @@
-import type * as THREE from 'three';
+import * as THREE from 'three';
 import { loadLinks } from '../market/links.ts';
 import { loadLogo } from '../market/logos.ts';
 import { PriceFeed } from '../market/PriceFeed.ts';
@@ -11,15 +11,21 @@ import { RankPole } from './RankPole.ts';
 
 /** All about one coin: the box with its price, the panel with its links, the pole with its rank, and its logo. */
 export class CoinStand {
+  readonly block: PriceBoxBlock;
+  /** All that is drawn of it. */
+  readonly object = new THREE.Group();
   readonly linkPanel: LinkPanel;
   private readonly logo: CoinLogo;
 
   constructor(scene: THREE.Scene, physics: PhysicsSystem, block: PriceBoxBlock) {
     const { symbol, linksFacing } = block;
-    const priceBox = new PriceBox(scene, physics, symbol, block);
-    const rankPole = new RankPole(scene, physics, rankPoleOf(block));
-    const linkPanel = new LinkPanel(scene, block, linksFacing);
-    const logo = new CoinLogo(scene, block);
+    const { object } = this;
+    this.block = block;
+    scene.add(object);
+    const priceBox = new PriceBox(object, physics, symbol, block);
+    const rankPole = new RankPole(object, physics, rankPoleOf(block));
+    const linkPanel = new LinkPanel(object, block, linksFacing);
+    const logo = new CoinLogo(object, block);
     this.linkPanel = linkPanel;
     this.logo = logo;
 

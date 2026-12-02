@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import type { Link } from '../market/links.ts';
 import type { PhysicsSystem } from '../physics/PhysicsSystem.ts';
-import type { LinkPanel } from './LinkPanel.ts';
+import { LINK_PANEL, type LinkPanel } from './LinkPanel.ts';
 
 /** Links farther than this from the player cannot be pressed. */
 const REACH = 12;
@@ -12,11 +12,18 @@ const SURFACE_MARGIN = 0.2;
 export class LinkPicker {
   private readonly panels: readonly LinkPanel[];
   private readonly physics: PhysicsSystem;
+  /** A copy of a panel's stand. */
+  private clone: { object: THREE.Object3D; panel: LinkPanel } | null = null;
   private readonly raycaster = new THREE.Raycaster();
 
   constructor(panels: readonly LinkPanel[], physics: PhysicsSystem) {
     this.panels = panels;
     this.physics = physics;
+  }
+
+  /** The links of this copy of a stand work too, and it hides those behind it. */
+  setClone(clone: { object: THREE.Object3D; panel: LinkPanel } | null) {
+    this.clone = clone;
   }
 
   /** Also lights up its button. `pointer`: on the screen, from -1 to 1. */
@@ -28,9 +35,13 @@ export class LinkPicker {
 
   private find(pointer: THREE.Vector2, camera: THREE.Camera, player: THREE.Vector3) {
     this.raycaster.setFromCamera(pointer, camera);
-    const [hit] = this.raycaster.intersectObjects(this.panels.map(({ mesh }) => mesh), false);
+    this.raycaster.camera = camera;
+    const targets: THREE.Object3D[] = this.panels.map(({ mesh }) => mesh);
+    if (this.clone) targets.push(this.clone.object);
+    const [hit] = this.raycaster.intersectObjects(targets);
     if (!hit || hit.point.distanceTo(player) > REACH || this.isHidden(hit.distance)) return null;
-    const panel = this.panels.find(({ mesh }) => mesh === hit.object);
+    const inClone = hit.object.name === LINK_PANEL ? this.clone?.panel : undefined;
+    const panel = this.panels.find(({ mesh }) => mesh === hit.object) ?? inClone;
     const link = panel?.linkAt(hit);
     return panel && link ? { panel, link } : null;
   }

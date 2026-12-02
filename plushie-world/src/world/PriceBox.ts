@@ -17,7 +17,7 @@ export class PriceBox {
   private readonly texture: THREE.CanvasTexture;
   private price: Price | null = null;
 
-  constructor(scene: THREE.Scene, physics: PhysicsSystem, symbol: string, block: Block) {
+  constructor(parent: THREE.Object3D, physics: PhysicsSystem, symbol: string, block: Block) {
     this.symbol = symbol;
     const canvas = document.createElement('canvas');
     canvas.width = canvas.height = PIXELS;
@@ -33,7 +33,7 @@ export class PriceBox {
     const mesh = new THREE.Mesh(new THREE.BoxGeometry(...size), [side, side, top, top, side, side]);
     mesh.position.set(...position);
     mesh.castShadow = true;
-    scene.add(mesh);
+    parent.add(mesh);
     physics.addFixedBox(mesh.position, new THREE.Vector3(...size));
 
     this.draw('Loading…');

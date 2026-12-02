@@ -14,19 +14,19 @@ export class CoinLogo {
   private readonly middle: number;
   private time = 0;
 
-  constructor(scene: THREE.Scene, { position, size }: Block) {
+  constructor(parent: THREE.Object3D, { position, size }: Block) {
     this.middle = position[1] + size[1] / 2 + GAP + SWAY + SIZE / 2;
     this.sprite.position.set(position[0], this.middle, position[2]);
     this.sprite.scale.set(SIZE, SIZE, 1);
-    this.sprite.visible = false;
-    scene.add(this.sprite);
+    this.sprite.material.visible = false;
+    parent.add(this.sprite);
   }
 
   /** Nothing floats there until then. */
   show(texture: THREE.Texture) {
     this.sprite.material.map = texture;
     this.sprite.material.needsUpdate = true;
-    this.sprite.visible = true;
+    this.sprite.material.visible = true;
   }
 
   update(deltaTime: number) {

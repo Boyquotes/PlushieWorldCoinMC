@@ -6,7 +6,7 @@ import { announcement } from '../src/hunt/announcement.ts';
 import { CoinField, coinCenter } from '../src/hunt/CoinField.ts';
 import { PhysicsSystem } from '../src/physics/PhysicsSystem.ts';
 import { COIN_PLACES } from '../src/world/coinPlaces.ts';
-import { COINS, PRICE_BOXES, RANK_POLES, SPAWN } from '../src/world/layout.ts';
+import { COINS, KIOSK, PRICE_BOXES, RANK_POLES, SPAWN } from '../src/world/layout.ts';
 import { buildWorld } from '../src/world/World.ts';
 
 /** A round where each player took that many coins. */
@@ -26,7 +26,7 @@ test('there is a place for each coin, in the open, over ground', async () => {
   assert.equal(COIN_PLACES.length, MAX_COIN_COUNT);
   const physics = await PhysicsSystem.create();
   buildWorld(new THREE.Scene(), physics);
-  for (const { position, size } of [...PRICE_BOXES, ...RANK_POLES]) physics.addFixedBox(new THREE.Vector3(...position), new THREE.Vector3(...size));
+  for (const { position, size } of [...PRICE_BOXES, ...RANK_POLES, KIOSK]) physics.addFixedBox(new THREE.Vector3(...position), new THREE.Vector3(...size));
   physics.step(1 / 60);
   const directions = [[1, 0, 0], [-1, 0, 0], [0, 0, 1], [0, 0, -1]] as const;
   COIN_PLACES.forEach((place, coin) => {

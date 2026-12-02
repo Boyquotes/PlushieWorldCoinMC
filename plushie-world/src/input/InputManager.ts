@@ -43,10 +43,18 @@ export class InputManager {
     element.addEventListener('wheel', (event) => this.onWheel(event), { passive: false });
   }
 
-  /** The game starts. */
+  /** The game starts, or goes on. */
   enable() {
     this.enabled = true;
     this.captureMouse();
+  }
+
+  /** The keys and the mouse are for something else, until `enable`. */
+  disable() {
+    this.enabled = false;
+    this.held.clear();
+    this.jumpPressed = false;
+    document.exitPointerLock();
   }
 
   /** Hides the pointer and turns the view with it; the browser may refuse (it needs a recent click). */

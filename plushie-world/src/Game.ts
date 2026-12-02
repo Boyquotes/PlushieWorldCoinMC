@@ -8,6 +8,9 @@ import { CoinField, coinCenter } from './hunt/CoinField.ts';
 import { CoinHunt } from './hunt/CoinHunt.ts';
 import { Confetti } from './hunt/Confetti.ts';
 import { InputManager } from './input/InputManager.ts';
+import { CoinClone, findFreeTurn } from './kiosk/CoinClone.ts';
+import { Kiosk } from './kiosk/Kiosk.ts';
+import { KioskPanel } from './kiosk/KioskPanel.ts';
 import type { Link } from './market/links.ts';
 import type { NetworkManager } from './network/NetworkManager.ts';
 import { PoseSender } from './network/PoseSender.ts';
@@ -59,6 +62,9 @@ export class Game {
   private nameTag: NameTag | null = null;
   private readonly coinStands: readonly CoinStand[];
   private readonly linkPicker: LinkPicker;
+  private readonly kiosk: Kiosk;
+  private readonly kioskPanel: KioskPanel;
+  private coinClone: CoinClone | null = null;
   private readonly sounds = new Sounds();
   private readonly coinField: CoinField;
   private readonly hunt: CoinHunt;
@@ -92,6 +98,13 @@ export class Game {
     buildWorld(this.scene, physics);
     this.coinStands = PRICE_BOXES.map((block) => new CoinStand(this.scene, physics, block));
     this.linkPicker = new LinkPicker(this.coinStands.map(({ linkPanel }) => linkPanel), physics);
+    this.kiosk = new Kiosk(this.scene, physics);
+    this.kioskPanel = new KioskPanel({
+      onOpen: () => this.input.disable(),
+      onClose: () => this.input.enable(),
+      onChoose: (symbol) => this.bringClone(symbol),
+      onRemove: () => this.removeClone(),
+    });
     this.input.onClick = () => this.openAimedLink();
 
     this.player = new PlayerController(physics, spawnPoint());
@@ -150,6 +163,28 @@ export class Game {
     const link = this.aimedLink();
     if (link) window.open(link.url, '_blank', 'noopener,noreferrer');
     return link !== null;
+  }
+
+  /** A copy of a coin's stand comes before the player, who turns to where there is room for it. */
+  private bringClone(symbol: string) {
+    const stand = this.coinStands.find(({ block }) => block.symbol === symbol);
+    if (!stand) return;
+    this.removeClone();
+    const { feet } = this.player;
+    const ahead = () => new THREE.Vector3(0, 0, -1).applyAxisAngle(UP, this.orbit.yaw);
+    this.orbit.yaw += findFreeTurn(this.physics, feet, ahead());
+    const direction = ahead();
+    this.player.yaw = Math.atan2(direction.x, direction.z);
+    this.coinClone = new CoinClone(this.scene, stand, feet, direction);
+    this.linkPicker.setClone({ object: this.coinClone.object, panel: stand.linkPanel });
+    this.kioskPanel.setRemovable(true);
+  }
+
+  private removeClone() {
+    this.coinClone?.remove();
+    this.coinClone = null;
+    this.linkPicker.setClone(null);
+    this.kioskPanel.setRemovable(false);
   }
 
   private connect(network: NetworkManager) {
@@ -230,6 +265,7 @@ export class Game {
     this.plushie.update(deltaTime, feet);
     for (const remote of this.remotePlayers.values()) remote.update(deltaTime, feet);
     for (const stand of this.coinStands) stand.update(deltaTime);
+    this.coinClone?.update(deltaTime);
     this.coinField.update(deltaTime);
     this.confetti.update(deltaTime, feet);
     this.sendPose(deltaTime);
@@ -256,6 +292,7 @@ export class Game {
     }
     if (this.player.feet.y < FALL_LIMIT) this.respawn();
     this.hunt.update(this.player.feet);
+    this.kioskPanel.setNear(this.kiosk.isNear(this.player.feet));
   }
 
   private sendPose(deltaTime: number) {

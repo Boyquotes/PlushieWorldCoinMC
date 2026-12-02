@@ -15,7 +15,7 @@ export class RankPole {
   private readonly texture: THREE.CanvasTexture;
 
   /** `block`: the whole pole, its sign included. */
-  constructor(scene: THREE.Scene, physics: PhysicsSystem, block: Block) {
+  constructor(parent: THREE.Object3D, physics: PhysicsSystem, block: Block) {
     const canvas = document.createElement('canvas');
     canvas.width = canvas.height = PIXELS;
     this.context = canvas.getContext('2d')!;
@@ -35,7 +35,7 @@ export class RankPole {
     sign.position.set(block.position[0], height - signWidth / 2, block.position[2]);
     for (const mesh of [pole, sign]) {
       mesh.castShadow = true;
-      scene.add(mesh);
+      parent.add(mesh);
     }
     physics.addFixedBox(pole.position, poleSize);
     physics.addFixedBox(sign.position, signSize);

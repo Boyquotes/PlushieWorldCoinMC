@@ -1,6 +1,6 @@
 import type { Vector3Tuple } from 'three';
 import { MAX_COIN_COUNT } from '../../shared/CoinRound.ts';
-import { BLOCKS, COINS, PRICE_BOXES, RANK_POLES, SPAWN, TREES, WORLD_SIZE } from './layout.ts';
+import { BLOCKS, COINS, KIOSK, PRICE_BOXES, RANK_POLES, SPAWN, TREES, WORLD_SIZE } from './layout.ts';
 
 /** Kept free between a coin and the hedge, a block, a tree, another coin, and where players appear. */
 const HEDGE_GAP = 4;
@@ -30,7 +30,7 @@ function isOpen(x: number, z: number, places: readonly Vector3Tuple[]): boolean 
     isFar(SPAWN[0], SPAWN[2], SPAWN_GAP) &&
     TREES.every((tree) => isFar(tree.x, tree.z, TREE_GAP)) &&
     places.every((place) => isFar(place[0], place[2], COIN_GAP)) &&
-    [...BLOCKS, ...PRICE_BOXES, ...RANK_POLES].every(
+    [...BLOCKS, ...PRICE_BOXES, ...RANK_POLES, KIOSK].every(
       ({ position, size }) =>
         Math.abs(x - position[0]) >= size[0] / 2 + BLOCK_GAP || Math.abs(z - position[2]) >= size[2] / 2 + BLOCK_GAP
     )

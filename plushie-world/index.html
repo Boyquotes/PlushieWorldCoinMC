@@ -22,7 +22,20 @@
         <button id="hud-fly" type="button" hidden></button>
       </div>
       <div id="hud-crosshair" hidden></div>
+      <button id="hud-kiosk" type="button" hidden>Find a crypto (Enter)</button>
       <span id="hud-hint">Click to look around with the mouse</span>
+    </div>
+
+    <div id="kiosk" role="dialog" aria-label="Find a crypto" hidden>
+      <div class="kiosk-panel">
+        <div id="kiosk-typed"></div>
+        <div id="kiosk-results"></div>
+        <div id="kiosk-keys"></div>
+        <div class="kiosk-actions">
+          <button id="kiosk-remove" type="button" hidden>Remove the box</button>
+          <button id="kiosk-close" type="button">Close (Esc)</button>
+        </div>
+      </div>
     </div>
 
     <div id="menu">

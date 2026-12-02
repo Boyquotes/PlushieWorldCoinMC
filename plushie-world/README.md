@@ -25,12 +25,16 @@ For the price there too, set `HOST=0.0.0.0` in plushie-api's `.env` and add the 
 | Mouse                            | Look           |
 | Wheel                            | Zoom           |
 | Click                            | Open the link under the circle (or under the freed mouse) |
+| Enter                            | At the kiosk in the middle: find a crypto |
 | Esc                              | Free the mouse |
 | C                                | Copy room code |
 | M                                | Sound on or off |
 
 Take the coins (21, or from 1 to 100 as chosen in the menu by who starts the game): whoever has the most when none is left wins, and a new round starts 15 seconds later. A player who
 leaves gives their coins back.
+
+At the kiosk, type a crypto on its keyboard (clicked, or the real one): a copy of its box comes before you. Only you see
+it, and the next one takes its place.
 
 Tick Debug in the menu to see the frames per second, alone or in a room (each player chooses for themselves). It also puts 2 coins
 in the menu, which can still be changed, and adds a Fly button (F): Space goes up, E down, and Shift is faster.
@@ -59,6 +63,7 @@ npm start            # serve dist/ and multiplayer at http://127.0.0.1:8090 (POR
 | `src/physics/`     | The Rapier physics world                                       |
 | `src/network/`     | The room's connection, and the poses players send              |
 | `src/hunt/`        | The coins, the winner, and the confetti                        |
+| `src/kiosk/`       | The desk where a copy of a box is asked for                    |
 | `src/audio/`       | The sounds, all made by the code                               |
 | `src/input/`       | Keyboard and mouse                                             |
 | `src/ui/`          | The menu, and the text over the game                           |

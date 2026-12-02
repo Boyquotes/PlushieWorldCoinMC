@@ -18,6 +18,9 @@ const WHITE = '#ffffff';
 const THICKNESS = 0.1;
 const COVER = 0.9;
 
+/** Its mesh's name, in a stand and its copies. */
+export const LINK_PANEL = 'link-panel';
+
 /** A board with a coin's links on one side of its box: each row is a button. */
 export class LinkPanel {
   readonly mesh: THREE.Mesh;
@@ -27,7 +30,7 @@ export class LinkPanel {
   private aimed: Link | null = null;
 
   /** `facing`: 1 for the box's right side (+X), -1 for its left side. */
-  constructor(scene: THREE.Scene, { position, size }: Block, facing: 1 | -1) {
+  constructor(parent: THREE.Object3D, { position, size }: Block, facing: 1 | -1) {
     const canvas = document.createElement('canvas');
     canvas.width = canvas.height = PIXELS;
     this.context = canvas.getContext('2d')!;
@@ -42,7 +45,8 @@ export class LinkPanel {
     this.mesh.position.set(...position);
     this.mesh.position.x += (facing * size[0]) / 2;
     this.mesh.rotation.y = (facing * Math.PI) / 2;
-    scene.add(this.mesh);
+    this.mesh.name = LINK_PANEL;
+    parent.add(this.mesh);
     this.draw();
   }
 

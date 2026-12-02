@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { searchBoxes } from '../src/kiosk/search.ts';
 import { parseLinks } from '../src/market/links.ts';
 import { parsePrice } from '../src/market/PriceFeed.ts';
+import { PRICE_BOXES } from '../src/world/layout.ts';
 
 const PRICE = { symbol: 'BTC', rank: 1, usd: 60000, change24h: -2.5, stale: false };
 
@@ -17,4 +19,12 @@ test('only links to web pages are read', () => {
   const site = { label: 'Website', url: 'https://bitcoin.org/' };
   const bad = [null, 'link', {}, { label: 'X' }, { label: 'Bad', url: 'javascript:alert(1)' }, { label: 1, url: site.url }];
   assert.deepEqual(parseLinks([site, ...bad]), [site]);
+});
+
+test('boxes are found by symbol or name, symbols first', () => {
+  const find = (text: string) => searchBoxes(text, PRICE_BOXES).map(({ symbol }) => symbol);
+  assert.equal(find('').length, PRICE_BOXES.length);
+  assert.deepEqual(find('bitcoin'), ['BTC']);
+  assert.equal(find('b')[0], 'BTC');
+  assert.deepEqual(find('zzz'), []);
 });

@@ -36,18 +36,19 @@ export const BLOCKS: readonly Block[] = [
 /** A box with a coin's price on its sides, its links on one, its rank on a pole beside it, and its logo over it; plushie-api must know the coin (its coins.ts). */
 export interface PriceBoxBlock extends Block {
   symbol: string;
+  name: string;
   /** The side with the coin's links instead of its price: 1 for the right (+X), -1 for the left. */
   linksFacing: 1 | -1;
 }
 
 export const PRICE_BOXES: readonly PriceBoxBlock[] = [
-  { symbol: 'BTC', linksFacing: 1, position: [-5, 1.5, 3], size: [3, 3, 3], color: YELLOW },
-  { symbol: 'ETH', linksFacing: -1, position: [5, 1.5, 3], size: [3, 3, 3], color: BLUE },
-  { symbol: 'SOL', linksFacing: 1, position: [-3.5, 1.5, -6], size: [3, 3, 3], color: CORAL },
-  { symbol: 'BNB', linksFacing: -1, position: [3.5, 1.5, -6], size: [3, 3, 3], color: SAND },
-  { symbol: 'XRP', linksFacing: 1, position: [-13, 1.5, 5], size: [3, 3, 3], color: BLUE },
-  { symbol: 'DOGE', linksFacing: -1, position: [13, 1.5, 6.5], size: [3, 3, 3], color: YELLOW },
-  { symbol: 'ADA', linksFacing: -1, position: [22, 1.5, 4], size: [3, 3, 3], color: CORAL },
+  { symbol: 'BTC', name: 'Bitcoin', linksFacing: 1, position: [-5, 1.5, 3], size: [3, 3, 3], color: YELLOW },
+  { symbol: 'ETH', name: 'Ethereum', linksFacing: -1, position: [5, 1.5, 3], size: [3, 3, 3], color: BLUE },
+  { symbol: 'SOL', name: 'Solana', linksFacing: 1, position: [-3.5, 1.5, -6], size: [3, 3, 3], color: CORAL },
+  { symbol: 'BNB', name: 'BNB', linksFacing: -1, position: [3.5, 1.5, -6], size: [3, 3, 3], color: SAND },
+  { symbol: 'XRP', name: 'XRP', linksFacing: 1, position: [-13, 1.5, 5], size: [3, 3, 3], color: BLUE },
+  { symbol: 'DOGE', name: 'Dogecoin', linksFacing: -1, position: [13, 1.5, 6.5], size: [3, 3, 3], color: YELLOW },
+  { symbol: 'ADA', name: 'Cardano', linksFacing: -1, position: [22, 1.5, 4], size: [3, 3, 3], color: CORAL },
 ];
 
 /** A rank pole is this wide (its sign) and high, and this far from its box. */
@@ -66,6 +67,9 @@ export function rankPoleOf({ position: [x, , z], size, linksFacing, color }: Pri
 }
 
 export const RANK_POLES: readonly Block[] = PRICE_BOXES.map(rankPoleOf);
+
+/** The desk where a box is asked for, in the middle of the world. */
+export const KIOSK: Block = { position: [0, 1.15, 0], size: [1.8, 2.3, 0.8], color: CORAL };
 
 /** The ground under each coin to take (COIN_COUNT of them). */
 export const COINS: readonly Vector3Tuple[] = [
