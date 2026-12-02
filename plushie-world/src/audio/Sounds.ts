@@ -1,8 +1,11 @@
 // Every sound is made here, from tones and noise: no files to load.
+import { BEAT, CHORDS, MELODY, type Note } from './victoryTune.ts';
 
 const MASTER_VOLUME = 0.5;
 /** Seconds. */
 const NOISE_LENGTH = 0.2;
+/** After the sound of the last coin. */
+const VICTORY_DELAY = 0.4;
 
 interface Tone {
   from: number;
@@ -55,6 +58,19 @@ export class Sounds {
   coin(volume = 1) {
     this.tone({ from: 988, to: 988, start: 0, length: 0.08, volume: 0.18 * volume, type: 'triangle' });
     this.tone({ from: 1319, to: 1319, start: 0.08, length: 0.35, volume: 0.22 * volume, type: 'triangle' });
+  }
+
+  /** A little tune, for the end of the round. */
+  victory() {
+    const play = (notes: readonly Note[], volume: number, type: OscillatorType) => {
+      for (const { pitch, start, length } of notes) {
+        const frequency = 440 * 2 ** ((pitch - 69) / 12);
+        const begin = VICTORY_DELAY + start * BEAT;
+        this.tone({ from: frequency, to: frequency, start: begin, length: length * BEAT * 1.4, volume, type });
+      }
+    };
+    play(MELODY, 0.3, 'triangle');
+    play(CHORDS, 0.11, 'triangle');
   }
 
   private tone({ from, to, start, length, volume, type }: Tone) {

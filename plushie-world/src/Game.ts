@@ -219,6 +219,7 @@ export class Game {
   private celebrate() {
     this.hud.announce(announcement(this.hunt.round, this.selfId, (id) => this.remotePlayers.get(id)?.name ?? null));
     this.confetti.start(this.player.feet);
+    this.sounds.victory();
   }
 
   private frame() {
