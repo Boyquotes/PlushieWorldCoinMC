@@ -19,9 +19,9 @@ npm run dev          # http://127.0.0.1:3090
 
 | Address           | Answer                                       |
 | ----------------- | -------------------------------------------- |
-| `GET /prices/BTC` (or `ETH`, `SOL`, `BNB`, `XRP`, `DOGE`, `ADA`, `TRX`, `LINK`) | The price, its 24 h change, the coin's rank, and when it was read |
-| `GET /links/BTC` (or `ETH`, `SOL`, `BNB`, `XRP`, `DOGE`, `ADA`, `TRX`, `LINK`) | The coin's pages: website, X, Discord, and others, those CoinMarketCap knows |
-| `GET /logos/BTC` (or `ETH`, `SOL`, `BNB`, `XRP`, `DOGE`, `ADA`, `TRX`, `LINK`) | The coin's logo (PNG, 200 × 200), kept here a day |
+| `GET /prices/BTC` (or `ETH`, `SOL`, `BNB`, `XRP`, `DOGE`, `ADA`, `TRX`, `LINK`, `HYPE`) | The price, its 24 h change, the coin's rank, and when it was read |
+| `GET /links/BTC` (or `ETH`, `SOL`, `BNB`, `XRP`, `DOGE`, `ADA`, `TRX`, `LINK`, `HYPE`) | The coin's pages: website, X, Discord, and others, those CoinMarketCap knows |
+| `GET /logos/BTC` (or `ETH`, `SOL`, `BNB`, `XRP`, `DOGE`, `ADA`, `TRX`, `LINK`, `HYPE`) | The coin's logo (PNG, 200 × 200), kept here a day |
 | `GET /coins?search=bit` | The coins found among all of CoinMarketCap's (in any script), or the best ranked without a text |
 | `GET /status`     | The plan in use, and what is left of it      |
 

@@ -36,6 +36,7 @@ function answer(url: URL) {
     { id: 2010, name: 'Cardano', symbol: 'ADA', cmc_rank: 12, quote: [{ ...quote[0], price: 0.2 }] },
     { id: 1958, name: 'TRON', symbol: 'TRX', cmc_rank: 8, quote: [{ ...quote[0], price: 0.3 }] },
     { id: 1975, name: 'Chainlink', symbol: 'LINK', cmc_rank: 20, quote: [{ ...quote[0], price: 8 }] },
+    { id: 32196, name: 'Hyperliquid', symbol: 'HYPE', cmc_rank: 13, quote: [{ ...quote[0], price: 40 }] },
   ];
   const asked = (url.searchParams.get('id') ?? '').split(',').map(Number);
   const others = [5001, 5002].filter((id) => asked.includes(id));
@@ -90,8 +91,9 @@ test('all the coins come in one request', async () => {
   assert.equal((await service.getPrice('ADA')).usd, 0.2);
   assert.equal((await service.getPrice('TRX')).usd, 0.3);
   assert.equal((await service.getPrice('LINK')).usd, 8);
+  assert.equal((await service.getPrice('HYPE')).usd, 40);
   assert.equal(quotesAsked(), 1);
-  assert.equal(cmc.asked.at(-1)?.searchParams.get('id'), '1,1027,5426,1839,52,74,2010,1958,1975');
+  assert.equal(cmc.asked.at(-1)?.searchParams.get('id'), '1,1027,5426,1839,52,74,2010,1958,1975,32196');
 });
 
 test('many players cost one request per refresh', async () => {

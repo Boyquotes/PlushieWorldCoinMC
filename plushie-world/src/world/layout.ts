@@ -50,6 +50,7 @@ const BOX_COINS: readonly Pick<PriceBoxBlock, 'id' | 'symbol' | 'name' | 'color'
   { id: 1958, symbol: 'TRX', name: 'TRON', color: SAND },
   { id: 5426, symbol: 'SOL', name: 'Solana', color: CORAL },
   { id: 1975, symbol: 'LINK', name: 'Chainlink', color: BLUE },
+  { id: 32196, symbol: 'HYPE', name: 'Hyperliquid', color: YELLOW },
   { id: 1839, symbol: 'BNB', name: 'BNB', color: SAND },
   { id: 2010, symbol: 'ADA', name: 'Cardano', color: CORAL },
   { id: 74, symbol: 'DOGE', name: 'Dogecoin', color: YELLOW },
