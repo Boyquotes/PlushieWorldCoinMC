@@ -1,14 +1,19 @@
 import * as THREE from 'three';
 import type { PhysicsSystem } from '../physics/PhysicsSystem.ts';
-import { BLOCKS, TREES, WORLD_SIZE, type Block } from './layout.ts';
+import { BLOCKS, CIRCLE_RADIUS, TREES, WORLD_SIZE, type Block } from './layout.ts';
 
 const SKY = 0xaedcf5;
 const GRASS = 0x8fc46b;
+const CIRCLE = 0xe9dcc0;
+const CIRCLE_EDGE = 0xf5b301;
 const HEDGE = 0x5f9a4b;
 const TRUNK = 0x8a5a3b;
 const LEAVES = 0x4f9a4f;
 
 const GROUND_THICKNESS = 1;
+const CIRCLE_LIFT = 0.02;
+const CIRCLE_EDGE_WIDTH = 0.35;
+const CIRCLE_SEGMENTS = 48;
 const HEDGE_HEIGHT = 1.2;
 const HEDGE_THICKNESS = 1;
 /** The hedge is solid far above its top, so that nobody jumps or flies over it. */
@@ -20,6 +25,7 @@ const TRUNK_WIDTH = 0.8;
 export function buildWorld(scene: THREE.Scene, physics: PhysicsSystem) {
   addSky(scene);
   addGround(scene, physics);
+  addCircle(scene);
   addHedge(scene, physics);
   for (const block of BLOCKS) addSolidBox(scene, physics, block);
   addTrees(scene, physics);
@@ -46,6 +52,19 @@ function addGround(scene: THREE.Scene, physics: PhysicsSystem) {
     size: [WORLD_SIZE, GROUND_THICKNESS, WORLD_SIZE],
     color: GRASS,
   });
+}
+
+/** Drawn on the ground, just above it. */
+function addCircle(scene: THREE.Scene) {
+  const add = (geometry: THREE.BufferGeometry, color: number) => {
+    const mesh = new THREE.Mesh(geometry.rotateX(-Math.PI / 2), new THREE.MeshLambertMaterial({ color }));
+    mesh.position.y = CIRCLE_LIFT;
+    mesh.receiveShadow = true;
+    scene.add(mesh);
+  };
+  const inside = CIRCLE_RADIUS - CIRCLE_EDGE_WIDTH;
+  add(new THREE.CircleGeometry(inside, CIRCLE_SEGMENTS), CIRCLE);
+  add(new THREE.RingGeometry(inside, CIRCLE_RADIUS, CIRCLE_SEGMENTS), CIRCLE_EDGE);
 }
 
 function addHedge(scene: THREE.Scene, physics: PhysicsSystem) {

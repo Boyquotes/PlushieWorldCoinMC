@@ -1,6 +1,6 @@
 import type { Vector3Tuple } from 'three';
 import { MAX_COIN_COUNT } from '../../shared/CoinRound.ts';
-import { BLOCKS, COINS, KIOSK, PRICE_BOXES, RANK_POLES, SPAWN, TREES, WORLD_SIZE } from './layout.ts';
+import { BLOCKS, CIRCLE_RADIUS, COINS, KIOSK, PRICE_BOXES, RANK_POLES, SPAWN, TREES, WORLD_SIZE } from './layout.ts';
 
 /** Kept free between a coin and the hedge, a block, a tree, another coin, and where players appear. */
 const HEDGE_GAP = 4;
@@ -8,6 +8,8 @@ const BLOCK_GAP = 1.5;
 const TREE_GAP = 2;
 const COIN_GAP = 3;
 const SPAWN_GAP = 5;
+/** No coin in the circle, nor this near to it. */
+const CIRCLE_GAP = 1;
 
 /** The ground under every coin there can be: those of the layout, then others in the open. A game uses the first ones. */
 export const COIN_PLACES: readonly Vector3Tuple[] = addOpenPlaces(COINS, MAX_COIN_COUNT);
@@ -27,6 +29,7 @@ function addOpenPlaces(first: readonly Vector3Tuple[], count: number): Vector3Tu
 function isOpen(x: number, z: number, places: readonly Vector3Tuple[]): boolean {
   const isFar = (otherX: number, otherZ: number, gap: number) => Math.hypot(x - otherX, z - otherZ) >= gap;
   return (
+    isFar(0, 0, CIRCLE_RADIUS + CIRCLE_GAP) &&
     isFar(SPAWN[0], SPAWN[2], SPAWN_GAP) &&
     TREES.every((tree) => isFar(tree.x, tree.z, TREE_GAP)) &&
     places.every((place) => isFar(place[0], place[2], COIN_GAP)) &&

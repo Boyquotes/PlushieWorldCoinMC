@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import * as THREE from 'three';
+import { CoinClone } from '../src/kiosk/CoinClone.ts';
 import { PhysicsSystem } from '../src/physics/PhysicsSystem.ts';
 import {
   FLY_CEILING,
@@ -11,7 +12,7 @@ import {
   type MoveIntent,
 } from '../src/player/PlayerController.ts';
 import { buildWorld } from '../src/world/World.ts';
-import { WORLD_SIZE } from '../src/world/layout.ts';
+import { PRICE_BOXES, WORLD_SIZE } from '../src/world/layout.ts';
 
 const STEP = 1 / 60;
 const STAY: MoveIntent = { direction: new THREE.Vector3(), run: false, jump: false, climb: 0 };
@@ -74,7 +75,7 @@ test('jumps 2.4 high, and lands', async () => {
 });
 
 test('walks up the ramp onto the platform, and stands still on the slope', async () => {
-  const { player, run } = await playerAt(12, 4);
+  const { player, run } = await playerAt(26, -6);
   run(1.5, { ...STAY, direction: NORTH });
   assert.ok(player.feet.y > 0.4, 'on the ramp');
   const before = player.feet;
@@ -85,10 +86,10 @@ test('walks up the ramp onto the platform, and stands still on the slope', async
 });
 
 test('runs up the ramp without being stopped or thrown off', async () => {
-  const { player, run } = await playerAt(12, 8);
+  const { player, run } = await playerAt(26, -2);
   let top = 0;
   run(1.6, { ...STAY, direction: NORTH, run: true }, () => (top = Math.max(top, player.feet.y)));
-  assertNear(player.feet.z, 8 - 20.8, 1.5);
+  assertNear(player.feet.z, -2 - 20.8, 1.5);
   assertNear(player.feet.y, 2.96, 0.1);
   assertNear(top, 2.96, 0.3);
 });
@@ -142,7 +143,7 @@ test('the camera sees the world through other players', async () => {
   const eye = new THREE.Vector3(0, 1, 12);
   assertNear(physics.raycast(eye, NORTH, 50)?.distance ?? 0, 0, 5);
   // The yellow block's near side.
-  assertNear(physics.raycastWorld(eye, NORTH, 50)?.distance ?? 0, 12 + 17, 0.1);
+  assertNear(physics.raycastWorld(eye, NORTH, 50)?.distance ?? 0, 12 + 24, 0.1);
 });
 
 test('is in the air while jumping, and counts jumps', async () => {
@@ -210,4 +211,20 @@ test('cannot jump in the air without having jumped from the ground', async () =>
   run(0.3, STAY);
   run(0.2, { ...STAY, jump: true });
   assert.equal(player.jumps, 0);
+});
+
+test('a box that comes into the circle is solid only once the player is out of it', async () => {
+  const { physics, player, run } = await playerAt(0, 0);
+  const [block] = PRICE_BOXES;
+  const clone = new CoinClone(new THREE.Scene(), physics, { block, object: new THREE.Group() });
+  const update = () => clone.update(STEP, player.feet);
+  run(2, STAY, update);
+  assertNear(player.feet.y, 0, 0.05);
+  run(1, { ...STAY, direction: NORTH }, update);
+  assertNear(player.feet.z, -6, 0.6);
+  run(1, { ...STAY, direction: new THREE.Vector3(0, 0, 1) }, update);
+  assertNear(player.feet.z, -1.5 - PLAYER_RADIUS, 0.1);
+  clone.remove();
+  run(1, { ...STAY, direction: new THREE.Vector3(0, 0, 1) });
+  assert.ok(player.feet.z > 2);
 });

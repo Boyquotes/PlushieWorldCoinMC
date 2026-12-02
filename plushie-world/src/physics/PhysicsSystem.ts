@@ -22,12 +22,17 @@ export class PhysicsSystem {
     return new PhysicsSystem();
   }
 
-  addFixedBox(center: Vector3Like, size: Vector3Like, rotation: QuaternionLike = { x: 0, y: 0, z: 0, w: 1 }) {
+  addFixedBox(
+    center: Vector3Like,
+    size: Vector3Like,
+    rotation: QuaternionLike = { x: 0, y: 0, z: 0, w: 1 }
+  ): RigidBody {
     const body = this.world.createRigidBody(
       RAPIER.RigidBodyDesc.fixed().setTranslation(center.x, center.y, center.z).setRotation(rotation)
     );
     // No friction anywhere, or the player would stick to walls.
     this.world.createCollider(RAPIER.ColliderDesc.cuboid(size.x / 2, size.y / 2, size.z / 2).setFriction(0), body);
+    return body;
   }
 
   /** An upright capsule moved by its velocity, and stopped by what it meets. Its `height` includes its rounded ends. */

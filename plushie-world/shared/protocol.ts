@@ -19,7 +19,9 @@ export type RelayRequest =
   | { op: 'create'; name: string; coinCount: number }
   | { op: 'join'; code: string; name: string }
   | { op: 'send'; data: unknown }
-  | { op: 'take-coin'; coin: number };
+  | { op: 'take-coin'; coin: number }
+  /** The coin whose box to have in the circle; null: none. */
+  | { op: 'choose-box'; symbol: string | null };
 
 /** What the relay tells a browser. */
 export type RelayReply =
@@ -31,12 +33,14 @@ export type RelayReply =
       others: RoomPlayer[];
       coinCount: number;
       coins: [coin: number, peerId: string][];
+      box: string | null;
     }
   | { op: 'peer-joined'; player: RoomPlayer }
   | { op: 'peer-left'; peerId: string }
   | { op: 'message'; senderId: string; data: unknown }
   | { op: 'coin-taken'; coin: number; peerId: string }
   | { op: 'new-round' }
+  | { op: 'box'; symbol: string | null }
   | { op: 'error'; message: string };
 
 /** Room codes as players type them: case, spaces, and hyphens do not matter. */

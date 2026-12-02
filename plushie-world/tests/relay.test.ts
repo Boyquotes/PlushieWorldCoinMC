@@ -34,13 +34,14 @@ async function until(condition: () => boolean) {
 
 /** Records what a player hears of the others. */
 function listen(network: NetworkManager) {
-  const heard = { joined: [] as string[], left: [] as string[], poses: [] as Pose[], coins: [] as [number, string][], rounds: 0, lost: 0 };
+  const heard = { joined: [] as string[], left: [] as string[], poses: [] as Pose[], coins: [] as [number, string][], rounds: 0, boxes: [] as (string | null)[], lost: 0 };
   const events: NetworkEvents = {
     onPeerJoined: ({ peerId }) => heard.joined.push(peerId),
     onPeerLeft: (peerId) => heard.left.push(peerId),
     onPose: (_peerId, pose) => heard.poses.push(pose),
     onCoinTaken: (coin, peerId) => heard.coins.push([coin, peerId]),
     onNewRound: () => heard.rounds++,
+    onBox: (symbol) => heard.boxes.push(symbol),
     onConnectionLost: () => heard.lost++,
   };
   network.setEvents(events);
@@ -188,4 +189,24 @@ test('only numbers of coins that can be played', () => {
   assert.deepEqual([1, 21, 100].map(normalizeCoinCount), [1, 21, 100]);
   assert.deepEqual([0, -5, 2.4, 1e9].map(normalizeCoinCount), [1, 1, 2, MAX_COIN_COUNT]);
   for (const bad of [NaN, Infinity, '50', null, undefined]) assert.equal(normalizeCoinCount(bad), DEFAULT_COIN_COUNT);
+});
+
+test('all the players of a room have the same box in the circle', async () => {
+  const [first, second, late] = [new NetworkManager(url), new NetworkManager(url), new NetworkManager(url)];
+  const [heard, heardToo] = [listen(first), listen(second)];
+  await first.createRoom('', DEFAULT_COIN_COUNT);
+  await second.joinRoom(first.roomCode, '');
+  assert.equal(second.box, null);
+  second.chooseBox('<b>');
+  second.chooseBox('SOL');
+  first.chooseBox(null);
+  await until(() => heard.boxes.length === 2);
+  first.chooseBox('TRX');
+  await until(() => heard.boxes.length === 3 && heardToo.boxes.length === 3);
+  assert.equal(heard.boxes.at(-1), 'TRX');
+  assert.deepEqual(heard.boxes, heardToo.boxes);
+  assert.ok(heard.boxes.includes('SOL') && heard.boxes.includes(null));
+  await late.joinRoom(first.roomCode, '');
+  assert.equal(late.box, 'TRX');
+  for (const player of [first, second, late]) player.close();
 });

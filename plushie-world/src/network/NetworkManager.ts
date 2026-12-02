@@ -16,6 +16,7 @@ export interface NetworkEvents {
   onPose(peerId: string, pose: Pose): void;
   onCoinTaken(coin: number, peerId: string): void;
   onNewRound(): void;
+  onBox(symbol: string | null): void;
   onConnectionLost(): void;
 }
 
@@ -29,6 +30,8 @@ export class NetworkManager {
   /** How many coins the room plays with, those already taken then, and their owners. */
   coinCount = DEFAULT_COIN_COUNT;
   coins: readonly [coin: number, peerId: string][] = [];
+  /** The coin whose box was in the circle then. */
+  box: string | null = null;
   /** The code the other players join with. */
   roomCode = '';
 
@@ -62,6 +65,11 @@ export class NetworkManager {
     this.request({ op: 'take-coin', coin });
   }
 
+  /** The box to have in the circle, for all (`onBox`); null: none. */
+  chooseBox(symbol: string | null) {
+    this.request({ op: 'choose-box', symbol });
+  }
+
   close() {
     const socket = this.socket;
     this.socket = null;
@@ -77,6 +85,7 @@ export class NetworkManager {
     this.coinCount = reply.coinCount;
     this.others = reply.op === 'joined' ? reply.others : [];
     this.coins = reply.op === 'joined' ? reply.coins : [];
+    this.box = reply.op === 'joined' ? reply.box : null;
   }
 
   private connect(request: RelayRequest): Promise<RoomReply> {
@@ -128,6 +137,9 @@ export class NetworkManager {
         break;
       case 'new-round':
         this.events?.onNewRound();
+        break;
+      case 'box':
+        this.events?.onBox(reply.symbol);
         break;
       case 'message': {
         const pose = parsePose(reply.data);

@@ -6,7 +6,7 @@ import { announcement } from '../src/hunt/announcement.ts';
 import { CoinField, coinCenter } from '../src/hunt/CoinField.ts';
 import { PhysicsSystem } from '../src/physics/PhysicsSystem.ts';
 import { COIN_PLACES } from '../src/world/coinPlaces.ts';
-import { COINS, KIOSK, PRICE_BOXES, RANK_POLES, SPAWN } from '../src/world/layout.ts';
+import { CIRCLE_RADIUS, COINS, KIOSK, PRICE_BOXES, RANK_POLES, SPAWN } from '../src/world/layout.ts';
 import { buildWorld } from '../src/world/World.ts';
 
 /** A round where each player took that many coins. */
@@ -44,6 +44,7 @@ test('there is a place for each coin, in the open, over ground', async () => {
 test('coins are never on one another, nor where players appear', () => {
   const places = COIN_PLACES.map((place) => new THREE.Vector3(...place));
   places.forEach((place, coin) => {
+    assert.ok(Math.hypot(place.x, place.z) > CIRCLE_RADIUS, `coin ${coin} is in the circle`);
     assert.ok(place.distanceTo(new THREE.Vector3(...SPAWN)) > 4, `coin ${coin} is at the start`);
     for (const other of places.slice(coin + 1)) assert.ok(place.distanceTo(other) > 2);
   });

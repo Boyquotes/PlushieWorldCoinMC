@@ -25,7 +25,7 @@ For the price there too, set `HOST=0.0.0.0` in plushie-api's `.env` and add the 
 | Mouse                            | Look           |
 | Wheel                            | Zoom           |
 | Click                            | Open the link under the circle (or under the freed mouse) |
-| Enter                            | At the kiosk in the middle: find a crypto |
+| Enter                            | At the kiosk, at one end of the circle: find a crypto |
 | Esc                              | Free the mouse |
 | C                                | Copy room code |
 | M                                | Sound on or off |
@@ -33,8 +33,8 @@ For the price there too, set `HOST=0.0.0.0` in plushie-api's `.env` and add the 
 Take the coins (21, or from 1 to 100 as chosen in the menu by who starts the game): whoever has the most when none is left wins, and a new round starts 15 seconds later. A player who
 leaves gives their coins back.
 
-At the kiosk, type a crypto on its keyboard (clicked, or the real one): a copy of its box comes before you. Only you see
-it, and the next one takes its place.
+At the kiosk, type a crypto on its keyboard (clicked, or the real one): a copy of its box comes into the circle, for
+all the players of the room. The next one takes its place.
 
 Tick Debug in the menu to see the frames per second, alone or in a room (each player chooses for themselves). It also puts 2 coins
 in the menu, which can still be changed, and adds a Fly button (F): Space goes up, E down, and Shift is faster.

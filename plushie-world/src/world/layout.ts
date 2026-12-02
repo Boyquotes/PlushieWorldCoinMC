@@ -3,7 +3,7 @@ import type { Vector3Tuple } from 'three';
 
 /** The ground is a square this wide, its middle at the origin. */
 export const WORLD_SIZE = 80;
-export const SPAWN: Vector3Tuple = [0, 0, 12];
+export const SPAWN: Vector3Tuple = [0, 0, 20];
 
 export interface Block {
   /** The middle of the block. */
@@ -21,14 +21,14 @@ const YELLOW = 0xf4c95d;
 
 export const BLOCKS: readonly Block[] = [
   // Steps to jump up.
-  { position: [-10, 0.5, -4], size: [4, 1, 4], color: CORAL },
-  { position: [-14, 1, -8], size: [4, 2, 4], color: YELLOW },
-  { position: [-10, 1.5, -12], size: [4, 3, 4], color: BLUE },
+  { position: [-26, 0.5, -14], size: [4, 1, 4], color: CORAL },
+  { position: [-30, 1, -18], size: [4, 2, 4], color: YELLOW },
+  { position: [-26, 1.5, -22], size: [4, 3, 4], color: BLUE },
   // A ramp up to a platform.
-  { position: [12, 1.3, -4], size: [4, 0.4, 10], color: SAND, tilt: Math.asin(0.3) },
-  { position: [12, 1.48, -12], size: [8, 2.96, 6.5], color: BLUE },
+  { position: [26, 1.3, -14], size: [4, 0.4, 10], color: SAND, tilt: Math.asin(0.3) },
+  { position: [26, 1.48, -22], size: [8, 2.96, 6.5], color: BLUE },
   // Lone blocks.
-  { position: [0, 1, -18], size: [6, 2, 2], color: YELLOW },
+  { position: [0, 1, -25], size: [6, 2, 2], color: YELLOW },
   { position: [-20, 0.75, 12], size: [3, 1.5, 3], color: BLUE },
   { position: [20, 0.75, 14], size: [3, 1.5, 3], color: CORAL },
 ];
@@ -42,14 +42,14 @@ export interface PriceBoxBlock extends Block {
 }
 
 export const PRICE_BOXES: readonly PriceBoxBlock[] = [
-  { symbol: 'BTC', name: 'Bitcoin', linksFacing: 1, position: [-5, 1.5, 3], size: [3, 3, 3], color: YELLOW },
-  { symbol: 'ETH', name: 'Ethereum', linksFacing: -1, position: [5, 1.5, 3], size: [3, 3, 3], color: BLUE },
-  { symbol: 'SOL', name: 'Solana', linksFacing: 1, position: [-3.5, 1.5, -6], size: [3, 3, 3], color: CORAL },
-  { symbol: 'BNB', name: 'BNB', linksFacing: -1, position: [3.5, 1.5, -6], size: [3, 3, 3], color: SAND },
-  { symbol: 'XRP', name: 'XRP', linksFacing: 1, position: [-13, 1.5, 5], size: [3, 3, 3], color: BLUE },
-  { symbol: 'DOGE', name: 'Dogecoin', linksFacing: -1, position: [13, 1.5, 6.5], size: [3, 3, 3], color: YELLOW },
-  { symbol: 'ADA', name: 'Cardano', linksFacing: -1, position: [22, 1.5, 4], size: [3, 3, 3], color: CORAL },
-  { symbol: 'TRX', name: 'TRON', linksFacing: 1, position: [-23.5, 1.5, 6], size: [3, 3, 3], color: SAND },
+  { symbol: 'BTC', name: 'Bitcoin', linksFacing: 1, position: [-9.6, 1.5, 11.5], size: [3, 3, 3], color: YELLOW },
+  { symbol: 'ETH', name: 'Ethereum', linksFacing: -1, position: [9.6, 1.5, 11.5], size: [3, 3, 3], color: BLUE },
+  { symbol: 'SOL', name: 'Solana', linksFacing: 1, position: [-5.1, 1.5, -14.1], size: [3, 3, 3], color: CORAL },
+  { symbol: 'BNB', name: 'BNB', linksFacing: -1, position: [5.1, 1.5, -14.1], size: [3, 3, 3], color: SAND },
+  { symbol: 'XRP', name: 'XRP', linksFacing: 1, position: [-14.8, 1.5, 2.6], size: [3, 3, 3], color: BLUE },
+  { symbol: 'DOGE', name: 'Dogecoin', linksFacing: -1, position: [14.8, 1.5, 2.6], size: [3, 3, 3], color: YELLOW },
+  { symbol: 'ADA', name: 'Cardano', linksFacing: -1, position: [13, 1.5, -7.5], size: [3, 3, 3], color: CORAL },
+  { symbol: 'TRX', name: 'TRON', linksFacing: 1, position: [-13, 1.5, -7.5], size: [3, 3, 3], color: SAND },
 ];
 
 /** A rank pole is this wide (its sign), this high (its sign is over the box), and this far from its box. */
@@ -69,23 +69,26 @@ export function rankPoleOf({ position: [x, , z], size, linksFacing, color }: Pri
 
 export const RANK_POLES: readonly Block[] = PRICE_BOXES.map(rankPoleOf);
 
-/** The desk where a box is asked for, in the middle of the world. */
-export const KIOSK: Block = { position: [0, 1.15, 0], size: [1.8, 2.3, 0.8], color: CORAL };
+/** The circle in the middle of the world, where a copy of a box comes: the boxes stand around it, and nothing in it. */
+export const CIRCLE_RADIUS = 10;
+
+/** The desk where a box is asked for, at one end of the circle. */
+export const KIOSK: Block = { position: [0, 1.15, 8.5], size: [1.8, 2.3, 0.8], color: CORAL };
 
 /** The ground under each coin to take (COIN_COUNT of them). */
 export const COINS: readonly Vector3Tuple[] = [
   // Around the price boxes.
-  [0, 0, 2],
-  [0, 0, -6],
+  [0, 0, 14],
   [0, 0, -13],
+  [0, 0, -20],
   // Up the steps, up the ramp, and on the platform.
-  [-10, 1, -4],
-  [-14, 2, -8],
-  [-10, 3, -12],
-  [12, 1.5, -4],
-  [12, 2.96, -12],
+  [-26, 1, -14],
+  [-30, 2, -18],
+  [-26, 3, -22],
+  [26, 1.5, -14],
+  [26, 2.96, -22],
   // Across the world.
-  [0, 0, -24],
+  [0, 0, -29],
   [-22, 0, -15],
   [-20, 0, 2],
   [-34, 0, 10],
@@ -103,14 +106,14 @@ export const COINS: readonly Vector3Tuple[] = [
 
 /** Each tree's place (x, z) and size. */
 export const TREES: readonly { x: number; z: number; scale: number }[] = [
-  { x: -24, z: -22, scale: 1.3 },
+  { x: -18, z: -27, scale: 1.3 },
   { x: -30, z: -6, scale: 1 },
   { x: -27, z: 24, scale: 1.2 },
   { x: -8, z: 28, scale: 0.9 },
   { x: 10, z: 30, scale: 1.1 },
   { x: 29, z: 25, scale: 1.3 },
   { x: 32, z: 2, scale: 1 },
-  { x: 26, z: -24, scale: 1.2 },
+  { x: 18, z: -29, scale: 1.2 },
   { x: 5, z: -31, scale: 1 },
   { x: -12, z: -30, scale: 1.1 },
 ];

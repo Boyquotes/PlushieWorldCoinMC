@@ -3,7 +3,7 @@ import type { PhysicsSystem } from '../physics/PhysicsSystem.ts';
 import { KIOSK } from '../world/layout.ts';
 
 /** How near the player must be to use it. */
-const REACH = 3;
+const REACH = 4;
 const COUNTER_HEIGHT = 1.1;
 const SIGN_SIZE = new THREE.Vector3(1.8, 1.1, 0.2);
 const PIXELS_PER_METER = 256;
