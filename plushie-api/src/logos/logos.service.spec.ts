@@ -32,7 +32,7 @@ function answer(url: URL): Response {
 }
 
 function createServices() {
-  const plan = { name: 'test', requestsPerMinute: 50, creditsPerMonth: 15000, priceRefreshSeconds: 300, searchedCoinsPerDay: 2 };
+  const plan = { name: 'test', requestsPerMinute: 50, creditsPerMonth: 15000, priceRefreshSeconds: 300, searchedCoinsPerDay: 2, chartCoins: ['BTC'], chartDays: 1 };
   const config = { apiKey: 'key', plan } as Config;
   const client = new CoinMarketCapClient(config);
   const coins = new CoinsService(client, config);

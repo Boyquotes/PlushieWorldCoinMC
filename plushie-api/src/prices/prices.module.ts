@@ -8,5 +8,6 @@ import { PricesService } from './prices.service.js';
   imports: [CoinsModule, CoinMarketCapModule],
   controllers: [PricesController],
   providers: [PricesService],
+  exports: [PricesService],
 })
 export class PricesModule {}

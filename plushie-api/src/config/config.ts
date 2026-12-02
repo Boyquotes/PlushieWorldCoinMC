@@ -7,6 +7,10 @@ export interface Plan {
   priceRefreshSeconds: number;
   /** How many coins other than the boxes' may be asked for in a day: each costs about two credits. */
   searchedCoinsPerDay: number;
+  /** The symbols of the boxes' coins that have a chart, or ALL. */
+  chartCoins: string[];
+  /** How far back charts may go. */
+  chartDays: number;
 }
 
 export interface Config {
@@ -29,10 +33,7 @@ export function readConfig(env: Env): Config {
     plan: readPlan(env),
     host: readText(env, 'HOST'),
     port: readPositiveInteger(env, 'PORT'),
-    corsOrigins: readText(env, 'CORS_ORIGINS')
-      .split(',')
-      .map((origin) => origin.trim())
-      .filter(Boolean),
+    corsOrigins: readList(env, 'CORS_ORIGINS'),
   };
 }
 
@@ -45,6 +46,8 @@ function readPlan(env: Env): Plan {
     creditsPerMonth: readPositiveInteger(env, `${prefix}_CREDITS_PER_MONTH`),
     priceRefreshSeconds: readPositiveInteger(env, `${prefix}_PRICE_REFRESH_SECONDS`),
     searchedCoinsPerDay: readPositiveInteger(env, `${prefix}_SEARCHED_COINS_PER_DAY`),
+    chartCoins: readList(env, `${prefix}_CHART_COINS`).map((symbol) => symbol.toUpperCase()),
+    chartDays: readPositiveInteger(env, `${prefix}_CHART_DAYS`),
   };
 }
 
@@ -52,6 +55,14 @@ function readText(env: Env, name: string): string {
   const value = env[name]?.trim();
   if (!value) throw new Error(`${name} is missing: see .env.example.`);
   return value;
+}
+
+/** Separated by commas. */
+function readList(env: Env, name: string): string[] {
+  return readText(env, name)
+    .split(',')
+    .map((item) => item.trim())
+    .filter(Boolean);
 }
 
 function readPositiveInteger(env: Env, name: string): number {

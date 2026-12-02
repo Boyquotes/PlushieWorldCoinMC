@@ -35,6 +35,12 @@ export interface CmcCoinInfo {
   >;
 }
 
+/** GET /v3/cryptocurrency/quotes/historical, for each moment of a coin */
+export interface CmcPastQuote {
+  timestamp: string;
+  quote: { USD?: { price: number | null } };
+}
+
 /** GET /v3/fear-and-greed/latest */
 export interface CmcFearGreed {
   value: number;

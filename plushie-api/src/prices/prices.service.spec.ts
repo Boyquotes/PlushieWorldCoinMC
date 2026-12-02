@@ -6,7 +6,7 @@ import { CoinMarketCapClient } from '../coinmarketcap/coinmarketcap.client.js';
 import type { Config, Plan } from '../config/config.js';
 import { PricesService } from './prices.service.js';
 
-const PLAN: Plan = { name: 'test', requestsPerMinute: 50, creditsPerMonth: 15000, priceRefreshSeconds: 300, searchedCoinsPerDay: 2 };
+const PLAN: Plan = { name: 'test', requestsPerMinute: 50, creditsPerMonth: 15000, priceRefreshSeconds: 300, searchedCoinsPerDay: 2, chartCoins: [], chartDays: 1 };
 const HOUR_MS = 3_600_000;
 
 /** CoinMarketCap, played by the test. */

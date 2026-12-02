@@ -1,6 +1,6 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { CONFIG, type Config } from '../config/config.js';
-import type { CmcCoinInfo, CmcFearGreed, CmcKeyInfo, CmcListedCoin, CmcQuotedCoin, CmcResponse } from './coinmarketcap.types.js';
+import type { CmcCoinInfo, CmcFearGreed, CmcKeyInfo, CmcListedCoin, CmcPastQuote, CmcQuotedCoin, CmcResponse } from './coinmarketcap.types.js';
 import { PlanBudget } from './plan-budget.js';
 
 const OFFICIAL_API = 'https://pro-api.coinmarketcap.com';
@@ -52,6 +52,14 @@ export class CoinMarketCapClient {
   async coinInfos(ids: readonly number[]): Promise<CmcCoinInfo[]> {
     const params = { id: ids.join(','), aux: 'urls,logo' };
     return Object.values(await this.getWithCredits<Record<string, CmcCoinInfo>>('/v2/cryptocurrency/info', params));
+  }
+
+  /** A coin's last prices in US dollars, the oldest first: one credit for each 100. */
+  async historicalQuotes(id: number, interval: string, count: number): Promise<CmcPastQuote[]> {
+    const params = { id: String(id), interval, count: String(count), convert: 'USD' };
+    const path = '/v3/cryptocurrency/quotes/historical';
+    const coins = await this.getWithCredits<Record<string, { quotes: CmcPastQuote[] }>>(path, params);
+    return coins[id]?.quotes ?? [];
   }
 
   /** The Fear and Greed index: one credit. */
