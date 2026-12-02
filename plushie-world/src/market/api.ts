@@ -11,7 +11,7 @@ export async function getFromApi(path: string): Promise<unknown> {
 }
 
 /** plushie-api on the game's own machine, unless VITE_API_URL says elsewhere. */
-function apiUrl(): string {
+export function apiUrl(): string {
   const { protocol, hostname } = window.location;
   return import.meta.env.VITE_API_URL ?? `${protocol}//${hostname}:${API_PORT}`;
 }

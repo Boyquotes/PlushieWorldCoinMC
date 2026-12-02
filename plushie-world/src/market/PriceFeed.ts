@@ -1,8 +1,10 @@
 import { getFromApi } from './api.ts';
 
-/** A coin's price, as plushie-api sends it. */
+/** A coin's price and rank, as plushie-api sends it. */
 export interface Price {
   symbol: string;
+  /** By market cap, 1 for the largest; null if not known. */
+  rank: number | null;
   usd: number;
   /** Percent. */
   change24h: number;
@@ -39,7 +41,7 @@ export class PriceFeed {
 /** A price received, or null if it is not a valid one. */
 export function parsePrice(value: unknown): Price | null {
   if (!value || typeof value !== 'object') return null;
-  const { symbol, usd, change24h, stale } = value as Price;
+  const { symbol, rank, usd, change24h, stale } = value as Price;
   if (typeof symbol !== 'string' || !Number.isFinite(usd) || !Number.isFinite(change24h)) return null;
-  return { symbol, usd, change24h, stale: stale === true };
+  return { symbol, rank: Number.isInteger(rank) ? rank : null, usd, change24h, stale: stale === true };
 }

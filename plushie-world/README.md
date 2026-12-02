@@ -11,7 +11,7 @@ npm install
 npm run dev          # http://localhost:5180
 ```
 
-The prices and links on the boxes come from `../plushie-api`: start it too (see its README). Without it, the game works and
+The prices, links, ranks, and logos of the boxes come from `../plushie-api`: start it too (see its README). Without it, the game works and
 the boxes say they have none.
 
 To let other devices on your network join: `npm run dev -- --host`.
@@ -54,7 +54,7 @@ npm start            # serve dist/ and multiplayer at http://127.0.0.1:8090 (POR
 | `src/Game.ts`      | Puts everything together; the frame loop                       |
 | `src/player/`      | The plushie, how it moves, the camera, the other players       |
 | `src/world/`       | `layout.ts` says what stands where; `World.ts` builds it       |
-| `src/market/`      | The prices and links, read from plushie-api                    |
+| `src/market/`      | The prices, ranks, links, and logos, read from plushie-api                    |
 | `src/physics/`     | The Rapier physics world                                       |
 | `src/network/`     | The room's connection, and the poses players send              |
 | `src/hunt/`        | The coins, the winner, and the confetti                        |

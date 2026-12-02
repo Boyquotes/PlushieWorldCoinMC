@@ -3,7 +3,7 @@
 | Folder          | What                                                            |
 | --------------- | --------------------------------------------------------------- |
 | `plushie-world` | The game                                                        |
-| `plushie-api`   | Crypto prices and links, from CoinMarketCap's official API (NestJS) |
+| `plushie-api`   | Crypto prices, ranks, links, and logos, from CoinMarketCap's official API (NestJS) |
 
 ## Start everything
 

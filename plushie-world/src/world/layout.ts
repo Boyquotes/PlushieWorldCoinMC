@@ -33,7 +33,7 @@ export const BLOCKS: readonly Block[] = [
   { position: [20, 0.75, 14], size: [3, 1.5, 3], color: CORAL },
 ];
 
-/** A box with a coin's price on its sides, and its links on one; plushie-api must know the coin (its coins.ts). */
+/** A box with a coin's price on its sides, its links on one, its rank on a pole beside it, and its logo over it; plushie-api must know the coin (its coins.ts). */
 export interface PriceBoxBlock extends Block {
   symbol: string;
   /** The side with the coin's links instead of its price: 1 for the right (+X), -1 for the left. */
@@ -46,6 +46,23 @@ export const PRICE_BOXES: readonly PriceBoxBlock[] = [
   { symbol: 'SOL', linksFacing: 1, position: [-3.5, 1.5, -6], size: [3, 3, 3], color: CORAL },
   { symbol: 'BNB', linksFacing: -1, position: [3.5, 1.5, -6], size: [3, 3, 3], color: SAND },
 ];
+
+/** A rank pole is this wide (its sign) and high, and this far from its box. */
+const RANK_POLE_WIDTH = 1.1;
+const RANK_POLE_HEIGHT = 3.2;
+const RANK_POLE_GAP = 0.5;
+
+/** The rank's pole, beside its box: across from the links, at the front so that the box does not hide it. */
+export function rankPoleOf({ position: [x, , z], size, linksFacing, color }: PriceBoxBlock): Block {
+  const offset = size[0] / 2 + RANK_POLE_GAP + RANK_POLE_WIDTH / 2;
+  return {
+    position: [x - linksFacing * offset, RANK_POLE_HEIGHT / 2, z + (size[2] - RANK_POLE_WIDTH) / 2],
+    size: [RANK_POLE_WIDTH, RANK_POLE_HEIGHT, RANK_POLE_WIDTH],
+    color,
+  };
+}
+
+export const RANK_POLES: readonly Block[] = PRICE_BOXES.map(rankPoleOf);
 
 /** The ground under each coin to take (COIN_COUNT of them). */
 export const COINS: readonly Vector3Tuple[] = [

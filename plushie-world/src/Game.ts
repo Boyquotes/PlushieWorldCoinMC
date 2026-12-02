@@ -8,8 +8,7 @@ import { CoinField, coinCenter } from './hunt/CoinField.ts';
 import { CoinHunt } from './hunt/CoinHunt.ts';
 import { Confetti } from './hunt/Confetti.ts';
 import { InputManager } from './input/InputManager.ts';
-import { loadLinks, type Link } from './market/links.ts';
-import { PriceFeed } from './market/PriceFeed.ts';
+import type { Link } from './market/links.ts';
 import type { NetworkManager } from './network/NetworkManager.ts';
 import { PoseSender } from './network/PoseSender.ts';
 import { PhysicsSystem } from './physics/PhysicsSystem.ts';
@@ -21,10 +20,9 @@ import { RemotePlayer } from './player/RemotePlayer.ts';
 import { FpsMeter } from './ui/FpsMeter.ts';
 import type { Hud } from './ui/Hud.ts';
 import { SoundButton } from './ui/SoundButton.ts';
-import { PRICE_BOXES, SPAWN, type PriceBoxBlock } from './world/layout.ts';
-import { LinkPanel } from './world/LinkPanel.ts';
+import { CoinStand } from './world/CoinStand.ts';
+import { PRICE_BOXES, SPAWN } from './world/layout.ts';
 import { LinkPicker } from './world/LinkPicker.ts';
-import { PriceBox } from './world/PriceBox.ts';
 import { buildWorld } from './world/World.ts';
 
 /** The physics runs at this rate whatever the screen's, so everyone jumps as high. */
@@ -58,6 +56,7 @@ export class Game {
   private readonly plushie: Plushie;
   /** None behind the menu. */
   private nameTag: NameTag | null = null;
+  private readonly coinStands: readonly CoinStand[];
   private readonly linkPicker: LinkPicker;
   private readonly sounds = new Sounds();
   private readonly coinField: CoinField;
@@ -89,8 +88,8 @@ export class Game {
     this.input = new InputManager(this.renderer.domElement);
 
     buildWorld(this.scene, physics);
-    const linkPanels = PRICE_BOXES.map((block) => this.addPriceBox(block));
-    this.linkPicker = new LinkPicker(linkPanels, physics);
+    this.coinStands = PRICE_BOXES.map((block) => new CoinStand(this.scene, physics, block));
+    this.linkPicker = new LinkPicker(this.coinStands.map(({ linkPanel }) => linkPanel), physics);
     this.input.onClick = () => this.openAimedLink();
 
     this.player = new PlayerController(physics, spawnPoint());
@@ -133,16 +132,6 @@ export class Game {
     this.showCoins();
     this.input.enable();
     this.playing = true;
-  }
-
-  /** A box with a coin's price, and the panel with its links. */
-  private addPriceBox(block: PriceBoxBlock): LinkPanel {
-    const { symbol, linksFacing } = block;
-    const priceBox = new PriceBox(this.scene, this.physics, symbol, block);
-    new PriceFeed(symbol, (price) => priceBox.show(price)).start();
-    const linkPanel = new LinkPanel(this.scene, block, linksFacing);
-    void loadLinks(symbol).then((links) => linkPanel.show(links));
-    return linkPanel;
   }
 
   /** The link under the pointer, or in the middle of the screen; none behind the menu. */
@@ -235,6 +224,7 @@ export class Game {
     this.plushie.setJumps(this.player.jumps, feet);
     this.plushie.update(deltaTime, feet);
     for (const remote of this.remotePlayers.values()) remote.update(deltaTime, feet);
+    for (const stand of this.coinStands) stand.update(deltaTime);
     this.coinField.update(deltaTime);
     this.confetti.update(deltaTime, feet);
     this.sendPose(deltaTime);
