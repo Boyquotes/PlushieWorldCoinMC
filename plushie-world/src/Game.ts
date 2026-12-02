@@ -1,5 +1,7 @@
 import * as THREE from 'three';
 import { InputManager } from './input/InputManager.ts';
+import { loadLinks, type Link } from './market/links.ts';
+import { PriceFeed } from './market/PriceFeed.ts';
 import type { NetworkManager } from './network/NetworkManager.ts';
 import { PoseSender } from './network/PoseSender.ts';
 import { PhysicsSystem } from './physics/PhysicsSystem.ts';
@@ -8,7 +10,10 @@ import { PlayerController } from './player/PlayerController.ts';
 import { Plushie, loadPlushieModel, type PlushieModel } from './player/Plushie.ts';
 import { RemotePlayer } from './player/RemotePlayer.ts';
 import type { Hud } from './ui/Hud.ts';
-import { SPAWN } from './world/layout.ts';
+import { PRICE_BOXES, SPAWN, type PriceBoxBlock } from './world/layout.ts';
+import { LinkPanel } from './world/LinkPanel.ts';
+import { LinkPicker } from './world/LinkPicker.ts';
+import { PriceBox } from './world/PriceBox.ts';
 import { buildWorld } from './world/World.ts';
 
 /** The physics runs at this rate whatever the screen's, so everyone jumps as high. */
@@ -38,6 +43,7 @@ export class Game {
   private playing = false;
   private readonly player: PlayerController;
   private readonly plushie: Plushie;
+  private readonly linkPicker: LinkPicker;
   /** Time not stepped yet, and where the player was before the last step: frames are drawn in between. */
   private unstepped = 0;
   private readonly previousFeet = new THREE.Vector3();
@@ -62,6 +68,10 @@ export class Game {
     this.input = new InputManager(this.renderer.domElement);
 
     buildWorld(this.scene, physics);
+    const linkPanels = PRICE_BOXES.map((block) => this.addPriceBox(block));
+    this.linkPicker = new LinkPicker(linkPanels, physics);
+    this.input.onClick = () => this.openAimedLink();
+
     this.player = new PlayerController(physics, spawnPoint());
     this.previousFeet.copy(this.player.feet);
     this.plushie = new Plushie(model);
@@ -81,6 +91,29 @@ export class Game {
     this.showRoom();
     this.input.enable();
     this.playing = true;
+  }
+
+  /** A box with a coin's price, and the panel with its links. */
+  private addPriceBox(block: PriceBoxBlock): LinkPanel {
+    const { symbol, linksFacing } = block;
+    const priceBox = new PriceBox(this.scene, this.physics, symbol, block);
+    new PriceFeed(symbol, (price) => priceBox.show(price)).start();
+    const linkPanel = new LinkPanel(this.scene, block, linksFacing);
+    void loadLinks(symbol).then((links) => linkPanel.show(links));
+    return linkPanel;
+  }
+
+  /** The link under the pointer, or in the middle of the screen; none behind the menu. */
+  private aimedLink(): Link | null {
+    if (!this.playing) return null;
+    return this.linkPicker.pick(this.input.pointer, this.orbit.camera, this.player.feet);
+  }
+
+  /** Whether there was a link to open. */
+  private openAimedLink(): boolean {
+    const link = this.aimedLink();
+    if (link) window.open(link.url, '_blank', 'noopener,noreferrer');
+    return link !== null;
   }
 
   private connect(network: NetworkManager) {
@@ -136,6 +169,7 @@ export class Game {
     this.poseSender?.update(deltaTime, { ...this.player.feet, yaw: this.player.yaw, gait: this.player.gait });
 
     this.orbit.update(deltaTime, feet, this.physics);
+    this.renderer.domElement.style.cursor = this.aimedLink() ? 'pointer' : '';
     this.renderer.render(this.scene, this.orbit.camera);
   }
 

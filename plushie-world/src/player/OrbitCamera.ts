@@ -11,8 +11,8 @@ const MAX_PITCH = 1.3;
 const WALL_MARGIN = 0.25;
 /** How fast to move back out once nothing is in the way (per second). Moving in is immediate. */
 const RECOVER_RATE = 6;
-/** The point looked at, above the player's feet. */
-const TARGET_HEIGHT = 1.4;
+/** The point looked at, above the player's feet: over their head, so that they do not hide what they aim at. */
+const TARGET_HEIGHT = 2.3;
 
 /** The third-person view: turns around the player with the mouse, and stays on this side of walls. */
 export class OrbitCamera {

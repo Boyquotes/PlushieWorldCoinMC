@@ -33,6 +33,19 @@ export const BLOCKS: readonly Block[] = [
   { position: [20, 0.75, 14], size: [3, 1.5, 3], color: CORAL },
 ];
 
+/** A box with a coin's price on its sides, and its links on one; plushie-api must know the coin (its coins.ts). */
+export interface PriceBoxBlock extends Block {
+  symbol: string;
+  /** The side with the coin's links instead of its price: 1 for the right (+X), -1 for the left. */
+  linksFacing: 1 | -1;
+}
+
+export const PRICE_BOXES: readonly PriceBoxBlock[] = [
+  { symbol: 'BTC', linksFacing: 1, position: [-5, 1.5, 3], size: [3, 3, 3], color: YELLOW },
+  { symbol: 'ETH', linksFacing: -1, position: [5, 1.5, 3], size: [3, 3, 3], color: BLUE },
+  { symbol: 'SOL', linksFacing: 1, position: [0, 1.5, -6], size: [3, 3, 3], color: CORAL },
+];
+
 /** Each tree's place (x, z) and size. */
 export const TREES: readonly { x: number; z: number; scale: number }[] = [
   { x: -24, z: -22, scale: 1.3 },

@@ -1,0 +1,133 @@
+import assert from 'node:assert/strict';
+import { afterEach, beforeEach, mock, test } from 'node:test';
+import { Logger } from '@nestjs/common';
+import { CoinMarketCapClient } from '../coinmarketcap/coinmarketcap.client.js';
+import type { Config, Plan } from '../config/config.js';
+import { PricesService } from './prices.service.js';
+
+const PLAN: Plan = { name: 'test', requestsPerMinute: 50, creditsPerMonth: 15000, priceRefreshSeconds: 300 };
+const HOUR_MS = 3_600_000;
+
+/** CoinMarketCap, played by the test. */
+const cmc = { price: 60000, creditsUsed: 0, down: false, asked: [] as URL[] };
+const quotesAsked = () => cmc.asked.filter((url) => url.pathname.endsWith('/quotes/latest')).length;
+
+function answer(url: URL) {
+  if (cmc.down) return { status: { error_code: 1011, error_message: 'Too many requests', credit_count: 0 } };
+  const ok = { error_code: '0', error_message: '', credit_count: 1 };
+  if (url.pathname === '/v1/key/info') {
+    const plan = { credit_limit_monthly: 15000, rate_limit_minute: 50 };
+    const usage = { current_month: { credits_used: cmc.creditsUsed } };
+    return { data: { plan, usage }, status: { ...ok, credit_count: 0 } };
+  }
+  const quote = [{ symbol: 'USD', price: cmc.price, percent_change_24h: -2.5, last_updated: '2026-12-02T10:00:00.000Z' }];
+  const data = [
+    { id: 1, name: 'Bitcoin', symbol: 'BTC', quote },
+    { id: 1027, name: 'Ethereum', symbol: 'ETH', quote: [{ ...quote[0], price: 2000 }] },
+    { id: 5426, name: 'Solana', symbol: 'SOL', quote: [{ ...quote[0], price: 80 }] },
+  ];
+  return { data, status: ok };
+}
+
+function createService(plan: Partial<Plan> = {}) {
+  const config = { apiKey: 'key', plan: { ...PLAN, ...plan } } as Config;
+  return new PricesService(new CoinMarketCapClient(config), config);
+}
+
+beforeEach(() => {
+  Logger.overrideLogger(false);
+  Object.assign(cmc, { price: 60000, creditsUsed: 0, down: false, asked: [] });
+  mock.timers.enable({ apis: ['Date'], now: 1_000_000 });
+  mock.method(globalThis, 'fetch', async (url: URL) => {
+    cmc.asked.push(url);
+    return new Response(JSON.stringify(answer(url)), { status: cmc.down ? 429 : 200 });
+  });
+});
+
+afterEach(() => {
+  mock.timers.reset();
+  mock.restoreAll();
+});
+
+test('gives the price, from official addresses only', async () => {
+  assert.deepEqual(await createService().getPrice('btc'), {
+    symbol: 'BTC',
+    name: 'Bitcoin',
+    usd: 60000,
+    change24h: -2.5,
+    updatedAt: '2026-12-02T10:00:00.000Z',
+    stale: false,
+  });
+  for (const { origin } of cmc.asked) assert.equal(origin, 'https://pro-api.coinmarketcap.com');
+});
+
+test('all the coins come in one request', async () => {
+  const service = createService();
+  assert.equal((await service.getPrice('BTC')).usd, 60000);
+  assert.equal((await service.getPrice('ETH')).usd, 2000);
+  assert.equal((await service.getPrice('SOL')).usd, 80);
+  assert.equal(quotesAsked(), 1);
+  assert.equal(cmc.asked.at(-1)?.searchParams.get('id'), '1,1027,5426');
+});
+
+test('many players cost one request per refresh', async () => {
+  const service = createService();
+  await Promise.all(Array.from({ length: 20 }, () => service.getPrice('BTC')));
+  mock.timers.tick(299_000);
+  await service.getPrice('BTC');
+  assert.equal(quotesAsked(), 1);
+
+  cmc.price = 61000;
+  mock.timers.tick(1_000);
+  assert.equal((await service.getPrice('BTC')).usd, 61000);
+  assert.equal(quotesAsked(), 2);
+});
+
+test('keeps the last price when CoinMarketCap fails, and waits before asking again', async () => {
+  const service = createService();
+  await service.getPrice('BTC');
+  cmc.down = true;
+  mock.timers.tick(300_000);
+  const price = await service.getPrice('BTC');
+  assert.deepEqual([price.usd, price.stale], [60000, true]);
+  await service.getPrice('BTC');
+  assert.equal(quotesAsked(), 2);
+
+  cmc.down = false;
+  mock.timers.tick(60_000);
+  assert.equal((await service.getPrice('BTC')).stale, false);
+});
+
+test('without any price yet, says it is not available', async () => {
+  cmc.down = true;
+  await assert.rejects(createService().getPrice('BTC'), { status: 503 });
+});
+
+test('an unknown coin is refused without asking CoinMarketCap', async () => {
+  for (const symbol of ['DOGE', 'constructor']) {
+    await assert.rejects(createService().getPrice(symbol), { status: 404 });
+  }
+  assert.equal(cmc.asked.length, 0);
+});
+
+test('stops when the month is spent, by other programs too, and starts again the next month', async () => {
+  const service = createService();
+  cmc.creditsUsed = 15000;
+  await assert.rejects(service.getPrice('BTC'), { status: 503 });
+  assert.equal(quotesAsked(), 0);
+
+  cmc.creditsUsed = 0;
+  mock.timers.tick(HOUR_MS);
+  assert.equal((await service.getPrice('BTC')).usd, 60000);
+});
+
+test("never goes past the plan's requests per minute", async () => {
+  // The usage, then one price.
+  const service = createService({ requestsPerMinute: 2, priceRefreshSeconds: 1 });
+  await service.getPrice('BTC');
+  mock.timers.tick(1_000);
+  assert.equal((await service.getPrice('BTC')).stale, true);
+  assert.equal(cmc.asked.length, 2);
+  mock.timers.tick(60_000);
+  assert.equal((await service.getPrice('BTC')).stale, false);
+});

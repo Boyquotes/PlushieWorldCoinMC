@@ -1,3 +1,5 @@
+import { Vector2 } from 'three';
+
 /** Keys by their place on the keyboard, so WASD is ZQSD on a French one. */
 const KEYS = {
   forward: ['KeyW', 'ArrowUp'],
@@ -15,6 +17,11 @@ type Action = keyof typeof KEYS;
  * (its room code has W, A, S, and D in it).
  */
 export class InputManager {
+  /** A click in the game; true if it did something, otherwise it captures the mouse. */
+  onClick: () => boolean = () => false;
+  /** Where the mouse points on the screen, from -1 to 1 (up and right): its middle once the mouse is captured. */
+  readonly pointer = new Vector2();
+
   private readonly element: HTMLElement;
   private enabled = false;
   private readonly held = new Set<string>();
@@ -24,7 +31,8 @@ export class InputManager {
 
   constructor(element: HTMLElement) {
     this.element = element;
-    element.addEventListener('click', () => this.captureMouse());
+    element.addEventListener('click', () => this.onClick() || this.captureMouse());
+    document.addEventListener('pointerlockchange', () => this.pointer.set(0, 0));
     window.addEventListener('keydown', (event) => this.onKeyDown(event));
     window.addEventListener('keyup', (event) => this.held.delete(event.code));
     // Keys let go while the window is left never come back as releases.
@@ -88,7 +96,10 @@ export class InputManager {
   }
 
   private onMouseMove(event: MouseEvent) {
-    if (document.pointerLockElement !== this.element) return;
+    if (document.pointerLockElement !== this.element) {
+      this.pointer.set((event.clientX / window.innerWidth) * 2 - 1, 1 - (event.clientY / window.innerHeight) * 2);
+      return;
+    }
     this.look.x += event.movementX;
     this.look.y += event.movementY;
   }

@@ -1,0 +1,58 @@
+/** The limits of one CoinMarketCap plan, from its CMC_<PLAN>_... variables. */
+export interface Plan {
+  name: string;
+  requestsPerMinute: number;
+  creditsPerMonth: number;
+  /** How old a price may get before it is asked for again. */
+  priceRefreshSeconds: number;
+}
+
+export interface Config {
+  apiKey: string;
+  plan: Plan;
+  host: string;
+  port: number;
+  corsOrigins: string[];
+}
+
+/** Injection token of the Config. */
+export const CONFIG = Symbol('CONFIG');
+
+type Env = Record<string, string | undefined>;
+
+/** Reads the environment; throws with the variable's name if one is missing or wrong. */
+export function readConfig(env: Env): Config {
+  return {
+    apiKey: readText(env, 'CMC_API_KEY'),
+    plan: readPlan(env),
+    host: readText(env, 'HOST'),
+    port: readPositiveInteger(env, 'PORT'),
+    corsOrigins: readText(env, 'CORS_ORIGINS')
+      .split(',')
+      .map((origin) => origin.trim())
+      .filter(Boolean),
+  };
+}
+
+function readPlan(env: Env): Plan {
+  const name = readText(env, 'CMC_PLAN').toLowerCase();
+  const prefix = `CMC_${name.toUpperCase()}`;
+  return {
+    name,
+    requestsPerMinute: readPositiveInteger(env, `${prefix}_REQUESTS_PER_MINUTE`),
+    creditsPerMonth: readPositiveInteger(env, `${prefix}_CREDITS_PER_MONTH`),
+    priceRefreshSeconds: readPositiveInteger(env, `${prefix}_PRICE_REFRESH_SECONDS`),
+  };
+}
+
+function readText(env: Env, name: string): string {
+  const value = env[name]?.trim();
+  if (!value) throw new Error(`${name} is missing: see .env.example.`);
+  return value;
+}
+
+function readPositiveInteger(env: Env, name: string): number {
+  const value = Number(readText(env, name));
+  if (!Number.isInteger(value) || value <= 0) throw new Error(`${name} must be a whole number above 0.`);
+  return value;
+}

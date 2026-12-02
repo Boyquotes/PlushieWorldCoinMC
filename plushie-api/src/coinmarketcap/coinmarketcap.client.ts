@@ -1,0 +1,76 @@
+import { Inject, Injectable, Logger } from '@nestjs/common';
+import { CONFIG, type Config } from '../config/config.js';
+import type { CmcCoinInfo, CmcKeyInfo, CmcQuotedCoin, CmcResponse } from './coinmarketcap.types.js';
+import { PlanBudget } from './plan-budget.js';
+
+const OFFICIAL_API = 'https://pro-api.coinmarketcap.com';
+const TIMEOUT_MS = 10_000;
+/** The key may serve other programs too: what they spent is asked for this often (it costs no credit). */
+const USAGE_SYNC_MS = 3_600_000;
+
+/** CoinMarketCap's official API, within the plan's limits. Nothing else in this project talks to it. */
+@Injectable()
+export class CoinMarketCapClient {
+  readonly budget: PlanBudget;
+  private readonly logger = new Logger(CoinMarketCapClient.name);
+  private lastUsageSync = -Infinity;
+
+  constructor(@Inject(CONFIG) private readonly config: Config) {
+    this.budget = new PlanBudget(config.plan);
+  }
+
+  /** The latest prices in US dollars: one credit for up to 250 coins. */
+  latestQuotes(ids: readonly number[]): Promise<CmcQuotedCoin[]> {
+    return this.getWithCredits('/v3/cryptocurrency/quotes/latest', { id: ids.join(','), convert: 'USD' });
+  }
+
+  /** The coins' pages: one credit for up to 100 coins. */
+  async coinInfos(ids: readonly number[]): Promise<CmcCoinInfo[]> {
+    const params = { id: ids.join(','), aux: 'urls' };
+    return Object.values(await this.getWithCredits<Record<string, CmcCoinInfo>>('/v2/cryptocurrency/info', params));
+  }
+
+  private async getWithCredits<T>(path: string, params: Record<string, string>): Promise<T> {
+    await this.syncUsage();
+    this.budget.requireCredits();
+    return this.get<T>(path, params);
+  }
+
+  /** Never throws: without the real usage, this API's own count is used. */
+  private async syncUsage() {
+    if (Date.now() - this.lastUsageSync < USAGE_SYNC_MS) return;
+    this.lastUsageSync = Date.now();
+    try {
+      const { plan, usage } = await this.get<CmcKeyInfo>('/v1/key/info');
+      this.budget.setCreditsUsed(usage.current_month.credits_used);
+      this.warnIfPlanDiffers(plan);
+    } catch (error) {
+      this.logger.warn(`The key's usage could not be read: ${(error as Error).message}`);
+    }
+  }
+
+  private warnIfPlanDiffers(actual: CmcKeyInfo['plan']) {
+    const { name, requestsPerMinute, creditsPerMonth } = this.config.plan;
+    if (actual.rate_limit_minute === requestsPerMinute && actual.credit_limit_monthly === creditsPerMonth) return;
+    this.logger.warn(
+      `The key allows ${actual.rate_limit_minute} requests a minute and ${actual.credit_limit_monthly} credits a month, ` +
+        `but the "${name}" plan in .env says ${requestsPerMinute} and ${creditsPerMonth}.`
+    );
+  }
+
+  private async get<T>(path: string, params: Record<string, string> = {}): Promise<T> {
+    this.budget.takeRequest();
+    const url = new URL(path, OFFICIAL_API);
+    url.search = new URLSearchParams(params).toString();
+    const response = await fetch(url, {
+      headers: { 'X-CMC_PRO_API_KEY': this.config.apiKey, Accept: 'application/json' },
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    });
+    const body = (await response.json().catch(() => null)) as CmcResponse<T> | null;
+    this.budget.spendCredits(body?.status?.credit_count ?? 0);
+    if (!response.ok || !body || Number(body.status.error_code) !== 0) {
+      throw new Error(`CoinMarketCap answered ${response.status}: ${body?.status?.error_message ?? 'no message'}`);
+    }
+    return body.data;
+  }
+}

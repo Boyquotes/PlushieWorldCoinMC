@@ -11,7 +11,11 @@ npm install
 npm run dev          # http://localhost:5180
 ```
 
+The prices and links on the boxes come from `../plushie-api`: start it too (see its README). Without it, the game works and
+the boxes say they have none.
+
 To let other devices on your network join: `npm run dev -- --host`.
+For the price there too, set `HOST=0.0.0.0` in plushie-api's `.env` and add the game's address to its `CORS_ORIGINS`.
 
 | Control                          | Action         |
 | -------------------------------- | -------------- |
@@ -20,6 +24,7 @@ To let other devices on your network join: `npm run dev -- --host`.
 | Space                            | Jump           |
 | Mouse                            | Look           |
 | Wheel                            | Zoom           |
+| Click                            | Open the link under the circle (or under the freed mouse) |
 | Esc                              | Free the mouse |
 | C                                | Copy room code |
 
@@ -41,6 +46,7 @@ npm start            # serve dist/ and multiplayer at http://127.0.0.1:8090 (POR
 | `src/Game.ts`      | Puts everything together; the frame loop                       |
 | `src/player/`      | The plushie, how it moves, the camera, the other players       |
 | `src/world/`       | `layout.ts` says what stands where; `World.ts` builds it       |
+| `src/market/`      | The prices and links, read from plushie-api                    |
 | `src/physics/`     | The Rapier physics world                                       |
 | `src/network/`     | The room's connection, and the poses players send              |
 | `src/input/`       | Keyboard and mouse                                             |
@@ -48,6 +54,6 @@ npm start            # serve dist/ and multiplayer at http://127.0.0.1:8090 (POR
 | `shared/`          | What the game and the server both need to know                 |
 | `server/`          | The multiplayer relay, and the production server               |
 
-To add a block or a tree, add a line to `src/world/layout.ts`: it is drawn and made solid.
+To add a block, a tree, or a price box, add a line to `src/world/layout.ts`: it is drawn and made solid.
 
 Based on notstrike-multiplayer by iErcan (MIT), without its weapons.

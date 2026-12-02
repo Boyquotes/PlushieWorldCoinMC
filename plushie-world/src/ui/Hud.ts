@@ -6,18 +6,21 @@ const COPY_LABEL = 'Copy code (C)';
 /** How long the copy button says whether it worked. */
 const COPY_NOTICE_MS = 1500;
 
-/** The text over the game: who is here, the room's code to copy, and a hint until the mouse is captured. */
+/** The text over the game: who is here, the room's code to copy, and a hint, or the crosshair once the mouse is captured. */
 export class Hud {
   private readonly root = byId('hud');
   private readonly status = byId('hud-status');
   private readonly copyButton = byId<HTMLButtonElement>('hud-copy');
   private readonly hint = byId('hud-hint');
+  private readonly crosshair = byId('hud-crosshair');
   private roomCode = '';
   private copyNoticeTimer = 0;
 
   constructor() {
     document.addEventListener('pointerlockchange', () => {
-      this.hint.hidden = document.pointerLockElement !== null;
+      const captured = document.pointerLockElement !== null;
+      this.hint.hidden = captured;
+      this.crosshair.hidden = !captured;
     });
     this.copyButton.addEventListener('click', () => {
       // Space must jump again, not press the button.

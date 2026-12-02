@@ -1,0 +1,44 @@
+import type { Plan } from '../config/config.js';
+
+const MINUTE_MS = 60_000;
+
+/** The plan has nothing left for now. */
+export class BudgetExceededError extends Error {}
+
+/** Counts what is spent of the plan: requests over the last minute, credits over the month. */
+export class PlanBudget {
+  private requestTimes: number[] = [];
+  private creditsUsed = 0;
+
+  constructor(readonly plan: Plan) {}
+
+  get requestsLeftThisMinute(): number {
+    const aMinuteAgo = Date.now() - MINUTE_MS;
+    this.requestTimes = this.requestTimes.filter((time) => time > aMinuteAgo);
+    return Math.max(0, this.plan.requestsPerMinute - this.requestTimes.length);
+  }
+
+  get creditsLeftThisMonth(): number {
+    return Math.max(0, this.plan.creditsPerMonth - this.creditsUsed);
+  }
+
+  /** Takes one request from this minute's, or throws. */
+  takeRequest() {
+    if (this.requestsLeftThisMinute === 0) throw new BudgetExceededError('No request left this minute.');
+    this.requestTimes.push(Date.now());
+  }
+
+  /** Throws if the month's credits are spent. */
+  requireCredits() {
+    if (this.creditsLeftThisMonth === 0) throw new BudgetExceededError('No credit left this month.');
+  }
+
+  spendCredits(credits: number) {
+    this.creditsUsed += credits;
+  }
+
+  /** What CoinMarketCap says was used this month, by everything that uses the key. */
+  setCreditsUsed(credits: number) {
+    this.creditsUsed = credits;
+  }
+}
