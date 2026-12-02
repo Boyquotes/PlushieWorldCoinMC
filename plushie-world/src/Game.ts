@@ -40,6 +40,8 @@ import { buildWorld } from './world/World.ts';
 import { VrButton } from './vr/VrButton.ts';
 import { VrHud } from './vr/VrHud.ts';
 import { VrKiosk } from './vr/VrKiosk.ts';
+import { VrMenu } from './vr/VrMenu.ts';
+import type { ButtonBoard } from './vr/ButtonBoard.ts';
 import { VrMode } from './vr/VrMode.ts';
 
 /** The physics runs at this rate whatever the screen's, so everyone jumps as high. */
@@ -89,6 +91,7 @@ export class Game {
   private readonly vr: VrMode;
   private readonly vrHud: VrHud;
   private readonly vrKiosk: VrKiosk;
+  private readonly vrMenu: VrMenu;
   /** Where the player points: with the mouse, the middle of the screen, or a VR controller. */
   private readonly raycaster = new THREE.Raycaster();
   private debug = false;
@@ -162,11 +165,24 @@ export class Game {
       onSelect: () => this.pressInVr(),
       onTurn: (angle) => (this.orbit.yaw += angle),
       onFly: () => this.flyButton.toggle(),
+      onMenu: () => this.toggleVrMenu(),
       onNight: () => this.settings.change({ night: !this.settings.values.night }),
     });
     this.vrHud = new VrHud(this.orbit.camera);
     this.vrKiosk = new VrKiosk(this.vr.rig, kioskEvents);
     new FullscreenButton();
+    const soundButton = new SoundButton(this.sounds);
+    this.vrMenu = new VrMenu(this.vr.rig, this.settings, {
+      onOpen: () => this.input.disable(),
+      onClose: () => this.input.enable(),
+      isMuted: () => soundButton.isMuted,
+      onMute: () => soundButton.toggle(),
+      onCenter: () => this.vr.center(),
+      isFirstPerson: () => this.vr.firstPerson,
+      onChangeView: () => this.vr.changeView(),
+      onLeaveVr: () => void this.vr.leave(),
+      onLeaveGame: () => window.location.reload(),
+    });
     new VrButton(VrMode.isSupported(), () => void this.vr.toggle().catch(console.error));
 
     this.player = new PlayerController(physics, spawnPoint());
@@ -175,7 +191,6 @@ export class Game {
     this.plushie.face(this.player.yaw, true);
     this.scene.add(this.plushie.object);
 
-    new SoundButton(this.sounds);
     this.confetti = new Confetti(this.scene);
     this.coinField = new CoinField(this.scene);
     this.hunt = new CoinHunt(this.coinField, {
@@ -283,7 +298,7 @@ export class Game {
   }
 
   private leaveVr() {
-    if (this.vrKiosk.isOpen) this.vrKiosk.close();
+    this.openBoard()?.close();
     this.vrHud.hide();
     this.input.capturesMouse = !IS_TOUCH;
     this.showSelf(true);
@@ -291,16 +306,29 @@ export class Game {
     this.resize();
   }
 
-  /** The trigger: a key of the kiosk's keyboard, a link, or the kiosk. */
+  /** The trigger: a button of the board, a link, or the kiosk. */
   private pressInVr() {
-    if (!this.vrKiosk.isOpen) {
+    const board = this.openBoard();
+    if (board) {
+      board.aim(this.aim());
+      board.press();
+    } else if (this.openAimedLink()) {
       // The page that opens can only be seen out of VR.
-      if (this.openAimedLink()) void this.vr.leave();
-      else this.openAimedKiosk();
-      return;
+      void this.vr.leave();
+    } else {
+      this.openAimedKiosk();
     }
-    this.vrKiosk.aim(this.aim());
-    this.vrKiosk.press();
+  }
+
+  /** The board before the player in VR, if there is one. */
+  private openBoard(): ButtonBoard | null {
+    return [this.vrKiosk, this.vrMenu].find(({ isOpen }) => isOpen) ?? null;
+  }
+
+  private toggleVrMenu() {
+    const board = this.openBoard();
+    if (board) board.close();
+    else if (this.playing) this.vrMenu.open(this.vr.head);
   }
 
   /** The player's own plushie, unseen when they see through its eyes. */
@@ -445,14 +473,14 @@ export class Game {
   private updateVr(deltaTime: number, xrFrame: XRFrame, feet: THREE.Vector3) {
     this.vr.update(deltaTime, xrFrame, feet, this.orbit.yaw, this.physics);
     this.showSelf(!this.vr.firstPerson);
-    // The keyboard must not be hidden behind the wrist.
-    this.vrHud.update(this.hud.text, this.debug, this.vrKiosk.isOpen ? null : this.vr.hand('left'));
+    const board = this.openBoard();
+    this.vrHud.update(this.hud.text, this.debug, this.vr.hand('left'), board !== null);
     const raycaster = this.aim();
     const { origin, direction } = raycaster.ray;
     const wall = this.physics.raycastWorld(origin, direction, LASER_LENGTH)?.distance ?? LASER_LENGTH;
-    if (this.vrKiosk.isOpen) {
-      const board = this.vrKiosk.aim(raycaster);
-      this.vr.showLaser(board ?? wall, this.vrKiosk.isButtonAimed);
+    if (board) {
+      const distance = board.aim(raycaster);
+      this.vr.showLaser(distance ?? wall, board.isButtonAimed);
     } else {
       this.vr.showLaser(wall, this.aimedLink() !== null || this.isKioskAimed());
     }

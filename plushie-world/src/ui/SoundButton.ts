@@ -19,7 +19,11 @@ export class SoundButton {
     this.pauseButton.addEventListener('click', () => this.toggle());
   }
 
-  private toggle() {
+  get isMuted(): boolean {
+    return this.muted;
+  }
+
+  toggle() {
     this.muted = !this.muted;
     savePreference('muted', this.muted ? 'yes' : 'no');
     this.apply();
@@ -28,7 +32,7 @@ export class SoundButton {
   private apply() {
     this.sounds.setMuted(this.muted);
     const label = this.muted ? '🔇 Sound off' : '🔊 Sound on';
-    labelHudButton(this.button, label, '(M)');
+    labelHudButton(this.button, label, '(M)', this.muted ? '🔇' : '🔊');
     this.pauseButton.textContent = label;
     this.button.setAttribute('aria-pressed', String(this.muted));
   }

@@ -1,34 +1,13 @@
-import { RANGES, SHADOWS, DEFAULT_SETTINGS, type NumberSetting, type Settings, type SettingValues, type Shadows } from '../settings/Settings.ts';
+import { DEFAULT_SETTINGS, RANGES, SHADOWS, type Settings, type SettingValues, type Shadows } from '../settings/Settings.ts';
 import { byId } from '../ui/dom.ts';
 import { bindHudButton, labelHudButton } from '../ui/hudButton.ts';
 import { IS_TOUCH } from '../ui/touch.ts';
 import { CONTROL_GROUPS } from './controls.ts';
+import { AUDIO, LOOK, SHADOW_NAMES, VIDEO, type Slider } from './sliders.ts';
 
 const PAUSE_KEY = 'escape';
 /** The same press of Esc that opened the menu must not close it. */
 const OPENING_MS = 250;
-
-const percent = (value: number) => `${value} %`;
-
-interface Slider {
-  setting: NumberSetting;
-  label: string;
-  show: (value: number) => string;
-}
-
-const AUDIO: readonly Slider[] = [
-  { setting: 'masterVolume', label: 'All sounds', show: percent },
-  { setting: 'stepVolume', label: 'Steps and jumps', show: percent },
-  { setting: 'coinVolume', label: 'Coins', show: percent },
-  { setting: 'musicVolume', label: 'Victory tune', show: percent },
-];
-const VIDEO: readonly Slider[] = [
-  { setting: 'sharpness', label: 'Sharpness', show: percent },
-  { setting: 'fieldOfView', label: 'Field of view', show: (value) => `${value}°` },
-  { setting: 'viewDistance', label: 'View distance', show: (value) => `${value} m` },
-];
-const LOOK: Slider = { setting: 'lookSpeed', label: 'Look speed', show: percent };
-const SHADOW_NAMES: Readonly<Record<Shadows, string>> = { off: 'Off', low: 'Low', high: 'High' };
 
 export interface PauseEvents {
   onOpen: () => void;
@@ -53,7 +32,7 @@ export class PauseMenu {
     byId('pause-leave').addEventListener('click', () => events.onLeave());
     this.nightButton.addEventListener('click', () => settings.change({ night: !settings.values.night }));
     settings.follow(({ night }) => (this.nightButton.textContent = night ? '☀️ Switch to day' : '🌙 Switch to night'));
-    labelHudButton(this.button, '☰ Menu', '(Esc)');
+    labelHudButton(this.button, '☰ Menu', '(Esc)', '☰');
     bindHudButton(this.button, PAUSE_KEY, () => this.open());
     // Before all the game's other keys: they do nothing while the menu is open.
     window.addEventListener('keydown', (event) => this.onKeyDown(event), { capture: true });

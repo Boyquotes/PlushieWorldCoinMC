@@ -6,12 +6,13 @@ const NIGHT = 'rgb(16 38 58 / 90%)';
 const WHITE = '#ffffff';
 const GOLD = '#f5b301';
 const GRAY = '#b8c6d1';
-const HELP = ['Left stick: move · Right stick: turn', 'A: jump (twice: higher) · Trigger: press', 'Right stick click: view · Y: center', 'Left stick click: day or night'];
+const HELP = ['Left stick: move · Right stick: turn', 'A: jump (twice: higher) · Trigger: press', 'Right stick click: view · Y: menu', 'Left stick click: day or night'];
 const HELP_DEBUG = 'X: fly (A: up, B: down)';
 
-/** What the screen says, in the headset: on the left wrist, and the announcements before the eyes. */
+/** What the screen says, in the headset: the coins at the top of the view, more on the left wrist, and the announcements before the eyes. */
 export class VrHud {
   private readonly wrist = new Board(0.19, 0.136, 2650);
+  private readonly coins = new Board(0.62, 0.075, 1100);
   private readonly announcement = new Board(1.5, 0.3, 500);
   private shown = '';
 
@@ -19,22 +20,27 @@ export class VrHud {
     this.wrist.mesh.position.set(0, 0.1, 0.05);
     this.wrist.mesh.rotation.x = -0.9;
     this.announcement.mesh.position.set(0, 0.35, -2);
-    camera.add(this.announcement.mesh);
+    this.coins.mesh.position.set(0, 0.52, -1.6);
+    this.coins.mesh.rotation.x = 0.3;
+    camera.add(this.announcement.mesh, this.coins.mesh);
   }
 
-  /** `leftHand`: null while its controller is not there, or something else must be seen. */
-  update(text: HudText, debug: boolean, leftHand: THREE.Object3D | null) {
+  /** `leftHand`: null while its controller is not there. `clear`: something else must be seen. */
+  update(text: HudText, debug: boolean, leftHand: THREE.Object3D | null, clear: boolean) {
     if (leftHand && this.wrist.mesh.parent !== leftHand) leftHand.add(this.wrist.mesh);
-    this.wrist.mesh.visible = leftHand !== null;
+    this.wrist.mesh.visible = leftHand !== null && !clear;
+    this.coins.mesh.visible = !clear;
     this.announcement.mesh.visible = text.announcement !== '';
     const key = JSON.stringify([text, debug]);
     if (key === this.shown) return;
     this.shown = key;
     this.drawWrist(text, debug);
+    this.drawCoins(text.coins);
     this.drawAnnouncement(text.announcement);
   }
 
   hide() {
+    this.coins.mesh.visible = false;
     this.wrist.mesh.visible = false;
     this.announcement.mesh.visible = false;
   }
@@ -48,6 +54,11 @@ export class VrHud {
       const help = debug ? [...HELP, HELP_DEBUG] : HELP;
       help.forEach((line, index) => wrist.write(line, width / 2, height * (0.48 + index * 0.115), 24, GRAY, width * 0.94));
     });
+  }
+
+  private drawCoins(text: string) {
+    const { width, height } = this.coins;
+    this.coins.draw(NIGHT, () => this.coins.write(`${text} · Y: menu`, width / 2, height / 2, 38, GOLD, width * 0.94));
   }
 
   private drawAnnouncement(text: string) {

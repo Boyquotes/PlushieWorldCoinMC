@@ -37,6 +37,7 @@ export interface VrEvents {
   onTurn: (angle: number) => void;
   onFly: () => void;
   onNight: () => void;
+  onMenu: () => void;
 }
 
 interface Hand {
@@ -101,6 +102,17 @@ export class VrMode {
 
   async leave() {
     await this.renderer.xr.getSession()?.end();
+  }
+
+  /** From behind, or through the plushie's eyes. */
+  changeView() {
+    this.firstPerson = !this.firstPerson;
+    this.center();
+  }
+
+  /** The head's place now becomes the middle. */
+  center() {
+    this.needsCentering = true;
   }
 
   /** Along the laser. */
@@ -212,7 +224,7 @@ export class VrMode {
     return eyes.addScaledVector(backward, distance);
   }
 
-  /** Moves, flies, and changes the time of day. */
+  /** Moves, flies, changes the time of day, and opens the menu. */
   private readLeft(x: number, y: number, isDown: (button: number) => boolean) {
     const length = Math.hypot(x, y);
     if (length > DEAD_ZONE) this.input.setStick(x, -y);
@@ -221,7 +233,7 @@ export class VrMode {
     else this.input.release('run');
     if (this.wasPressed('fly', isDown(BUTTON.lower))) this.events.onFly();
     if (this.wasPressed('night', isDown(BUTTON.stick))) this.events.onNight();
-    if (this.wasPressed('center', isDown(BUTTON.upper))) this.needsCentering = true;
+    if (this.wasPressed('menu', isDown(BUTTON.upper))) this.events.onMenu();
   }
 
   /** Turns, jumps, and changes the view. */
@@ -236,10 +248,7 @@ export class VrMode {
     if (!isDown(BUTTON.lower)) this.input.release('jump');
     if (isDown(BUTTON.upper)) this.input.hold('down');
     else this.input.release('down');
-    if (this.wasPressed('view', isDown(BUTTON.stick))) {
-      this.firstPerson = !this.firstPerson;
-      this.needsCentering = true;
-    }
+    if (this.wasPressed('view', isDown(BUTTON.stick))) this.changeView();
   }
 
   /** Whether a button now down was not just before. */
