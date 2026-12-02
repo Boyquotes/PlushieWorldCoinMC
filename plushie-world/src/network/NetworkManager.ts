@@ -1,3 +1,4 @@
+import { DEFAULT_COIN_COUNT } from '../../shared/CoinRound.ts';
 import {
   RELAY_PATH,
   normalizeRoomCode,
@@ -25,7 +26,8 @@ export class NetworkManager {
   /** This player, and the others, as they were when this player entered. */
   self: RoomPlayer = { peerId: '', name: '' };
   others: readonly RoomPlayer[] = [];
-  /** The coins already taken then, and their owners. */
+  /** How many coins the room plays with, those already taken then, and their owners. */
+  coinCount = DEFAULT_COIN_COUNT;
   coins: readonly [coin: number, peerId: string][] = [];
   /** The code the other players join with. */
   roomCode = '';
@@ -43,8 +45,8 @@ export class NetworkManager {
   }
 
   /** An empty name: the relay gives one. */
-  createRoom(name: string): Promise<void> {
-    return this.enterRoom({ op: 'create', name });
+  createRoom(name: string, coinCount: number): Promise<void> {
+    return this.enterRoom({ op: 'create', name, coinCount });
   }
 
   joinRoom(code: string, name: string): Promise<void> {
@@ -72,6 +74,7 @@ export class NetworkManager {
     const reply = await this.connect(request);
     this.roomCode = reply.code;
     this.self = reply.self;
+    this.coinCount = reply.coinCount;
     this.others = reply.op === 'joined' ? reply.others : [];
     this.coins = reply.op === 'joined' ? reply.coins : [];
   }

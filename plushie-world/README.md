@@ -29,8 +29,10 @@ For the price there too, set `HOST=0.0.0.0` in plushie-api's `.env` and add the 
 | C                                | Copy room code |
 | M                                | Sound on or off |
 
-Take the 21 coins: whoever has the most when none is left wins, and a new round starts 15 seconds later. A player who
+Take the coins (21, or from 1 to 100 as chosen in the menu by who starts the game): whoever has the most when none is left wins, and a new round starts 15 seconds later. A player who
 leaves gives their coins back.
+
+Tick Debug in the menu to see the frames per second, alone or in a room (each player chooses for themselves).
 
 The name chosen in the menu and the sound turned off are kept in the browser for the next time.
 
@@ -62,7 +64,7 @@ npm start            # serve dist/ and multiplayer at http://127.0.0.1:8090 (POR
 | `shared/`          | What the game and the server both need to know                 |
 | `server/`          | The multiplayer relay, and the production server               |
 
-To add a block, a tree, or a price box, add a line to `src/world/layout.ts`: it is drawn and made solid. The coins are there
-too; their number is `COIN_COUNT` in `shared/CoinRound.ts`.
+To add a block, a tree, or a price box, add a line to `src/world/layout.ts`: it is drawn and made solid. The first
+coins are there too; `coinPlaces.ts` finds places for more. Their usual number is in `shared/CoinRound.ts`.
 
 Based on notstrike-multiplayer by iErcan (MIT), without its weapons.

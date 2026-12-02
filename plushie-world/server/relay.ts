@@ -7,7 +7,7 @@ import type { EventEmitter } from 'node:events';
 import type { IncomingMessage } from 'node:http';
 import type { Duplex } from 'node:stream';
 import { WebSocketServer, type RawData, type WebSocket } from 'ws';
-import { CoinRound, NEW_ROUND_MS } from '../shared/CoinRound.ts';
+import { CoinRound, NEW_ROUND_MS, normalizeCoinCount } from '../shared/CoinRound.ts';
 import {
   RELAY_PATH,
   ROOM_CODE_ALPHABET,
@@ -99,12 +99,13 @@ export function createRelay(options: RelayOptions = {}) {
     }
   }
 
-  function createRoom(client: Client, name: unknown) {
+  function createRoom(client: Client, name: unknown, requestedCoins: unknown) {
     if (rooms.size >= maxRooms) return fail(client, 'The game server is full. Please try again later.');
-    const room: Room = { code: newRoomCode(), peers: new Map(), coins: new CoinRound() };
+    const coinCount = normalizeCoinCount(requestedCoins);
+    const room: Room = { code: newRoomCode(), peers: new Map(), coins: new CoinRound(coinCount) };
     rooms.set(room.code, room);
     enterRoom(client, room, name);
-    send(client, { op: 'created', code: room.code, self: toPlayer(client) });
+    send(client, { op: 'created', code: room.code, self: toPlayer(client), coinCount });
   }
 
   function joinRoom(client: Client, requestedCode: unknown, name: unknown) {
@@ -115,7 +116,8 @@ export function createRelay(options: RelayOptions = {}) {
     const others = [...room.peers.values()].map(toPlayer);
     enterRoom(client, room, name);
     const self = toPlayer(client);
-    send(client, { op: 'joined', code, self, others, coins: room.coins.taken });
+    const { coinCount, taken } = room.coins;
+    send(client, { op: 'joined', code, self, others, coinCount, coins: taken });
     sendToOthers(client, room, { op: 'peer-joined', player: self });
   }
 
@@ -171,7 +173,7 @@ export function createRelay(options: RelayOptions = {}) {
         fail(client, 'Unknown request.');
       }
     } else if (request?.op === 'create') {
-      createRoom(client, request.name);
+      createRoom(client, request.name, request.coinCount);
     } else if (request?.op === 'join') {
       joinRoom(client, request.code, request.name);
     } else {

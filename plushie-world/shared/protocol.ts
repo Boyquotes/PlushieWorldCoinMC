@@ -16,15 +16,22 @@ export interface RoomPlayer {
 
 /** What a browser asks the relay. */
 export type RelayRequest =
-  | { op: 'create'; name: string }
+  | { op: 'create'; name: string; coinCount: number }
   | { op: 'join'; code: string; name: string }
   | { op: 'send'; data: unknown }
   | { op: 'take-coin'; coin: number };
 
 /** What the relay tells a browser. */
 export type RelayReply =
-  | { op: 'created'; code: string; self: RoomPlayer }
-  | { op: 'joined'; code: string; self: RoomPlayer; others: RoomPlayer[]; coins: [coin: number, peerId: string][] }
+  | { op: 'created'; code: string; self: RoomPlayer; coinCount: number }
+  | {
+      op: 'joined';
+      code: string;
+      self: RoomPlayer;
+      others: RoomPlayer[];
+      coinCount: number;
+      coins: [coin: number, peerId: string][];
+    }
   | { op: 'peer-joined'; player: RoomPlayer }
   | { op: 'peer-left'; peerId: string }
   | { op: 'message'; senderId: string; data: unknown }

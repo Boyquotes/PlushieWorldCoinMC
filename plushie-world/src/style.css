@@ -170,3 +170,34 @@ body {
   font-size: clamp(24px, 4vw, 44px);
   translate: -50%;
 }
+
+.menu-options {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 14px;
+}
+
+.menu-options label {
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+#menu #menu-coins {
+  width: 84px;
+  padding: 8px;
+}
+
+#hud-fps {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  padding: 6px 12px;
+  border-radius: 8px;
+  background: rgb(16 38 58 / 80%);
+  color: #3ddc84;
+  font-family: ui-monospace, monospace;
+}

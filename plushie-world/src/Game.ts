@@ -1,7 +1,8 @@
 import * as THREE from 'three';
-import { COIN_COUNT } from '../shared/CoinRound.ts';
+import { DEFAULT_COIN_COUNT } from '../shared/CoinRound.ts';
 import type { RoomPlayer } from '../shared/protocol.ts';
 import { Sounds, volumeAt } from './audio/Sounds.ts';
+import type { GameOptions } from './GameOptions.ts';
 import { announcement } from './hunt/announcement.ts';
 import { CoinField, coinCenter } from './hunt/CoinField.ts';
 import { CoinHunt } from './hunt/CoinHunt.ts';
@@ -17,6 +18,7 @@ import { OrbitCamera } from './player/OrbitCamera.ts';
 import { PlayerController } from './player/PlayerController.ts';
 import { Plushie, loadPlushieModel, type PlushieModel } from './player/Plushie.ts';
 import { RemotePlayer } from './player/RemotePlayer.ts';
+import { FpsMeter } from './ui/FpsMeter.ts';
 import type { Hud } from './ui/Hud.ts';
 import { SoundButton } from './ui/SoundButton.ts';
 import { PRICE_BOXES, SPAWN, type PriceBoxBlock } from './world/layout.ts';
@@ -61,6 +63,7 @@ export class Game {
   private readonly coinField: CoinField;
   private readonly hunt: CoinHunt;
   private readonly confetti: Confetti;
+  private readonly fpsMeter = new FpsMeter();
   /** Time not stepped yet, and where the player was before the last step: frames are drawn in between. */
   private unstepped = 0;
   private readonly previousFeet = new THREE.Vector3();
@@ -106,18 +109,23 @@ export class Game {
       onNewRound: () => this.hud.announce(''),
     });
 
+    // Behind the menu.
+    this.coinField.fill(DEFAULT_COIN_COUNT);
+
     this.resize();
     window.addEventListener('resize', () => this.resize());
     // The world behind the menu, until the game starts.
     this.renderer.setAnimationLoop(() => this.frame());
   }
 
-  /** Starts playing: alone, or with the others of the room `network` is in. `name`: as chosen, or empty. */
-  start(network: NetworkManager | null, name: string) {
+  /** Starts playing: alone, or with the others of the room `network` is in. */
+  start(network: NetworkManager | null, { name, coinCount, debug }: GameOptions) {
     // In a room, the name may have got a number: another player had it.
     this.nameTag = new NameTag((name && network?.self.name) || name || 'You');
     this.plushie.object.add(this.nameTag.sprite);
     this.sounds.enable();
+    if (debug) this.fpsMeter.show();
+    this.hunt.start(network?.coinCount ?? coinCount);
     if (network) this.connect(network);
     else this.hunt.playAlone(ALONE_ID);
     this.hud.show();
@@ -204,7 +212,7 @@ export class Game {
     const mine = round.countOf(this.selfId);
     this.nameTag?.setCoins(mine);
     for (const [peerId, remote] of this.remotePlayers) remote.setCoins(round.countOf(peerId));
-    this.hud.setCoins(mine, round.coinsLeft, COIN_COUNT);
+    this.hud.setCoins(mine, round.coinsLeft, round.coinCount);
   }
 
   /** The last coin was taken. */
@@ -214,7 +222,9 @@ export class Game {
   }
 
   private frame() {
-    const deltaTime = Math.min(this.clock.getDelta(), MAX_FRAME_TIME);
+    const elapsed = this.clock.getDelta();
+    this.fpsMeter.update(elapsed);
+    const deltaTime = Math.min(elapsed, MAX_FRAME_TIME);
     if (this.playing) this.stepPlayer(deltaTime);
 
     const feet = this.previousFeet.clone().lerp(this.player.feet, this.unstepped / STEP);

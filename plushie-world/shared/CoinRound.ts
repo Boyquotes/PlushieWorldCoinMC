@@ -1,11 +1,23 @@
-/** How many coins there are to take in a round. */
-export const COIN_COUNT = 21;
+/** How many coins there are to take in a round, unless chosen otherwise, and at most. */
+export const DEFAULT_COIN_COUNT = 21;
+export const MAX_COIN_COUNT = 100;
 /** Between the last coin taken and the next round. */
 export const NEW_ROUND_MS = 15_000;
 
+/** A number of coins that can be played: the nearest to the one asked for. */
+export function normalizeCoinCount(value: unknown): number {
+  if (typeof value !== 'number' || !Number.isFinite(value)) return DEFAULT_COIN_COUNT;
+  return Math.min(MAX_COIN_COUNT, Math.max(1, Math.round(value)));
+}
+
 /** One round of the coin hunt: who took each coin. The server and the game keep the same one. */
 export class CoinRound {
+  readonly coinCount: number;
   private readonly owners = new Map<number, string>();
+
+  constructor(coinCount = DEFAULT_COIN_COUNT) {
+    this.coinCount = coinCount;
+  }
 
   /** Each coin taken and its owner. */
   get taken(): [coin: number, playerId: string][] {
@@ -13,7 +25,7 @@ export class CoinRound {
   }
 
   get coinsLeft(): number {
-    return COIN_COUNT - this.owners.size;
+    return this.coinCount - this.owners.size;
   }
 
   get isOver(): boolean {
@@ -22,7 +34,7 @@ export class CoinRound {
 
   /** False if there is no such coin, or if someone already has it. */
   take(coin: number, playerId: string): boolean {
-    const exists = Number.isInteger(coin) && coin >= 0 && coin < COIN_COUNT;
+    const exists = Number.isInteger(coin) && coin >= 0 && coin < this.coinCount;
     if (!exists || this.owners.has(coin)) return false;
     this.owners.set(coin, playerId);
     return true;

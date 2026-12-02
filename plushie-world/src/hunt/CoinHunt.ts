@@ -14,7 +14,7 @@ export interface HuntEvents {
 
 /** The coins of the round: touched by this player, taken by them or the others. */
 export class CoinHunt {
-  readonly round = new CoinRound();
+  round = new CoinRound();
   private readonly field: CoinField;
   private readonly events: HuntEvents;
   /** Alone, this game says who took what; in a room, the relay does. */
@@ -26,6 +26,12 @@ export class CoinHunt {
   constructor(field: CoinField, events: HuntEvents) {
     this.field = field;
     this.events = events;
+  }
+
+  /** A new hunt with that many coins; then `playAlone` or `playInRoom` says who decides. */
+  start(coinCount: number) {
+    this.round = new CoinRound(coinCount);
+    this.field.fill(coinCount);
   }
 
   playAlone(playerId: string) {
@@ -76,7 +82,7 @@ export class CoinHunt {
   restart() {
     this.round.restart();
     this.claimed.clear();
-    this.field.showAll();
+    this.field.fill(this.round.coinCount);
     this.events.onCounts();
     this.events.onNewRound();
   }
