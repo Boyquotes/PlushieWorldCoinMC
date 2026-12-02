@@ -1,6 +1,7 @@
 import { DEFAULT_SETTINGS, RANGES, SHADOWS, type Settings, type SettingValues, type Shadows } from '../settings/Settings.ts';
 import { byId } from '../ui/dom.ts';
 import { bindHudButton, labelHudButton } from '../ui/hudButton.ts';
+import { createPlayIcon } from '../ui/playIcon.ts';
 import { IS_TOUCH } from '../ui/touch.ts';
 import { CONTROL_GROUPS } from './controls.ts';
 import { AUDIO, LOOK, SHADOW_NAMES, VIDEO, type Slider } from './sliders.ts';
@@ -28,7 +29,9 @@ export class PauseMenu {
     this.settings = settings;
     this.events = events;
     this.fillTabs();
-    byId('pause-resume').addEventListener('click', () => this.close());
+    const resume = byId('pause-resume');
+    resume.prepend(createPlayIcon());
+    resume.addEventListener('click', () => this.close());
     byId('pause-leave').addEventListener('click', () => events.onLeave());
     this.nightButton.addEventListener('click', () => settings.change({ night: !settings.values.night }));
     settings.follow(({ night }) => (this.nightButton.textContent = night ? '☀️ Switch to day' : '🌙 Switch to night'));

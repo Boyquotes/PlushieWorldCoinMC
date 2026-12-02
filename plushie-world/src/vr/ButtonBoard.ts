@@ -10,10 +10,14 @@ const PIXELS_PER_METER = 800;
 const PADDING = 28;
 const GAP = 8;
 const ROW_HEIGHT = 66;
+/** An icon's place in its button: from its left, and from its top and bottom. */
+const ICON_START = 0.14;
+const ICON_GAP = 5;
 
 export const NIGHT = '#10263a';
 export const BLUE = '#2f7fb8';
 export const NAVY = '#1d4f77';
+export const GREEN = '#17a05d';
 export const GOLD = '#f5b301';
 export const WHITE = '#ffffff';
 const CORAL = '#f0876a';
@@ -27,6 +31,8 @@ export interface BoardButton {
   textColor: string;
   /** None: only a text. */
   press?: () => void;
+  /** Drawn before the text, in a square of this size. */
+  drawIcon?: (context: CanvasRenderingContext2D, x: number, y: number, size: number) => void;
 }
 
 /** Where the head is, in the headset's own space. */
@@ -127,9 +133,12 @@ export abstract class ButtonBoard {
     board.draw(NIGHT, () => {
       board.fillRect(PADDING, PADDING, board.width - 2 * PADDING, ROW_HEIGHT, WHITE);
       board.write(this.title(), board.width / 2, PADDING + ROW_HEIGHT / 2, 38, NIGHT, board.width * 0.8);
-      this.buttons.forEach(({ label, x, y, width, color, textColor }, index) => {
+      this.buttons.forEach(({ label, x, y, width, color, textColor, drawIcon }, index) => {
         board.fillRect(x, y, width, ROW_HEIGHT, index === this.aimed ? CORAL : color);
-        board.write(label, x + width / 2, y + ROW_HEIGHT / 2, 32, textColor, width * 0.94);
+        const iconSpace = drawIcon ? ROW_HEIGHT : 0;
+        drawIcon?.(board.context, x + GAP + width * ICON_START, y + ICON_GAP, ROW_HEIGHT - 2 * ICON_GAP);
+        const middle = x + (width + iconSpace) / 2;
+        board.write(label, middle, y + ROW_HEIGHT / 2, 32, textColor, (width - iconSpace) * 0.94);
       });
     });
   }

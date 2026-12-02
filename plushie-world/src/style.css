@@ -515,7 +515,7 @@ body {
 
 .pause-panel {
   display: grid;
-  grid-template-rows: auto auto auto auto minmax(0, 1fr);
+  grid-template-rows: auto auto auto auto minmax(0, 1fr) auto;
   align-content: start;
   gap: 14px;
   width: min(620px, 96vw);
@@ -713,6 +713,50 @@ body {
 
 @media (max-height: 480px) {
   .pause-actions {
-    grid-template-columns: repeat(5, auto);
+    grid-template-columns: repeat(4, auto);
+  }
+}
+
+#pause #pause-resume {
+  display: flex;
+  grid-row: 6;
+  gap: 10px;
+  align-items: center;
+  justify-self: center;
+  padding: 8px 32px 8px 22px;
+  border-radius: 999px;
+  background: #17a05d;
+  font-size: 20px;
+}
+
+#pause #pause-resume:hover {
+  background: #12834b;
+}
+
+#pause-resume svg {
+  width: 56px;
+  height: 56px;
+}
+
+.play-triangle {
+  fill: #fff;
+  stroke: #fff;
+  stroke-width: 5;
+  stroke-linejoin: round;
+}
+
+.play-logo {
+  fill: #3861fb;
+}
+
+@media (max-height: 480px) {
+  #pause #pause-resume {
+    padding: 3px 24px 3px 14px;
+    font-size: 16px;
+  }
+
+  #pause-resume svg {
+    width: 34px;
+    height: 34px;
   }
 }

@@ -2,7 +2,8 @@ import type * as THREE from 'three';
 import { VR_CONTROLS } from '../pause/controls.ts';
 import { AUDIO, SHADOW_NAMES, VIEW_DISTANCE, nudge, type Slider } from '../pause/sliders.ts';
 import { SHADOWS, type Settings } from '../settings/Settings.ts';
-import { ButtonBoard, NAVY, type BoardButton } from './ButtonBoard.ts';
+import { drawPlayIcon } from '../ui/playIcon.ts';
+import { ButtonBoard, GREEN, NAVY, type BoardButton } from './ButtonBoard.ts';
 
 export interface VrMenuEvents {
   onOpen: () => void;
@@ -72,7 +73,6 @@ export class VrMenu extends ButtonBoard {
       action();
     };
     const rows: [label: string, press: () => void][][] = [
-      [['Resume', () => this.close()]],
       [
         [night ? '☀️ Switch to day' : '🌙 Switch to night', () => settings.change({ night: !night })],
         [events.isMuted() ? '🔇 Sound off' : '🔊 Sound on', events.onMute],
@@ -91,9 +91,12 @@ export class VrMenu extends ButtonBoard {
         ['Leave the game', closeThen(events.onLeaveGame)],
       ],
     ];
-    return rows.flatMap((buttons, row) =>
-      buttons.map(([label, press], index) => this.button(label, [index, buttons.length, 1 + row], press))
+    const buttons = rows.flatMap((row, rowIndex) =>
+      row.map(([label, press], index) => this.button(label, [index, row.length, 1 + rowIndex], press))
     );
+    // In the middle, at the bottom.
+    const resume = this.button('Resume', [1, 3, LAST_ROW], () => this.close(), GREEN);
+    return [...buttons, { ...resume, drawIcon: drawPlayIcon }];
   }
 
   private sliderButtons({ setting, label, show }: Slider, row: number): BoardButton[] {
