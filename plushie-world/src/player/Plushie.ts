@@ -2,10 +2,12 @@ import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
 import { volumeAt, type Sounds } from '../audio/Sounds.ts';
+import { addEyes, Blinking } from './eyes.ts';
 import type { Gait } from './gait.ts';
 import { PLAYER_HEIGHT } from './PlayerController.ts';
 
 const MODEL_URL = '/models/plushie_trellis_rigged.glb';
+const FACE_BONE = 'Chest';
 const FADE_SECONDS = 0.2;
 /** How fast to turn toward a new direction (per second; higher is snappier). */
 const TURN_RATE = 12;
@@ -39,13 +41,22 @@ export async function loadPlushieModel(): Promise<PlushieModel> {
   });
   const height = new THREE.Box3().setFromObject(scene).getSize(new THREE.Vector3()).y;
   scene.scale.setScalar(PLAYER_HEIGHT / height);
+  addEyes(scene, boneOf(scene));
   return { scene, animations };
+}
+
+/** The bone that moves the face. */
+function boneOf(scene: THREE.Object3D): THREE.Object3D {
+  const bone = scene.getObjectByName(FACE_BONE);
+  if (!bone) throw new Error(`The plushie model has no "${FACE_BONE}" bone.`);
+  return bone;
 }
 
 /** An animated plushie in the scene, with the sounds it makes; `object`'s position is its feet. */
 export class Plushie {
   readonly object = new THREE.Group();
   private readonly sounds: Sounds;
+  private readonly blinking: Blinking;
   private readonly mixer: THREE.AnimationMixer;
   private readonly animations: THREE.AnimationClip[];
   private gait: Gait = 'idle';
@@ -59,6 +70,7 @@ export class Plushie {
     this.animations = model.animations;
     const body = cloneSkinned(model.scene);
     this.object.add(body);
+    this.blinking = new Blinking(body);
     this.mixer = new THREE.AnimationMixer(body);
     this.actionOf('idle').play();
   }
@@ -91,6 +103,7 @@ export class Plushie {
     const turn = shortestTurn(this.object.rotation.y, this.targetYaw);
     this.object.rotation.y += turn * (1 - Math.exp(-TURN_RATE * deltaTime));
     this.mixer.update(deltaTime);
+    this.blinking.update(deltaTime);
     this.playSteps(listener);
   }
 
