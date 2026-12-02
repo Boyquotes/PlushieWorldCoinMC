@@ -1,5 +1,7 @@
-/** How many coins there are to take in a round, unless chosen otherwise, and at most. */
+/** How many coins there are to take in a round, unless chosen otherwise. */
 export const DEFAULT_COIN_COUNT = 21;
+/** Put in the menu when Debug is ticked: a round over quickly. */
+export const DEBUG_COIN_COUNT = 2;
 export const MAX_COIN_COUNT = 100;
 /** Between the last coin taken and the next round. */
 export const NEW_ROUND_MS = 15_000;

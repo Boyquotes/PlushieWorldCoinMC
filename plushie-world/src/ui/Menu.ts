@@ -1,4 +1,4 @@
-import { DEFAULT_COIN_COUNT, MAX_COIN_COUNT, normalizeCoinCount } from '../../shared/CoinRound.ts';
+import { DEBUG_COIN_COUNT, DEFAULT_COIN_COUNT, MAX_COIN_COUNT, normalizeCoinCount } from '../../shared/CoinRound.ts';
 import { MAX_NAME_LENGTH, normalizeName } from '../../shared/protocol.ts';
 import type { GameOptions } from '../GameOptions.ts';
 import { NetworkManager } from '../network/NetworkManager.ts';
@@ -12,6 +12,7 @@ export class Menu {
   private readonly name = byId<HTMLInputElement>('menu-name');
   private readonly coinCount = byId<HTMLInputElement>('menu-coins');
   private readonly debug = byId<HTMLInputElement>('menu-debug');
+  private coinCountBeforeDebug = '';
   private readonly code = byId<HTMLInputElement>('menu-code');
   private readonly controls = byId<HTMLFieldSetElement>('menu-controls');
 
@@ -21,6 +22,7 @@ export class Menu {
     this.name.value = loadPreference('name');
     this.coinCount.max = String(MAX_COIN_COUNT);
     this.coinCount.value = String(DEFAULT_COIN_COUNT);
+    this.debug.addEventListener('change', () => this.setDebugCoins());
 
     const play = async (enterRoom?: (network: NetworkManager, options: GameOptions) => Promise<void>) => {
       const options = this.readOptions();
@@ -56,6 +58,16 @@ export class Menu {
 
   fail(message: string) {
     this.message.textContent = message;
+  }
+
+  /** Few coins with Debug ticked; unticked, the number there was before. */
+  private setDebugCoins() {
+    if (this.debug.checked) {
+      this.coinCountBeforeDebug = this.coinCount.value;
+      this.coinCount.value = String(DEBUG_COIN_COUNT);
+    } else {
+      this.coinCount.value = this.coinCountBeforeDebug;
+    }
   }
 
   private readOptions(): GameOptions {
