@@ -24,6 +24,7 @@ test('only links to web pages are read', () => {
 test('boxes are found by symbol or name, symbols first', () => {
   const find = (text: string) => searchBoxes(text, PRICE_BOXES).map(({ symbol }) => symbol);
   assert.equal(find('').length, PRICE_BOXES.length);
+  assert.deepEqual(find('tr'), ['TRX']);
   assert.deepEqual(find('bitcoin'), ['BTC']);
   assert.equal(find('b')[0], 'BTC');
   assert.deepEqual(find('zzz'), []);
