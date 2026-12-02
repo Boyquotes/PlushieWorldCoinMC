@@ -22,10 +22,10 @@ function answer(url: URL) {
   }
   const quote = [{ symbol: 'USD', price: cmc.price, percent_change_24h: -2.5, last_updated: '2026-12-02T10:00:00.000Z' }];
   const data = [
-    { id: 1, name: 'Bitcoin', symbol: 'BTC', quote },
-    { id: 1027, name: 'Ethereum', symbol: 'ETH', quote: [{ ...quote[0], price: 2000 }] },
-    { id: 5426, name: 'Solana', symbol: 'SOL', quote: [{ ...quote[0], price: 80 }] },
-    { id: 1839, name: 'BNB', symbol: 'BNB', quote: [{ ...quote[0], price: 600 }] },
+    { id: 1, name: 'Bitcoin', symbol: 'BTC', cmc_rank: 1, quote },
+    { id: 1027, name: 'Ethereum', symbol: 'ETH', cmc_rank: 2, quote: [{ ...quote[0], price: 2000 }] },
+    { id: 5426, name: 'Solana', symbol: 'SOL', cmc_rank: 7, quote: [{ ...quote[0], price: 80 }] },
+    { id: 1839, name: 'BNB', symbol: 'BNB', cmc_rank: 4, quote: [{ ...quote[0], price: 600 }] },
   ];
   return { data, status: ok };
 }
@@ -54,6 +54,7 @@ test('gives the price, from official addresses only', async () => {
   assert.deepEqual(await createService().getPrice('btc'), {
     symbol: 'BTC',
     name: 'Bitcoin',
+    rank: 1,
     usd: 60000,
     change24h: -2.5,
     updatedAt: '2026-12-02T10:00:00.000Z',

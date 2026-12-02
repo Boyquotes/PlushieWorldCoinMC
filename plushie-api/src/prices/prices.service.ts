@@ -28,8 +28,15 @@ export class PricesService {
   }
 }
 
-function toPrice({ id, name, symbol, quote }: CmcQuotedCoin): FreshPrice {
+function toPrice({ id, name, symbol, cmc_rank, quote }: CmcQuotedCoin): FreshPrice {
   const usd = quote.find((entry) => entry.symbol === 'USD');
   if (!usd) throw new Error(`CoinMarketCap sent no US dollar price for coin ${id}.`);
-  return { symbol, name, usd: usd.price, change24h: usd.percent_change_24h, updatedAt: usd.last_updated };
+  return {
+    symbol,
+    name,
+    rank: cmc_rank,
+    usd: usd.price,
+    change24h: usd.percent_change_24h,
+    updatedAt: usd.last_updated,
+  };
 }

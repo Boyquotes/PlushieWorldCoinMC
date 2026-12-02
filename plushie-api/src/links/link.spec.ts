@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import type { CmcCoinInfo } from '../coinmarketcap/coinmarketcap.types.js';
 import { toLinks } from './link.js';
 
-const coin = (urls: CmcCoinInfo['urls']): CmcCoinInfo => ({ id: 1, slug: 'bitcoin', urls });
+const coin = (urls: CmcCoinInfo['urls']): CmcCoinInfo => ({ id: 1, slug: 'bitcoin', logo: '', urls });
 const CMC_PAGE = { label: 'CoinMarketCap', url: 'https://coinmarketcap.com/currencies/bitcoin/' };
 
 test('only the pages that exist, the first of each kind', () => {

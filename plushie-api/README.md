@@ -19,8 +19,9 @@ npm run dev          # http://127.0.0.1:3090
 
 | Address           | Answer                                       |
 | ----------------- | -------------------------------------------- |
-| `GET /prices/BTC` (or `ETH`, `SOL`, `BNB`) | The price, its 24 h change, and when it was read |
+| `GET /prices/BTC` (or `ETH`, `SOL`, `BNB`) | The price, its 24 h change, the coin's rank, and when it was read |
 | `GET /links/BTC` (or `ETH`, `SOL`, `BNB`) | The coin's pages: website, X, Discord, and others, those CoinMarketCap knows |
+| `GET /logos/BTC` (or `ETH`, `SOL`, `BNB`) | The coin's logo (PNG, 200 × 200), kept here a day |
 | `GET /status`     | The plan in use, and what is left of it      |
 
 ## Change plan
@@ -41,4 +42,4 @@ limits are not those of the plan chosen.
 ## Add a coin
 
 Add its CoinMarketCap id to `src/coins/coins.ts`. All the coins come in the same request (one credit up to 100). Prices are renewed as
-the plan says, links once a day.
+the plan says, links and logos once a day.

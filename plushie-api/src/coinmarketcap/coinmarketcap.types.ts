@@ -11,6 +11,8 @@ export interface CmcQuotedCoin {
   id: number;
   name: string;
   symbol: string;
+  /** By market cap; null for the coins that are not ranked. */
+  cmc_rank: number | null;
   quote: { symbol: string; price: number; percent_change_24h: number; last_updated: string }[];
 }
 
@@ -18,6 +20,8 @@ export interface CmcQuotedCoin {
 export interface CmcCoinInfo {
   id: number;
   slug: string;
+  /** The address of an image. */
+  logo: string;
   urls: Partial<
     Record<'website' | 'twitter' | 'chat' | 'reddit' | 'source_code' | 'technical_doc' | 'explorer', string[]>
   >;

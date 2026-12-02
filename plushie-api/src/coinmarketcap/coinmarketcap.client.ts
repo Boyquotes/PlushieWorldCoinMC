@@ -4,6 +4,10 @@ import type { CmcCoinInfo, CmcKeyInfo, CmcQuotedCoin, CmcResponse } from './coin
 import { PlanBudget } from './plan-budget.js';
 
 const OFFICIAL_API = 'https://pro-api.coinmarketcap.com';
+/** Where CoinMarketCap's logos are, and the sizes in their addresses: the one it gives, and the largest there is. */
+const LOGOS_HOST = 's2.coinmarketcap.com';
+const GIVEN_LOGO_SIZE = '/64x64/';
+const LARGE_LOGO_SIZE = '/200x200/';
 const TIMEOUT_MS = 10_000;
 /** The key may serve other programs too: what they spent is asked for this often (it costs no credit). */
 const USAGE_SYNC_MS = 3_600_000;
@@ -24,10 +28,21 @@ export class CoinMarketCapClient {
     return this.getWithCredits('/v3/cryptocurrency/quotes/latest', { id: ids.join(','), convert: 'USD' });
   }
 
-  /** The coins' pages: one credit for up to 100 coins. */
+  /** The coins' pages and logos: one credit for up to 100 coins. */
   async coinInfos(ids: readonly number[]): Promise<CmcCoinInfo[]> {
-    const params = { id: ids.join(','), aux: 'urls' };
+    const params = { id: ids.join(','), aux: 'urls,logo' };
     return Object.values(await this.getWithCredits<Record<string, CmcCoinInfo>>('/v2/cryptocurrency/info', params));
+  }
+
+  /** A logo's PNG image, from the address in the coin's info: a plain file, free and asked for without the key. */
+  async logo(address: string): Promise<Buffer> {
+    const url = new URL(address.replace(GIVEN_LOGO_SIZE, LARGE_LOGO_SIZE));
+    if (url.protocol !== 'https:' || url.hostname !== LOGOS_HOST) throw new Error(`Not a logo's address: ${url}`);
+    const response = await fetch(url, { signal: AbortSignal.timeout(TIMEOUT_MS) });
+    if (!response.ok || response.headers.get('Content-Type') !== 'image/png') {
+      throw new Error(`No image at ${url} (${response.status})`);
+    }
+    return Buffer.from(await response.arrayBuffer());
   }
 
   private async getWithCredits<T>(path: string, params: Record<string, string>): Promise<T> {
