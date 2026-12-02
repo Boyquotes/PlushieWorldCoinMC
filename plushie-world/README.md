@@ -14,7 +14,7 @@ npm run dev          # http://localhost:5180
 The prices, links, ranks, and logos of the boxes come from `../plushie-api`: start it too (see its README). Without it, the game works and
 the boxes say they have none.
 
-To let other devices on your network join: `npm run dev -- --host`. The game's server asks plushie-api for them (at
+To let other devices on your network join: `../open-lan.sh`. The game's server asks plushie-api for them (at
 `API_URL`, http://127.0.0.1:3090 unless set).
 
 | Control                          | Action         |
@@ -50,7 +50,7 @@ Esc then the button at the top of the screen. The others paste it in the menu.
 
 ## VR
 
-Headsets only let secure pages (https) into VR: `../start.sh --https`, then open the address it says in the headset's
+Headsets only let secure pages (https) into VR: `../start.sh --lan`, then open the https address it says in the headset's
 browser (it warns about the certificate, made by this computer: go on). Start a game, then press Play in VR.
 
 | Controller           | Action                                    |

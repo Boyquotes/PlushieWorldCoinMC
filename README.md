@@ -12,5 +12,6 @@ cp plushie-api/.env.example plushie-api/.env # the first time: then put your Coi
 ./start.sh
 ```
 
-Then open http://localhost:5180. `./start.sh --lan` lets the phones and tablets of the same network play too: it says which
-address to open there. `./start.sh --https` does too, and lets VR headsets in (see plushie-world's README). Ctrl+C stops the game and the API. Each folder's README says how to start it alone.
+Then open http://localhost:5180. `./start.sh --lan` lets the phones, tablets, and VR
+headsets of the same network play too, and says which addresses to open there; `./open-lan.sh` does it for a game already
+started. Ctrl+C stops the game and the API. Each folder's README says how to start it alone.
