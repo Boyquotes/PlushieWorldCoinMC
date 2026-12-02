@@ -1,0 +1,56 @@
+import * as THREE from 'three';
+import type { PhysicsSystem } from '../physics/PhysicsSystem.ts';
+
+const LOOK_SPEED = 0.0025;
+const ZOOM_SPEED = 0.005;
+const MIN_DISTANCE = 2.5;
+const MAX_DISTANCE = 12;
+const MIN_PITCH = -0.3;
+const MAX_PITCH = 1.3;
+/** Kept between the camera and the wall it is stopped by. */
+const WALL_MARGIN = 0.25;
+/** How fast to move back out once nothing is in the way (per second). Moving in is immediate. */
+const RECOVER_RATE = 6;
+/** The point looked at, above the player's feet. */
+const TARGET_HEIGHT = 1.4;
+
+/** The third-person view: turns around the player with the mouse, and stays on this side of walls. */
+export class OrbitCamera {
+  readonly camera = new THREE.PerspectiveCamera(60, 1, 0.1, 300);
+  yaw = 0;
+
+  private pitch = 0.3;
+  private wantedDistance = 6;
+  private distance = this.wantedDistance;
+
+  look(movementX: number, movementY: number) {
+    this.yaw -= movementX * LOOK_SPEED;
+    this.pitch = THREE.MathUtils.clamp(this.pitch + movementY * LOOK_SPEED, MIN_PITCH, MAX_PITCH);
+  }
+
+  zoom(delta: number) {
+    this.wantedDistance = THREE.MathUtils.clamp(
+      this.wantedDistance + delta * ZOOM_SPEED,
+      MIN_DISTANCE,
+      MAX_DISTANCE
+    );
+  }
+
+  update(deltaTime: number, feet: THREE.Vector3, physics: PhysicsSystem) {
+    const target = feet.clone().setY(feet.y + TARGET_HEIGHT);
+    const backward = new THREE.Vector3(0, 0, 1).applyEuler(new THREE.Euler(-this.pitch, this.yaw, 0, 'YXZ'));
+    const wall = physics.raycastWorld(target, backward, this.wantedDistance + WALL_MARGIN);
+    const free = wall ? Math.max(0.5, wall.distance - WALL_MARGIN) : this.wantedDistance;
+    this.distance =
+      free < this.distance
+        ? free
+        : THREE.MathUtils.lerp(this.distance, free, 1 - Math.exp(-RECOVER_RATE * deltaTime));
+    this.camera.position.copy(target).addScaledVector(backward, this.distance);
+    this.camera.lookAt(target);
+  }
+
+  resize(aspect: number) {
+    this.camera.aspect = aspect;
+    this.camera.updateProjectionMatrix();
+  }
+}

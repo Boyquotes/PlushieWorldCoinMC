@@ -1,0 +1,29 @@
+{
+  "name": "plushie-world",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "A small multiplayer world to walk around in as a plushie, in third person",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "start": "node server/index.ts",
+    "typecheck": "tsc",
+    "test": "node --import ./tests/resolve-rapier.ts --test tests/*.test.ts"
+  },
+  "dependencies": {
+    "@dimforge/rapier3d-compat": "^0.17.3",
+    "three": "^0.178.0",
+    "ws": "^8.23.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.7",
+    "@types/three": "^0.178.1",
+    "@types/ws": "^8.18.2",
+    "typescript": "^5.9.3",
+    "vite": "^6.4.6"
+  }
+}

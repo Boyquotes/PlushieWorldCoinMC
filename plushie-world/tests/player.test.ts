@@ -1,0 +1,136 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import * as THREE from 'three';
+import { PhysicsSystem } from '../src/physics/PhysicsSystem.ts';
+import {
+  PLAYER_HEIGHT,
+  PLAYER_RADIUS,
+  PlayerController,
+  centerAbove,
+  type MoveIntent,
+} from '../src/player/PlayerController.ts';
+import { buildWorld } from '../src/world/World.ts';
+import { WORLD_SIZE } from '../src/world/layout.ts';
+
+const STEP = 1 / 60;
+const STAY: MoveIntent = { direction: new THREE.Vector3(), run: false, jump: false };
+const NORTH = new THREE.Vector3(0, 0, -1);
+
+async function playerAt(x: number, z: number) {
+  const physics = await PhysicsSystem.create();
+  buildWorld(new THREE.Scene(), physics);
+  const player = new PlayerController(physics, new THREE.Vector3(x, 0.1, z));
+  const run = (seconds: number, intent: MoveIntent, each?: () => void) => {
+    for (let i = 0; i < Math.round(seconds / STEP); i++) {
+      player.step(STEP, { ...intent, jump: intent.jump && i === 0 });
+      physics.step(STEP);
+      each?.();
+    }
+  };
+  run(0.5, STAY);
+  /** Another player, standing there. */
+  const addOther = (x: number, z: number) =>
+    physics.addGuidedCapsule(PLAYER_HEIGHT, PLAYER_RADIUS, centerAbove(new THREE.Vector3(x, 0, z)));
+  return { physics, player, run, addOther };
+}
+
+function assertNear(actual: number, expected: number, tolerance: number) {
+  assert.ok(Math.abs(actual - expected) <= tolerance, `${actual} is not within ${tolerance} of ${expected}`);
+}
+
+test('stands on the ground', async () => {
+  const { player, run } = await playerAt(0, 12);
+  run(1, STAY);
+  assertNear(player.feet.y, 0, 0.05);
+  assert.equal(player.gait, 'idle');
+});
+
+test('walks, and runs faster', async () => {
+  const walker = await playerAt(0, 12);
+  walker.run(2, { ...STAY, direction: NORTH });
+  assertNear(walker.player.feet.z, 12 - 6, 0.4);
+  assert.equal(walker.player.gait, 'walk');
+
+  const runner = await playerAt(0, 12);
+  runner.run(2, { ...STAY, direction: NORTH, run: true });
+  assertNear(runner.player.feet.z, 12 - 13, 0.8);
+  assert.equal(runner.player.gait, 'run');
+});
+
+test('stops when the keys are let go', async () => {
+  const { player, run } = await playerAt(0, 12);
+  run(1, { ...STAY, direction: NORTH, run: true });
+  run(0.5, STAY);
+  assert.equal(player.gait, 'idle');
+});
+
+test('jumps 1.6 high, and lands', async () => {
+  const { player, run } = await playerAt(0, 12);
+  let top = 0;
+  run(1, { ...STAY, jump: true }, () => (top = Math.max(top, player.feet.y)));
+  assertNear(top, 1.6, 0.15);
+  assertNear(player.feet.y, 0, 0.05);
+});
+
+test('walks up the ramp onto the platform, and stands still on the slope', async () => {
+  const { player, run } = await playerAt(12, 4);
+  run(1.5, { ...STAY, direction: NORTH });
+  assert.ok(player.feet.y > 0.4, 'on the ramp');
+  const before = player.feet;
+  run(2, STAY);
+  assertNear(player.feet.z, before.z, 0.35);
+  run(4, { ...STAY, direction: NORTH });
+  assertNear(player.feet.y, 2.96, 0.1);
+});
+
+test('cannot leave the world', async () => {
+  const { player, run } = await playerAt(-20, 20);
+  run(5, { direction: new THREE.Vector3(0, 0, 1), run: true, jump: true });
+  assert.ok(player.feet.z < WORLD_SIZE / 2 - 1);
+  assertNear(player.feet.y, 0, 0.05);
+});
+
+test('is stopped by another player, who leaves the way free when gone', async () => {
+  const { physics, player, run, addOther } = await playerAt(0, 12);
+  const other = addOther(0, 8);
+  run(2, { ...STAY, direction: NORTH, run: true });
+  assertNear(player.feet.z, 8 + 2 * PLAYER_RADIUS, 0.1);
+  physics.removeBody(other);
+  run(1, { ...STAY, direction: NORTH });
+  assert.ok(player.feet.z < 8);
+});
+
+test('is pushed by another player walking into them', async () => {
+  const { player, run, addOther } = await playerAt(0, 12);
+  const other = addOther(0, 15);
+  let z = 15;
+  run(1, STAY, () => other.setNextKinematicTranslation(centerAbove(new THREE.Vector3(0, 0, (z -= 3 * STEP)))));
+  assert.ok(player.feet.z <= z - 2 * PLAYER_RADIUS + 0.1, `${player.feet.z} is ahead of ${z}`);
+  assertNear(player.feet.y, 0, 0.05);
+});
+
+test('comes out of another player they appeared in', async () => {
+  const { player, run, addOther } = await playerAt(0, 12);
+  addOther(0.2, 12);
+  run(2, STAY);
+  assert.ok(Math.hypot(player.feet.x - 0.2, player.feet.z - 12) > 2 * PLAYER_RADIUS - 0.1);
+  assertNear(player.feet.y, 0, 0.05);
+});
+
+test('lands on another player they jump on', async () => {
+  const { player, run, addOther } = await playerAt(0, 12);
+  player.teleport(new THREE.Vector3(0, 3, 12));
+  addOther(0, 12);
+  run(1, STAY);
+  assertNear(player.feet.y, PLAYER_HEIGHT, 0.1);
+});
+
+test('the camera sees the world through other players', async () => {
+  const { physics, addOther } = await playerAt(0, 12);
+  addOther(0, 8);
+  physics.step(STEP);
+  const eye = new THREE.Vector3(0, 1, 12);
+  assertNear(physics.raycast(eye, NORTH, 50)?.distance ?? 0, 0, 5);
+  // The yellow block's near side.
+  assertNear(physics.raycastWorld(eye, NORTH, 50)?.distance ?? 0, 12 + 17, 0.1);
+});

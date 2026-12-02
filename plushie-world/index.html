@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" href="data:," />
+    <title>Plushie World</title>
+  </head>
+  <body>
+    <div id="app"></div>
+
+    <div id="hud" hidden>
+      <div id="hud-top">
+        <span id="hud-status"></span>
+        <button id="hud-copy" type="button" hidden>Copy code (C)</button>
+      </div>
+      <span id="hud-hint">Click to look around with the mouse</span>
+    </div>
+
+    <div id="menu">
+      <div class="menu-panel">
+        <h1>Plushie World</h1>
+        <fieldset id="menu-controls" disabled>
+          <button id="menu-solo" type="button">Play alone</button>
+          <button id="menu-create" type="button">Create a room</button>
+          <form id="menu-join">
+            <input id="menu-code" placeholder="Room code" aria-label="Room code" autocomplete="off" spellcheck="false" required />
+            <button type="submit">Join</button>
+          </form>
+        </fieldset>
+        <p id="menu-message" role="status">Loading…</p>
+        <p class="menu-keys">
+          WASD or arrows: move<br />Shift: run · Space: jump · C: copy room code<br />Mouse: look · Wheel: zoom<br />Esc: free the mouse
+        </p>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

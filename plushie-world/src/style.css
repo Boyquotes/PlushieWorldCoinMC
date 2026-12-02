@@ -1,0 +1,140 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  overflow: hidden;
+  background: #aedcf5;
+  color: #16324a;
+  font-family: system-ui, sans-serif;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+#app canvas {
+  display: block;
+}
+
+#menu {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgb(174 220 245 / 55%);
+}
+
+.menu-panel {
+  width: min(340px, 90vw);
+  padding: 28px;
+  border-radius: 20px;
+  background: #fff;
+  box-shadow: 0 12px 40px rgb(22 50 74 / 25%);
+  text-align: center;
+}
+
+.menu-panel h1 {
+  margin: 0 0 20px;
+  font-size: 28px;
+}
+
+#menu-controls {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+#menu-controls:disabled {
+  opacity: 0.5;
+}
+
+#menu-join {
+  display: flex;
+  gap: 10px;
+}
+
+#menu button,
+#menu input {
+  padding: 12px;
+  border: 2px solid #2f7fb8;
+  border-radius: 12px;
+  font: inherit;
+}
+
+#menu button {
+  background: #2f7fb8;
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+#menu input {
+  flex: 1;
+  min-width: 0;
+  text-transform: uppercase;
+}
+
+#menu-message {
+  min-height: 1.4em;
+  margin: 14px 0 0;
+}
+
+.menu-keys {
+  margin: 8px 0 0;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+#hud {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  font-weight: 600;
+  text-align: center;
+}
+
+#hud-top {
+  position: absolute;
+  top: 16px;
+  left: 50%;
+  display: flex;
+  gap: 8px;
+  translate: -50%;
+}
+
+#hud-status,
+#hud-hint {
+  padding: 8px 16px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 80%);
+  white-space: nowrap;
+}
+
+/* Can be selected too, and copied like any text. */
+#hud-status {
+  pointer-events: auto;
+  user-select: text;
+}
+
+#hud-copy {
+  padding: 8px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: #2f7fb8;
+  color: #fff;
+  font: inherit;
+  white-space: nowrap;
+  pointer-events: auto;
+  cursor: pointer;
+}
+
+#hud-hint {
+  position: absolute;
+  bottom: 32px;
+  left: 50%;
+  translate: -50%;
+}
