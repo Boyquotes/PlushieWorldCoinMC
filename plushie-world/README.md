@@ -61,7 +61,7 @@ browser (it warns about the certificate, made by this computer: go on). Start a 
 | Trigger              | Press what the laser is on: links, kiosk  |
 | Right stick, pressed | From behind, or through the plushie's eyes |
 | X (debug)            | Fly: A goes up, B down                    |
-| Y                    | Center the view                           |
+| Y                    | Menu: day or night, sound, picture, view, controls |
 
 ## Other commands
 

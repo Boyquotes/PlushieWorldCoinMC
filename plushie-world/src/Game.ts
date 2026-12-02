@@ -61,6 +61,7 @@ const UP = new THREE.Vector3(0, 1, 0);
 
 /** The world with the player in it, and the other players of their room. */
 export class Game {
+  private readonly container: HTMLElement;
   private readonly renderer = new THREE.WebGLRenderer({ antialias: true });
   private readonly scene = new THREE.Scene();
   private readonly clock = new THREE.Clock();
@@ -117,6 +118,7 @@ export class Game {
   }
 
   private constructor(container: HTMLElement, hud: Hud, physics: PhysicsSystem, model: PlushieModel) {
+    this.container = container;
     this.hud = hud;
     this.physics = physics;
     this.model = model;
@@ -186,7 +188,7 @@ export class Game {
 
     this.settings.follow((values) => this.applySettings(values));
     this.resize();
-    window.addEventListener('resize', () => this.resize());
+    new ResizeObserver(() => this.resize()).observe(container);
     // The world behind the menu, until the game starts.
     this.renderer.setAnimationLoop((_time, xrFrame) => this.frame(xrFrame));
   }
@@ -493,8 +495,10 @@ export class Game {
   private resize() {
     // The headset has its own size.
     if (this.vr.presenting) return;
-    this.renderer.setSize(window.innerWidth, window.innerHeight);
-    this.orbit.resize(window.innerWidth / window.innerHeight);
+    // Of the screen, rather than of the page: browsers sometimes make the page larger.
+    const { clientWidth, clientHeight } = this.container;
+    this.renderer.setSize(clientWidth, clientHeight);
+    this.orbit.resize(clientWidth / clientHeight);
   }
 }
 

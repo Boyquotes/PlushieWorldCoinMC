@@ -75,13 +75,13 @@ export class Hud {
   }
 
   private labelCopyButton() {
-    labelHudButton(this.copyButton, 'Copy code', '(C)');
+    labelHudButton(this.copyButton, 'Copy code', '(C)', '📋');
   }
 
   private async copyRoomCode() {
     if (!this.roomCode) return;
     const copied = await copyText(this.roomCode);
-    this.copyButton.textContent = copied ? 'Copied!' : 'Could not copy';
+    labelHudButton(this.copyButton, copied ? 'Copied!' : 'Could not copy', '');
     clearTimeout(this.copyNoticeTimer);
     this.copyNoticeTimer = window.setTimeout(() => this.labelCopyButton(), COPY_NOTICE_MS);
   }

@@ -2,9 +2,16 @@
   box-sizing: border-box;
 }
 
+html,
+body {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
 body {
   margin: 0;
-  overflow: hidden;
   background: #aedcf5;
   color: #16324a;
   font-family: system-ui, sans-serif;
@@ -12,6 +19,12 @@ body {
 
 [hidden] {
   display: none !important;
+}
+
+#app {
+  position: fixed;
+  inset: 0;
+  overflow: hidden;
 }
 
 #app canvas {
@@ -502,7 +515,8 @@ body {
 
 .pause-panel {
   display: grid;
-  grid-template-rows: auto auto auto minmax(0, 1fr);
+  grid-template-rows: auto auto auto auto minmax(0, 1fr);
+  align-content: start;
   gap: 14px;
   width: min(620px, 96vw);
   height: min(620px, 96dvh);
@@ -568,7 +582,7 @@ body {
 
 .pause-row {
   display: grid;
-  grid-template-columns: 9em minmax(0, 1fr) 4em;
+  grid-template-columns: minmax(0, 9em) minmax(0, 1fr) 4em;
   gap: 12px;
   align-items: center;
   min-height: 36px;
@@ -644,4 +658,59 @@ body {
   height: 18px;
   border-color: #f0876a;
   background: rgb(240 135 106 / 45%);
+}
+
+  margin: 0;
+  font-size: 13px;
+}
+
+  grid-row: 4;
+}
+
+.pause-content {
+  grid-row: 5;
+}
+
+/* On touch screens, the state on the first line and the buttons, only icons, on the second one. */
+.touch #hud-top {
+  gap: 6px;
+}
+
+.touch #hud-status,
+.touch #hud-coins {
+  padding: 6px 12px;
+}
+
+.touch #hud-top button {
+  min-width: 44px;
+  min-height: 40px;
+  padding: 4px 10px;
+  font-size: 17px;
+}
+
+.touch #hud-debug {
+  top: calc(100px + env(safe-area-inset-top));
+}
+
+@media (min-width: 700px) {
+  .touch #hud-debug {
+    top: calc(8px + env(safe-area-inset-top));
+  }
+}
+
+@media (max-width: 400px) {
+  .touch #hud-top {
+    font-size: 12px;
+  }
+
+  .touch #hud-status,
+  .touch #hud-coins {
+    padding: 6px 9px;
+  }
+}
+
+@media (max-height: 480px) {
+  .pause-actions {
+    grid-template-columns: repeat(5, auto);
+  }
 }

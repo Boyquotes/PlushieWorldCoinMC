@@ -182,7 +182,8 @@ export class InputManager {
   }
 
   private pointAt({ clientX, clientY }: MouseEvent) {
-    this.pointer.set((clientX / window.innerWidth) * 2 - 1, 1 - (clientY / window.innerHeight) * 2);
+    const { left, top, width, height } = this.element.getBoundingClientRect();
+    this.pointer.set(((clientX - left) / width) * 2 - 1, 1 - ((clientY - top) / height) * 2);
   }
 
   private onWheel(event: WheelEvent) {
