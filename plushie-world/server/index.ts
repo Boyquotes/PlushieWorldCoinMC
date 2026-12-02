@@ -15,6 +15,8 @@ const MIME_TYPES: Record<string, string> = {
   '.js': 'text/javascript; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
   '.glb': 'model/gltf-binary',
+  '.png': 'image/png',
+  '.webmanifest': 'application/manifest+json',
 };
 
 /** The file a URL asks for, or null if it is outside dist/ or does not exist. */

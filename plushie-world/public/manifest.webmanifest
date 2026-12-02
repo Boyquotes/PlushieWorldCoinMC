@@ -1,0 +1,12 @@
+{
+  "name": "Plushie World",
+  "short_name": "Plushie",
+  "start_url": "/",
+  "display": "fullscreen",
+  "background_color": "#aedcf5",
+  "theme_color": "#aedcf5",
+  "icons": [
+    { "src": "/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

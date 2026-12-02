@@ -28,6 +28,7 @@ import { Settings, type SettingValues } from './settings/Settings.ts';
 import { FlyButton } from './ui/FlyButton.ts';
 import { FpsMeter } from './ui/FpsMeter.ts';
 import type { Hud } from './ui/Hud.ts';
+import { FullscreenButton } from './ui/FullscreenButton.ts';
 import { IS_TOUCH } from './ui/touch.ts';
 import { SoundButton } from './ui/SoundButton.ts';
 import { CoinStand } from './world/CoinStand.ts';
@@ -165,6 +166,7 @@ export class Game {
     });
     this.vrHud = new VrHud(this.orbit.camera);
     this.vrKiosk = new VrKiosk(this.vr.rig, kioskEvents);
+    new FullscreenButton();
     new VrButton(VrMode.isSupported(), () => void this.vr.toggle().catch(console.error));
 
     this.player = new PlayerController(physics, spawnPoint());

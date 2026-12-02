@@ -3,6 +3,12 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="/icon-192.png" />
+    <link rel="icon" href="/icon-192.png" />
     <title>Plushie World</title>
   </head>
   <body>
@@ -14,6 +20,7 @@
         <span id="hud-coins"></span>
         <button id="hud-copy" type="button" hidden>Copy code (C)</button>
         <button id="hud-vr" type="button" hidden></button>
+        <button id="hud-fullscreen" type="button" hidden></button>
         <button id="hud-sound" type="button"></button>
         <button id="hud-pause" type="button"></button>
       </div>
@@ -54,8 +61,10 @@
           <button id="pause-resume" type="button">Resume</button>
           <button id="pause-night" type="button"></button>
           <button id="pause-sound" type="button"></button>
+          <button id="pause-fullscreen" type="button" hidden></button>
           <button id="pause-leave" type="button">Leave the game</button>
         </div>
+        <p id="pause-fullscreen-help" hidden>Full screen on iPhone: Share, then Add to Home Screen, and open the game from there.</p>
         <div class="pause-tabs">
           <button type="button" data-tab="audio">Audio</button>
           <button type="button" data-tab="video">Video</button>

@@ -29,6 +29,7 @@ To let other devices on your network join: `../open-lan.sh`. The game's server a
 | Esc                              | Pause menu: day or night, sound, picture, controls |
 | C                                | Copy room code |
 | M                                | Sound on or off |
+| P                                | Full screen |
 
 Take the coins (21, or from 1 to 100 as chosen in the menu by who starts the game): whoever has the most when none is left wins, and a new round starts 15 seconds later. A player who
 leaves gives their coins back.

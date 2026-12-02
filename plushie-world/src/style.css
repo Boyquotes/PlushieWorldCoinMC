@@ -660,10 +660,12 @@ body {
   background: rgb(240 135 106 / 45%);
 }
 
+#pause-fullscreen-help {
   margin: 0;
   font-size: 13px;
 }
 
+#pause-fullscreen-help[hidden] + .pause-tabs {
   grid-row: 4;
 }
 

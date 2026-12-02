@@ -17,6 +17,7 @@ export const CONTROL_GROUPS: readonly ControlGroup[] = [
       ['Enter', 'Near the kiosk: find a crypto'],
       ['C', 'Copy the room code'],
       ['M', 'Sound on or off'],
+      ['P', 'Full screen'],
       ['V', 'Play in VR (with a headset)'],
       ['F', 'Debug: fly (Space: up, E: down)'],
       ['Esc', 'This menu'],
@@ -31,7 +32,7 @@ export const CONTROL_GROUPS: readonly ControlGroup[] = [
       ['Two fingers', 'Zoom'],
       ['Tap', 'Open a link, or the kiosk'],
       ['▲ and ▼', 'Debug, flying: up and down'],
-      ['Menu', 'This menu'],
+      ['⛶', 'Full screen'],
     ],
   },
   {
