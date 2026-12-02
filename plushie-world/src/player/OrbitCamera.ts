@@ -30,7 +30,8 @@ export class OrbitCamera {
   private fieldOfView = USUAL_FOV;
   private aspect = 1;
 
-  private pitch = 0.3;
+  /** Nearly level, to see the gate from the start. */
+  private pitch = 0.03;
   private wantedDistance = 6;
   private distance = this.wantedDistance;
 

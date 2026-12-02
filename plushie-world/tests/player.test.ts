@@ -12,7 +12,7 @@ import {
   type MoveIntent,
 } from '../src/player/PlayerController.ts';
 import { buildWorld } from '../src/world/World.ts';
-import { PRICE_BOXES, WORLD_SIZE } from '../src/world/layout.ts';
+import { FORECOURT, PRICE_BOXES, SPAWN, WORLD_SIZE } from '../src/world/layout.ts';
 
 const STEP = 1 / 60;
 const STAY: MoveIntent = { direction: new THREE.Vector3(), run: false, jump: false, climb: 0 };
@@ -227,4 +227,16 @@ test('a box that comes into the circle is solid only once the player is out of i
   clone.remove();
   run(1, { ...STAY, direction: new THREE.Vector3(0, 0, 1) });
   assert.ok(player.feet.z > 2);
+});
+
+test('walks through the gate from the start, and cannot leave the forecourt', async () => {
+  const { player, run } = await playerAt(SPAWN[0], SPAWN[2]);
+  run(3, { ...STAY, direction: NORTH, run: true });
+  assert.ok(player.feet.z < WORLD_SIZE / 2 - 3, `still at ${player.feet.z}`);
+
+  const other = await playerAt(SPAWN[0], SPAWN[2]);
+  other.run(4, { ...STAY, direction: new THREE.Vector3(0.7, 0, 0.7), run: true, jump: true });
+  const { x, y, z } = other.player.feet;
+  assert.ok(x < FORECOURT.width / 2 && z < WORLD_SIZE / 2 + FORECOURT.depth);
+  assertNear(y, 0, 0.05);
 });

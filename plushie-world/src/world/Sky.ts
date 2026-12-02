@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import type { Shadows } from '../settings/Settings.ts';
-import { WORLD_SIZE } from './layout.ts';
+import { FORECOURT, WORLD_SIZE } from './layout.ts';
 
 /** How the sky and its light are. */
 interface Mood {
@@ -63,12 +63,14 @@ export class Sky {
   constructor(scene: THREE.Scene) {
     scene.background = this.background;
     scene.fog = this.fog;
-    this.light.position.copy(LIGHT_POSITION);
+    // The middle of all there is, forecourt included.
+    this.light.target.position.z = FORECOURT.depth / 2;
+    this.light.position.copy(LIGHT_POSITION).add(this.light.target.position);
     this.light.shadow.normalBias = 0.05;
-    const reach = WORLD_SIZE * 0.6;
-    const bounds = { left: -reach, right: reach, top: reach, bottom: -reach, near: 1, far: 130 };
+    const reach = (WORLD_SIZE + FORECOURT.depth) * 0.55;
+    const bounds = { left: -reach, right: reach, top: reach, bottom: -reach, near: 1, far: 150 };
     Object.assign(this.light.shadow.camera, bounds);
-    scene.add(this.ambient, this.light, this.stars, this.moon);
+    scene.add(this.ambient, this.light, this.light.target, this.stars, this.moon);
   }
 
   /** The first time, at once. */

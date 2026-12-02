@@ -3,7 +3,10 @@ import type { Vector3Tuple } from 'three';
 
 /** The ground is a square this wide, its middle at the origin. */
 export const WORLD_SIZE = 80;
-export const SPAWN: Vector3Tuple = [0, 0, 20];
+/** Before the world, on its +Z side: a lawn where players start, and the gate in the hedge that leads in. */
+export const FORECOURT = { width: 32, depth: 34 };
+export const GATE_WIDTH = 9;
+export const SPAWN: Vector3Tuple = [0, 0, 62];
 
 export interface Block {
   /** The middle of the block. */

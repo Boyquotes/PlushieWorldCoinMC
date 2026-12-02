@@ -57,8 +57,8 @@ interface GroundContact {
 
 /** A capsule that walks, runs, climbs slopes, and jumps, twice if asked. */
 export class PlayerController {
-  /** The direction last walked in (0 faces +Z). */
-  yaw = 0;
+  /** The direction last walked in (0 faces +Z); at first, toward the world. */
+  yaw = Math.PI;
   /** How many times they jumped. */
   jumps = 0;
   /** Free of the ground and of gravity, but still stopped by what is solid. */

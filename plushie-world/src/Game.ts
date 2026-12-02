@@ -13,6 +13,7 @@ import { CircleBox } from './kiosk/CircleBox.ts';
 import { Kiosk } from './kiosk/Kiosk.ts';
 import { KioskPanel } from './kiosk/KioskPanel.ts';
 import type { KioskEvents } from './kiosk/KioskSearch.ts';
+import { fearGreedColor, followFearGreed } from './market/fearGreed.ts';
 import type { Link } from './market/links.ts';
 import type { NetworkManager } from './network/NetworkManager.ts';
 import { PoseSender } from './network/PoseSender.ts';
@@ -33,6 +34,7 @@ import { CoinStand } from './world/CoinStand.ts';
 import { PRICE_BOXES, SPAWN, circleBlock } from './world/layout.ts';
 import { LinkPicker } from './world/LinkPicker.ts';
 import { Sky } from './world/Sky.ts';
+import { Portico } from './world/Portico.ts';
 import { buildWorld } from './world/World.ts';
 import { VrButton } from './vr/VrButton.ts';
 import { VrHud } from './vr/VrHud.ts';
@@ -125,7 +127,12 @@ export class Game {
 
     this.touchControls = new TouchControls(this.input, this.renderer.domElement);
 
-    buildWorld(this.scene, physics);
+    const ground = buildWorld(this.scene, physics);
+    const portico = new Portico(this.scene, physics);
+    followFearGreed((index) => {
+      portico.show(index);
+      ground.color.set(fearGreedColor(index.value));
+    });
     this.coinStands = PRICE_BOXES.map((block) => new CoinStand(physics, block));
     this.scene.add(...this.coinStands.map(({ object }) => object));
     this.linkPicker = new LinkPicker(this.coinStands.map(({ linkPanel }) => linkPanel), physics);
