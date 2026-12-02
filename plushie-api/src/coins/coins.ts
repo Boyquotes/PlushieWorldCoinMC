@@ -6,6 +6,7 @@ export const COINS: Readonly<Record<string, number>> = {
   ETH: 1027,
   SOL: 5426,
   BNB: 1839,
+  XRP: 52,
 };
 
 export const COIN_IDS = Object.values(COINS);
