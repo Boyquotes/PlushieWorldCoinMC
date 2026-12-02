@@ -6,22 +6,40 @@ export const RELAY_PATH = '/relay';
 export const ROOM_CODE_ALPHABET = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789';
 export const ROOM_CODE_LENGTH = 6;
 
+export const MAX_NAME_LENGTH = 16;
+
+/** A player of a room; no two of a room have the same name. */
+export interface RoomPlayer {
+  peerId: string;
+  name: string;
+}
+
 /** What a browser asks the relay. */
 export type RelayRequest =
-  | { op: 'create' }
-  | { op: 'join'; code: string }
-  | { op: 'send'; data: unknown };
+  | { op: 'create'; name: string }
+  | { op: 'join'; code: string; name: string }
+  | { op: 'send'; data: unknown }
+  | { op: 'take-coin'; coin: number };
 
 /** What the relay tells a browser. */
 export type RelayReply =
-  | { op: 'created'; code: string; peerId: string }
-  | { op: 'joined'; code: string; peerId: string; peers: string[] }
-  | { op: 'peer-joined'; peerId: string }
+  | { op: 'created'; code: string; self: RoomPlayer }
+  | { op: 'joined'; code: string; self: RoomPlayer; others: RoomPlayer[]; coins: [coin: number, peerId: string][] }
+  | { op: 'peer-joined'; player: RoomPlayer }
   | { op: 'peer-left'; peerId: string }
   | { op: 'message'; senderId: string; data: unknown }
+  | { op: 'coin-taken'; coin: number; peerId: string }
+  | { op: 'new-round' }
   | { op: 'error'; message: string };
 
 /** Room codes as players type them: case, spaces, and hyphens do not matter. */
 export function normalizeRoomCode(value: unknown): string {
   return typeof value === 'string' ? value.replace(/[\s-]/g, '').toUpperCase() : '';
+}
+
+/** A player's name on one short line, without invisible characters; empty if they chose none. */
+export function normalizeName(value: unknown): string {
+  if (typeof value !== 'string') return '';
+  const line = value.replace(/\s+/g, ' ').replace(/\p{C}/gu, '').trim();
+  return [...line].slice(0, MAX_NAME_LENGTH).join('').trim();
 }

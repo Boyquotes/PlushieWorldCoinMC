@@ -48,12 +48,12 @@ test('stands on the ground', async () => {
 test('walks, and runs faster', async () => {
   const walker = await playerAt(0, 12);
   walker.run(2, { ...STAY, direction: NORTH });
-  assertNear(walker.player.feet.z, 12 - 6, 0.4);
+  assertNear(walker.player.feet.z, 12 - 12, 0.6);
   assert.equal(walker.player.gait, 'walk');
 
   const runner = await playerAt(0, 12);
   runner.run(2, { ...STAY, direction: NORTH, run: true });
-  assertNear(runner.player.feet.z, 12 - 13, 0.8);
+  assertNear(runner.player.feet.z, 12 - 26, 1.5);
   assert.equal(runner.player.gait, 'run');
 });
 
@@ -64,11 +64,11 @@ test('stops when the keys are let go', async () => {
   assert.equal(player.gait, 'idle');
 });
 
-test('jumps 1.6 high, and lands', async () => {
+test('jumps 2.4 high, and lands', async () => {
   const { player, run } = await playerAt(0, 12);
   let top = 0;
-  run(1, { ...STAY, jump: true }, () => (top = Math.max(top, player.feet.y)));
-  assertNear(top, 1.6, 0.15);
+  run(1.5, { ...STAY, jump: true }, () => (top = Math.max(top, player.feet.y)));
+  assertNear(top, 2.4, 0.15);
   assertNear(player.feet.y, 0, 0.05);
 });
 
@@ -79,8 +79,17 @@ test('walks up the ramp onto the platform, and stands still on the slope', async
   const before = player.feet;
   run(2, STAY);
   assertNear(player.feet.z, before.z, 0.35);
-  run(4, { ...STAY, direction: NORTH });
+  run(1.2, { ...STAY, direction: NORTH });
   assertNear(player.feet.y, 2.96, 0.1);
+});
+
+test('runs up the ramp without being stopped or thrown off', async () => {
+  const { player, run } = await playerAt(12, 8);
+  let top = 0;
+  run(1.6, { ...STAY, direction: NORTH, run: true }, () => (top = Math.max(top, player.feet.y)));
+  assertNear(player.feet.z, 8 - 20.8, 1.5);
+  assertNear(player.feet.y, 2.96, 0.1);
+  assertNear(top, 2.96, 0.3);
 });
 
 test('cannot leave the world', async () => {
@@ -133,4 +142,14 @@ test('the camera sees the world through other players', async () => {
   assertNear(physics.raycast(eye, NORTH, 50)?.distance ?? 0, 0, 5);
   // The yellow block's near side.
   assertNear(physics.raycastWorld(eye, NORTH, 50)?.distance ?? 0, 12 + 17, 0.1);
+});
+
+test('is in the air while jumping, and counts jumps', async () => {
+  const { player, run } = await playerAt(0, 12);
+  assert.equal(player.gait, 'idle');
+  run(0.3, { ...STAY, jump: true });
+  assert.equal(player.gait, 'air');
+  run(1, STAY);
+  assert.equal(player.gait, 'idle');
+  assert.equal(player.jumps, 1);
 });

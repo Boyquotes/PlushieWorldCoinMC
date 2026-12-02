@@ -5,14 +5,14 @@ import type { Gait } from './gait.ts';
 export const PLAYER_HEIGHT = 1.8;
 export const PLAYER_RADIUS = 0.6;
 
-const WALK_SPEED = 3;
-const RUN_SPEED = 6.5;
-const GROUND_ACCELERATION = 40;
-const AIR_ACCELERATION = 12;
+const WALK_SPEED = 6;
+const RUN_SPEED = 13;
+const GROUND_ACCELERATION = 80;
+const AIR_ACCELERATION = 24;
 
-const JUMP_HEIGHT = 1.6;
+const JUMP_HEIGHT = 2.4;
 /** Seconds to the top of a jump: with the height, it gives the take-off speed and the gravity. */
-const JUMP_TIME = 0.38;
+const JUMP_TIME = 0.465;
 const JUMP_SPEED = (2 * JUMP_HEIGHT) / JUMP_TIME;
 const GRAVITY = (2 * JUMP_HEIGHT) / (JUMP_TIME * JUMP_TIME);
 
@@ -52,6 +52,8 @@ interface GroundContact {
 export class PlayerController {
   /** The direction last walked in (0 faces +Z). */
   yaw = 0;
+  /** How many times they jumped. */
+  jumps = 0;
 
   private readonly physics: PhysicsSystem;
   private readonly body: RigidBody;
@@ -72,6 +74,7 @@ export class PlayerController {
   }
 
   get gait(): Gait {
+    if (this.coyoteTimer === 0) return 'air';
     const speed = Math.hypot(this.velocity.x, this.velocity.z);
     if (speed < MOVING_SPEED) return 'idle';
     return speed < (WALK_SPEED + RUN_SPEED) / 2 ? 'walk' : 'run';
@@ -112,6 +115,7 @@ export class PlayerController {
     this.takingOff = true;
     this.jumpBuffer = 0;
     this.coyoteTimer = 0;
+    this.jumps++;
   }
 
   /** Brings the horizontal velocity closer to the wanted one. */

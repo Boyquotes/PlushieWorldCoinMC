@@ -1,0 +1,107 @@
+// Every sound is made here, from tones and noise: no files to load.
+
+const MASTER_VOLUME = 0.5;
+/** Seconds. */
+const NOISE_LENGTH = 0.2;
+
+interface Tone {
+  from: number;
+  to: number;
+  /** Seconds. */
+  start: number;
+  length: number;
+  volume: number;
+  type: OscillatorType;
+}
+
+/** The game's sounds; silent until `enable`. Volumes go from 0 to 1. */
+export class Sounds {
+  private context: AudioContext | null = null;
+  private output: GainNode | null = null;
+  private muted = false;
+  private noise: AudioBuffer | null = null;
+
+  /** Browsers only let a page make sound after a click. */
+  enable() {
+    this.context ??= new AudioContext();
+    void this.context.resume();
+    if (this.output) return;
+    const master = this.context.createGain();
+    master.connect(this.context.destination);
+    this.output = master;
+    this.setMuted(this.muted);
+    this.noise = createNoise(this.context);
+  }
+
+  setMuted(muted: boolean) {
+    this.muted = muted;
+    if (this.output) this.output.gain.value = muted ? 0 : MASTER_VOLUME;
+  }
+
+  /** A soft foot on the grass: duller and quieter walking than running. */
+  step(running: boolean, volume = 1) {
+    const pitch = 0.9 + Math.random() * 0.2;
+    if (running) this.thud(520 * pitch, 0.11, 0.55 * volume);
+    else this.thud(330 * pitch, 0.09, 0.35 * volume);
+  }
+
+  /** A springy rise. */
+  jump(volume = 1) {
+    this.tone({ from: 220, to: 560, start: 0, length: 0.18, volume: 0.3 * volume, type: 'sine' });
+    this.thud(600, 0.08, 0.3 * volume);
+  }
+
+  /** Two bright notes. */
+  coin(volume = 1) {
+    this.tone({ from: 988, to: 988, start: 0, length: 0.08, volume: 0.18 * volume, type: 'triangle' });
+    this.tone({ from: 1319, to: 1319, start: 0.08, length: 0.35, volume: 0.22 * volume, type: 'triangle' });
+  }
+
+  private tone({ from, to, start, length, volume, type }: Tone) {
+    if (!this.context || !this.output) return;
+    const begin = this.context.currentTime + start;
+    const oscillator = this.context.createOscillator();
+    oscillator.type = type;
+    oscillator.frequency.setValueAtTime(from, begin);
+    oscillator.frequency.exponentialRampToValueAtTime(to, begin + length);
+    oscillator.connect(this.fade(begin, length, volume));
+    oscillator.start(begin);
+    oscillator.stop(begin + length);
+  }
+
+  /** Noise with its high part cut off. */
+  private thud(cutoff: number, length: number, volume: number) {
+    if (!this.context || !this.output) return;
+    const begin = this.context.currentTime;
+    const source = this.context.createBufferSource();
+    source.buffer = this.noise;
+    const filter = this.context.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.value = cutoff;
+    source.connect(filter).connect(this.fade(begin, length, volume));
+    source.start(begin);
+    source.stop(begin + length);
+  }
+
+  /** From the volume down to nothing. */
+  private fade(begin: number, length: number, volume: number): AudioNode {
+    const gain = this.context!.createGain();
+    gain.gain.setValueAtTime(Math.max(0.0001, volume), begin);
+    gain.gain.exponentialRampToValueAtTime(0.0001, begin + length);
+    gain.connect(this.output!);
+    return gain;
+  }
+}
+
+function createNoise(context: AudioContext): AudioBuffer {
+  const buffer = context.createBuffer(1, context.sampleRate * NOISE_LENGTH, context.sampleRate);
+  const samples = buffer.getChannelData(0);
+  for (let i = 0; i < samples.length; i++) samples[i] = Math.random() * 2 - 1;
+  return buffer;
+}
+
+/** How loud something is from that far away: 1 right here, 0 beyond what can be heard. */
+export function volumeAt(distance: number): number {
+  const REACH = 25;
+  return Math.max(0, 1 - distance / REACH) ** 2;
+}

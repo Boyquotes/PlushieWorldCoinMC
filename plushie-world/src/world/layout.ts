@@ -43,7 +43,37 @@ export interface PriceBoxBlock extends Block {
 export const PRICE_BOXES: readonly PriceBoxBlock[] = [
   { symbol: 'BTC', linksFacing: 1, position: [-5, 1.5, 3], size: [3, 3, 3], color: YELLOW },
   { symbol: 'ETH', linksFacing: -1, position: [5, 1.5, 3], size: [3, 3, 3], color: BLUE },
-  { symbol: 'SOL', linksFacing: 1, position: [0, 1.5, -6], size: [3, 3, 3], color: CORAL },
+  { symbol: 'SOL', linksFacing: 1, position: [-3.5, 1.5, -6], size: [3, 3, 3], color: CORAL },
+  { symbol: 'BNB', linksFacing: -1, position: [3.5, 1.5, -6], size: [3, 3, 3], color: SAND },
+];
+
+/** The ground under each coin to take (COIN_COUNT of them). */
+export const COINS: readonly Vector3Tuple[] = [
+  // Around the price boxes.
+  [0, 0, 2],
+  [0, 0, -6],
+  [0, 0, -13],
+  // Up the steps, up the ramp, and on the platform.
+  [-10, 1, -4],
+  [-14, 2, -8],
+  [-10, 3, -12],
+  [12, 1.5, -4],
+  [12, 2.96, -12],
+  // Across the world.
+  [0, 0, -24],
+  [-22, 0, -15],
+  [-20, 0, 2],
+  [-34, 0, 10],
+  [-14, 0, 20],
+  [0, 0, 34],
+  [14, 0, 22],
+  [24, 0, -6],
+  [22, 0, -17],
+  // In the corners.
+  [-33, 0, -33],
+  [33, 0, -33],
+  [33, 0, 33],
+  [-33, 0, 33],
 ];
 
 /** Each tree's place (x, z) and size. */

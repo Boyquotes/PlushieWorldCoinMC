@@ -1,21 +1,32 @@
-import { RELAY_PATH, normalizeRoomCode, type RelayReply, type RelayRequest } from '../../shared/protocol.ts';
+import {
+  RELAY_PATH,
+  normalizeRoomCode,
+  type RelayReply,
+  type RelayRequest,
+  type RoomPlayer,
+} from '../../shared/protocol.ts';
 import { parsePose, type Pose } from './pose.ts';
 
 const CONNECT_TIMEOUT_MS = 10_000;
 
 export interface NetworkEvents {
-  onPeerJoined(peerId: string): void;
+  onPeerJoined(player: RoomPlayer): void;
   onPeerLeft(peerId: string): void;
   onPose(peerId: string, pose: Pose): void;
+  onCoinTaken(coin: number, peerId: string): void;
+  onNewRound(): void;
   onConnectionLost(): void;
 }
 
 type RoomReply = Extract<RelayReply, { op: 'created' | 'joined' }>;
 
-/** One room on the WebSocket relay (server/relay.ts): who is in it, and each player's pose. */
+/** One room on the WebSocket relay (server/relay.ts): who is in it, each player's pose, and the coins taken. */
 export class NetworkManager {
-  /** The other players in the room. */
-  readonly peers = new Set<string>();
+  /** This player, and the others, as they were when this player entered. */
+  self: RoomPlayer = { peerId: '', name: '' };
+  others: readonly RoomPlayer[] = [];
+  /** The coins already taken then, and their owners. */
+  coins: readonly [coin: number, peerId: string][] = [];
   /** The code the other players join with. */
   roomCode = '';
 
@@ -31,22 +42,27 @@ export class NetworkManager {
     this.events = events;
   }
 
-  createRoom(): Promise<void> {
-    return this.enterRoom({ op: 'create' });
+  /** An empty name: the relay gives one. */
+  createRoom(name: string): Promise<void> {
+    return this.enterRoom({ op: 'create', name });
   }
 
-  joinRoom(code: string): Promise<void> {
-    return this.enterRoom({ op: 'join', code: normalizeRoomCode(code) });
+  joinRoom(code: string, name: string): Promise<void> {
+    return this.enterRoom({ op: 'join', code: normalizeRoomCode(code), name });
   }
 
   sendPose(pose: Pose) {
     this.request({ op: 'send', data: pose });
   }
 
+  /** The relay says who gets it (`onCoinTaken`): the first to ask. */
+  takeCoin(coin: number) {
+    this.request({ op: 'take-coin', coin });
+  }
+
   close() {
     const socket = this.socket;
     this.socket = null;
-    this.peers.clear();
     socket?.close();
   }
 
@@ -55,7 +71,9 @@ export class NetworkManager {
     this.close();
     const reply = await this.connect(request);
     this.roomCode = reply.code;
-    if (reply.op === 'joined') for (const peerId of reply.peers) this.peers.add(peerId);
+    this.self = reply.self;
+    this.others = reply.op === 'joined' ? reply.others : [];
+    this.coins = reply.op === 'joined' ? reply.coins : [];
   }
 
   private connect(request: RelayRequest): Promise<RoomReply> {
@@ -97,12 +115,16 @@ export class NetworkManager {
   private handleReply(reply: RelayReply) {
     switch (reply.op) {
       case 'peer-joined':
-        this.peers.add(reply.peerId);
-        this.events?.onPeerJoined(reply.peerId);
+        this.events?.onPeerJoined(reply.player);
         break;
       case 'peer-left':
-        this.peers.delete(reply.peerId);
         this.events?.onPeerLeft(reply.peerId);
+        break;
+      case 'coin-taken':
+        this.events?.onCoinTaken(reply.coin, reply.peerId);
+        break;
+      case 'new-round':
+        this.events?.onNewRound();
         break;
       case 'message': {
         const pose = parsePose(reply.data);

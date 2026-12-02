@@ -6,7 +6,7 @@ import { byId } from './ui/dom.ts';
 
 async function main() {
   let game: Game;
-  const menu = new Menu((network) => game.start(network));
+  const menu = new Menu((network, name) => game.start(network, name));
   try {
     game = await Game.load(byId('app'), new Hud());
     menu.ready();

@@ -8,14 +8,16 @@ export interface Pose {
   z: number;
   yaw: number;
   gait: Gait;
+  /** How many times they jumped: one more is heard as a jump. */
+  jumps: number;
 }
 
 /** A pose received from another player, or null if it is not a valid one. */
 export function parsePose(value: unknown): Pose | null {
   if (!value || typeof value !== 'object') return null;
-  const { x, y, z, yaw, gait } = value as Pose;
-  if (![x, y, z, yaw].every(Number.isFinite) || !GAITS.includes(gait)) return null;
-  return { x, y, z, yaw, gait };
+  const { x, y, z, yaw, gait, jumps } = value as Pose;
+  if (![x, y, z, yaw, jumps].every(Number.isFinite) || !GAITS.includes(gait)) return null;
+  return { x, y, z, yaw, gait, jumps };
 }
 
 /** To the centimeter (and centiradian): a third of the bytes of the full number. */

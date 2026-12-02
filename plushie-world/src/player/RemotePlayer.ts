@@ -1,6 +1,8 @@
 import * as THREE from 'three';
+import type { Sounds } from '../audio/Sounds.ts';
 import type { Pose } from '../network/pose.ts';
 import type { PhysicsSystem, RigidBody } from '../physics/PhysicsSystem.ts';
+import { NameTag } from './NameTag.ts';
 import { PLAYER_HEIGHT, PLAYER_RADIUS, centerAbove } from './PlayerController.ts';
 import { Plushie, type PlushieModel } from './Plushie.ts';
 
@@ -11,20 +13,30 @@ const TELEPORT_DISTANCE = 8;
 
 /** Another player's plushie: solid, and moved smoothly between the poses received. */
 export class RemotePlayer {
+  readonly name: string;
   private readonly plushie: Plushie;
+  private readonly tag: NameTag;
   private readonly physics: PhysicsSystem;
   private readonly target = new THREE.Vector3();
   /** Null until the first pose: nobody knows where they are. */
   private body: RigidBody | null = null;
 
-  constructor(scene: THREE.Scene, physics: PhysicsSystem, model: PlushieModel) {
+  constructor(name: string, scene: THREE.Scene, physics: PhysicsSystem, model: PlushieModel, sounds: Sounds) {
+    this.name = name;
     this.physics = physics;
-    this.plushie = new Plushie(model);
+    this.plushie = new Plushie(model, sounds);
+    this.tag = new NameTag(name);
+    this.plushie.object.add(this.tag.sprite);
     this.plushie.object.visible = false;
     scene.add(this.plushie.object);
   }
 
-  applyPose(pose: Pose) {
+  setCoins(coins: number) {
+    this.tag.setCoins(coins);
+  }
+
+  /** `listener`: where this player's sounds are heard from. */
+  applyPose(pose: Pose, listener: THREE.Vector3) {
     const { object } = this.plushie;
     this.target.set(pose.x, pose.y, pose.z);
     const center = centerAbove(this.target);
@@ -37,16 +49,18 @@ export class RemotePlayer {
     object.visible = true;
     this.plushie.face(pose.yaw, arrives);
     this.plushie.setGait(pose.gait);
+    this.plushie.setJumps(pose.jumps, listener);
   }
 
-  update(deltaTime: number) {
+  update(deltaTime: number, listener: THREE.Vector3) {
     const { position } = this.plushie.object;
     position.lerp(this.target, 1 - Math.exp(-FOLLOW_RATE * deltaTime));
     this.body?.setNextKinematicTranslation(centerAbove(position));
-    this.plushie.update(deltaTime);
+    this.plushie.update(deltaTime, listener);
   }
 
   dispose() {
+    this.tag.dispose();
     this.plushie.dispose();
     if (this.body) this.physics.removeBody(this.body);
   }

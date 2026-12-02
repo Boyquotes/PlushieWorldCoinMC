@@ -1,15 +1,24 @@
 import * as THREE from 'three';
+import { COIN_COUNT } from '../shared/CoinRound.ts';
+import type { RoomPlayer } from '../shared/protocol.ts';
+import { Sounds, volumeAt } from './audio/Sounds.ts';
+import { announcement } from './hunt/announcement.ts';
+import { CoinField, coinCenter } from './hunt/CoinField.ts';
+import { CoinHunt } from './hunt/CoinHunt.ts';
+import { Confetti } from './hunt/Confetti.ts';
 import { InputManager } from './input/InputManager.ts';
 import { loadLinks, type Link } from './market/links.ts';
 import { PriceFeed } from './market/PriceFeed.ts';
 import type { NetworkManager } from './network/NetworkManager.ts';
 import { PoseSender } from './network/PoseSender.ts';
 import { PhysicsSystem } from './physics/PhysicsSystem.ts';
+import { NameTag } from './player/NameTag.ts';
 import { OrbitCamera } from './player/OrbitCamera.ts';
 import { PlayerController } from './player/PlayerController.ts';
 import { Plushie, loadPlushieModel, type PlushieModel } from './player/Plushie.ts';
 import { RemotePlayer } from './player/RemotePlayer.ts';
 import type { Hud } from './ui/Hud.ts';
+import { SoundButton } from './ui/SoundButton.ts';
 import { PRICE_BOXES, SPAWN, type PriceBoxBlock } from './world/layout.ts';
 import { LinkPanel } from './world/LinkPanel.ts';
 import { LinkPicker } from './world/LinkPicker.ts';
@@ -23,6 +32,8 @@ const MAX_FRAME_TIME = 0.1;
 const MAX_PIXEL_RATIO = 2;
 /** Below this, the player fell out of the world. */
 const FALL_LIMIT = -20;
+/** This player's id while in no room. */
+const ALONE_ID = 'alone';
 /** Players appear up to this far from the spawn point, so that they do not all stand in one place. */
 const SPAWN_SPREAD = 2;
 
@@ -43,13 +54,20 @@ export class Game {
   private playing = false;
   private readonly player: PlayerController;
   private readonly plushie: Plushie;
+  /** None behind the menu. */
+  private nameTag: NameTag | null = null;
   private readonly linkPicker: LinkPicker;
+  private readonly sounds = new Sounds();
+  private readonly coinField: CoinField;
+  private readonly hunt: CoinHunt;
+  private readonly confetti: Confetti;
   /** Time not stepped yet, and where the player was before the last step: frames are drawn in between. */
   private unstepped = 0;
   private readonly previousFeet = new THREE.Vector3();
 
   private network: NetworkManager | null = null;
   private poseSender: PoseSender | null = null;
+  private selfId = ALONE_ID;
   private readonly remotePlayers = new Map<string, RemotePlayer>();
 
   static async load(container: HTMLElement, hud: Hud): Promise<Game> {
@@ -74,9 +92,19 @@ export class Game {
 
     this.player = new PlayerController(physics, spawnPoint());
     this.previousFeet.copy(this.player.feet);
-    this.plushie = new Plushie(model);
+    this.plushie = new Plushie(model, this.sounds);
     this.plushie.face(this.player.yaw, true);
     this.scene.add(this.plushie.object);
+
+    new SoundButton(this.sounds);
+    this.confetti = new Confetti(this.scene);
+    this.coinField = new CoinField(this.scene);
+    this.hunt = new CoinHunt(this.coinField, {
+      onTaken: (coin) => this.sounds.coin(volumeAt(coinCenter(coin).distanceTo(this.player.feet))),
+      onCounts: () => this.showCoins(),
+      onOver: () => this.celebrate(),
+      onNewRound: () => this.hud.announce(''),
+    });
 
     this.resize();
     window.addEventListener('resize', () => this.resize());
@@ -84,11 +112,17 @@ export class Game {
     this.renderer.setAnimationLoop(() => this.frame());
   }
 
-  /** Starts playing: alone, or with the others of the room `network` is in. */
-  start(network: NetworkManager | null) {
+  /** Starts playing: alone, or with the others of the room `network` is in. `name`: as chosen, or empty. */
+  start(network: NetworkManager | null, name: string) {
+    // In a room, the name may have got a number: another player had it.
+    this.nameTag = new NameTag((name && network?.self.name) || name || 'You');
+    this.plushie.object.add(this.nameTag.sprite);
+    this.sounds.enable();
     if (network) this.connect(network);
+    else this.hunt.playAlone(ALONE_ID);
     this.hud.show();
     this.showRoom();
+    this.showCoins();
     this.input.enable();
     this.playing = true;
   }
@@ -118,19 +152,24 @@ export class Game {
 
   private connect(network: NetworkManager) {
     this.network = network;
+    this.selfId = network.self.peerId;
     this.poseSender = new PoseSender((pose) => network.sendPose(pose));
-    for (const peerId of network.peers) this.addRemotePlayer(peerId);
+    for (const player of network.others) this.addRemotePlayer(player);
+    this.hunt.playInRoom(network.coins, (coin) => network.takeCoin(coin));
     network.setEvents({
-      onPeerJoined: (peerId) => {
-        this.addRemotePlayer(peerId);
+      onPeerJoined: (player) => {
+        this.addRemotePlayer(player);
         this.poseSender?.sendNow();
         this.showRoom();
       },
       onPeerLeft: (peerId) => {
         this.removeRemotePlayer(peerId);
+        this.hunt.giveBack(peerId);
         this.showRoom();
       },
-      onPose: (peerId, pose) => this.remotePlayers.get(peerId)?.applyPose(pose),
+      onPose: (peerId, pose) => this.remotePlayers.get(peerId)?.applyPose(pose, this.player.feet),
+      onCoinTaken: (coin, peerId) => this.hunt.take(coin, peerId),
+      onNewRound: () => this.hunt.restart(),
       onConnectionLost: () => this.disconnect(),
     });
   }
@@ -138,12 +177,16 @@ export class Game {
   private disconnect() {
     this.network = null;
     this.poseSender = null;
-    for (const peerId of [...this.remotePlayers.keys()]) this.removeRemotePlayer(peerId);
+    for (const peerId of [...this.remotePlayers.keys()]) {
+      this.removeRemotePlayer(peerId);
+      this.hunt.giveBack(peerId);
+    }
+    this.hunt.playAlone(this.selfId);
     this.hud.setAlone('Connection lost: you are now playing alone.');
   }
 
-  private addRemotePlayer(peerId: string) {
-    this.remotePlayers.set(peerId, new RemotePlayer(this.scene, this.physics, this.model));
+  private addRemotePlayer({ peerId, name }: RoomPlayer) {
+    this.remotePlayers.set(peerId, new RemotePlayer(name, this.scene, this.physics, this.model, this.sounds));
   }
 
   private removeRemotePlayer(peerId: string) {
@@ -156,6 +199,20 @@ export class Game {
     else this.hud.setAlone('Playing alone');
   }
 
+  private showCoins() {
+    const { round } = this.hunt;
+    const mine = round.countOf(this.selfId);
+    this.nameTag?.setCoins(mine);
+    for (const [peerId, remote] of this.remotePlayers) remote.setCoins(round.countOf(peerId));
+    this.hud.setCoins(mine, round.coinsLeft, COIN_COUNT);
+  }
+
+  /** The last coin was taken. */
+  private celebrate() {
+    this.hud.announce(announcement(this.hunt.round, this.selfId, (id) => this.remotePlayers.get(id)?.name ?? null));
+    this.confetti.start(this.player.feet);
+  }
+
   private frame() {
     const deltaTime = Math.min(this.clock.getDelta(), MAX_FRAME_TIME);
     if (this.playing) this.stepPlayer(deltaTime);
@@ -164,9 +221,12 @@ export class Game {
     this.plushie.object.position.copy(feet);
     this.plushie.setGait(this.player.gait);
     this.plushie.face(this.player.yaw);
-    this.plushie.update(deltaTime);
-    for (const remote of this.remotePlayers.values()) remote.update(deltaTime);
-    this.poseSender?.update(deltaTime, { ...this.player.feet, yaw: this.player.yaw, gait: this.player.gait });
+    this.plushie.setJumps(this.player.jumps, feet);
+    this.plushie.update(deltaTime, feet);
+    for (const remote of this.remotePlayers.values()) remote.update(deltaTime, feet);
+    this.coinField.update(deltaTime);
+    this.confetti.update(deltaTime, feet);
+    this.sendPose(deltaTime);
 
     this.orbit.update(deltaTime, feet, this.physics);
     this.renderer.domElement.style.cursor = this.aimedLink() ? 'pointer' : '';
@@ -188,6 +248,12 @@ export class Game {
       this.physics.step(STEP);
     }
     if (this.player.feet.y < FALL_LIMIT) this.respawn();
+    this.hunt.update(this.player.feet);
+  }
+
+  private sendPose(deltaTime: number) {
+    const { feet, yaw, gait, jumps } = this.player;
+    this.poseSender?.update(deltaTime, { x: feet.x, y: feet.y, z: feet.z, yaw, gait, jumps });
   }
 
   /** The keys held, turned with the view. */

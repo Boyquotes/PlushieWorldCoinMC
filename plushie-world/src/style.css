@@ -73,8 +73,11 @@ body {
 }
 
 #menu input {
-  flex: 1;
   min-width: 0;
+}
+
+#menu #menu-code {
+  flex: 1;
   text-transform: uppercase;
 }
 
@@ -103,10 +106,13 @@ body {
   left: 50%;
   display: flex;
   gap: 8px;
+  align-items: center;
+  line-height: 1.25;
   translate: -50%;
 }
 
 #hud-status,
+#hud-coins,
 #hud-hint {
   padding: 8px 16px;
   border-radius: 999px;
@@ -120,7 +126,7 @@ body {
   user-select: text;
 }
 
-#hud-copy {
+#hud-top button {
   padding: 8px 16px;
   border: 0;
   border-radius: 999px;
@@ -149,4 +155,18 @@ body {
   border-radius: 50%;
   box-shadow: 0 0 3px #16324a;
   translate: -50% -50%;
+}
+
+#hud-announcement {
+  position: absolute;
+  top: 18%;
+  left: 50%;
+  width: max-content;
+  max-width: 90vw;
+  padding: 18px 36px;
+  border-radius: 24px;
+  background: rgb(255 255 255 / 92%);
+  box-shadow: 0 8px 30px rgb(22 50 74 / 30%);
+  font-size: clamp(24px, 4vw, 44px);
+  translate: -50%;
 }

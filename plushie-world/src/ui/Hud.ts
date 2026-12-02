@@ -6,11 +6,13 @@ const COPY_LABEL = 'Copy code (C)';
 /** How long the copy button says whether it worked. */
 const COPY_NOTICE_MS = 1500;
 
-/** The text over the game: who is here, the room's code to copy, and a hint, or the crosshair once the mouse is captured. */
+/** The text over the game: who is here, the coins, the winner, the room's code to copy, and a hint, or the crosshair once the mouse is captured. */
 export class Hud {
   private readonly root = byId('hud');
   private readonly status = byId('hud-status');
   private readonly copyButton = byId<HTMLButtonElement>('hud-copy');
+  private readonly coins = byId('hud-coins');
+  private readonly announcement = byId('hud-announcement');
   private readonly hint = byId('hud-hint');
   private readonly crosshair = byId('hud-crosshair');
   private roomCode = '';
@@ -49,6 +51,16 @@ export class Hud {
     this.roomCode = '';
     this.copyButton.hidden = true;
     this.status.textContent = text;
+  }
+
+  setCoins(mine: number, left: number, total: number) {
+    this.coins.textContent = `Coins: ${mine} · ${left} left of ${total}`;
+  }
+
+  /** Large, over the game; an empty text takes it away. */
+  announce(text: string) {
+    this.announcement.textContent = text;
+    this.announcement.hidden = text === '';
   }
 
   private async copyRoomCode() {

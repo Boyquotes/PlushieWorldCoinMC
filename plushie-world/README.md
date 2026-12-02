@@ -27,6 +27,12 @@ For the price there too, set `HOST=0.0.0.0` in plushie-api's `.env` and add the 
 | Click                            | Open the link under the circle (or under the freed mouse) |
 | Esc                              | Free the mouse |
 | C                                | Copy room code |
+| M                                | Sound on or off |
+
+Take the 21 coins: whoever has the most when none is left wins, and a new round starts 15 seconds later. A player who
+leaves gives their coins back.
+
+The name chosen in the menu and the sound turned off are kept in the browser for the next time.
 
 To play together, one player creates a room and gives its code to the others: the C key copies it, or
 Esc then the button at the top of the screen. The others paste it in the menu.
@@ -34,7 +40,7 @@ Esc then the button at the top of the screen. The others paste it in the menu.
 ## Other commands
 
 ```sh
-npm test             # player physics and multiplayer
+npm test             # player physics, coin hunt, and multiplayer
 npm run build        # type check, then build into dist/
 npm start            # serve dist/ and multiplayer at http://127.0.0.1:8090 (PORT and HOST change it)
 ```
@@ -49,11 +55,14 @@ npm start            # serve dist/ and multiplayer at http://127.0.0.1:8090 (POR
 | `src/market/`      | The prices and links, read from plushie-api                    |
 | `src/physics/`     | The Rapier physics world                                       |
 | `src/network/`     | The room's connection, and the poses players send              |
+| `src/hunt/`        | The coins, the winner, and the confetti                        |
+| `src/audio/`       | The sounds, all made by the code                               |
 | `src/input/`       | Keyboard and mouse                                             |
 | `src/ui/`          | The menu, and the text over the game                           |
 | `shared/`          | What the game and the server both need to know                 |
 | `server/`          | The multiplayer relay, and the production server               |
 
-To add a block, a tree, or a price box, add a line to `src/world/layout.ts`: it is drawn and made solid.
+To add a block, a tree, or a price box, add a line to `src/world/layout.ts`: it is drawn and made solid. The coins are there
+too; their number is `COIN_COUNT` in `shared/CoinRound.ts`.
 
 Based on notstrike-multiplayer by iErcan (MIT), without its weapons.

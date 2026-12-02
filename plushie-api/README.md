@@ -19,8 +19,8 @@ npm run dev          # http://127.0.0.1:3090
 
 | Address           | Answer                                       |
 | ----------------- | -------------------------------------------- |
-| `GET /prices/BTC` (or `ETH`, `SOL`) | The price, its 24 h change, and when it was read |
-| `GET /links/BTC` (or `ETH`, `SOL`) | The coin's pages: website, X, Discord, and others, those CoinMarketCap knows |
+| `GET /prices/BTC` (or `ETH`, `SOL`, `BNB`) | The price, its 24 h change, and when it was read |
+| `GET /links/BTC` (or `ETH`, `SOL`, `BNB`) | The coin's pages: website, X, Discord, and others, those CoinMarketCap knows |
 | `GET /status`     | The plan in use, and what is left of it      |
 
 ## Change plan

@@ -25,6 +25,7 @@ function answer(url: URL) {
     { id: 1, name: 'Bitcoin', symbol: 'BTC', quote },
     { id: 1027, name: 'Ethereum', symbol: 'ETH', quote: [{ ...quote[0], price: 2000 }] },
     { id: 5426, name: 'Solana', symbol: 'SOL', quote: [{ ...quote[0], price: 80 }] },
+    { id: 1839, name: 'BNB', symbol: 'BNB', quote: [{ ...quote[0], price: 600 }] },
   ];
   return { data, status: ok };
 }
@@ -66,8 +67,9 @@ test('all the coins come in one request', async () => {
   assert.equal((await service.getPrice('BTC')).usd, 60000);
   assert.equal((await service.getPrice('ETH')).usd, 2000);
   assert.equal((await service.getPrice('SOL')).usd, 80);
+  assert.equal((await service.getPrice('BNB')).usd, 600);
   assert.equal(quotesAsked(), 1);
-  assert.equal(cmc.asked.at(-1)?.searchParams.get('id'), '1,1027,5426');
+  assert.equal(cmc.asked.at(-1)?.searchParams.get('id'), '1,1027,5426,1839');
 });
 
 test('many players cost one request per refresh', async () => {

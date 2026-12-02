@@ -1,17 +1,21 @@
-// WebSocket relay: rooms with short codes. It does not run the game. It forwards each player's messages to the
-// others in the room and stamps them with the sender's id, so nobody can speak for someone else.
+// WebSocket relay: rooms with short codes. It forwards each player's messages to the others in the room and stamps
+// them with the sender's id, so nobody can speak for someone else. The only part of the game it runs is the coin hunt:
+// when two players reach a coin together, someone must say who was first.
 // A room lasts until its last player leaves.
 import { randomInt, randomUUID } from 'node:crypto';
 import type { EventEmitter } from 'node:events';
 import type { IncomingMessage } from 'node:http';
 import type { Duplex } from 'node:stream';
 import { WebSocketServer, type RawData, type WebSocket } from 'ws';
+import { CoinRound, NEW_ROUND_MS } from '../shared/CoinRound.ts';
 import {
   RELAY_PATH,
   ROOM_CODE_ALPHABET,
   ROOM_CODE_LENGTH,
+  normalizeName,
   normalizeRoomCode,
   type RelayReply,
+  type RoomPlayer,
 } from '../shared/protocol.ts';
 
 export interface RelayOptions {
@@ -23,16 +27,23 @@ export interface RelayOptions {
   messagesPerSecond?: number;
   /** Ping interval; players that miss a ping are dropped. */
   heartbeatMs?: number;
+  /** Between the last coin taken and the next round. */
+  newRoundMs?: number;
 }
 
 interface Room {
   code: string;
   peers: Map<string, Client>;
+  coins: CoinRound;
+  newRoundTimer?: NodeJS.Timeout;
 }
 
 interface Client {
   socket: WebSocket;
   peerId: string;
+  /** In their room: the lowest one free when they entered. */
+  number: number;
+  name: string;
   room: Room | null;
   isAlive: boolean;
   /** Messages received since `windowStart`, for the rate limit. */
@@ -43,6 +54,10 @@ interface Client {
 /** A player further behind than this is dropped: the server would otherwise buffer for them without limit. */
 const MAX_BUFFERED_BYTES = 1024 * 1024;
 
+function toPlayer({ peerId, name }: Client): RoomPlayer {
+  return { peerId, name };
+}
+
 export function createRelay(options: RelayOptions = {}) {
   const {
     maxPeersPerRoom = 8,
@@ -50,6 +65,7 @@ export function createRelay(options: RelayOptions = {}) {
     maxPayload = 4 * 1024,
     messagesPerSecond = 60,
     heartbeatMs = 25_000,
+    newRoundMs = NEW_ROUND_MS,
   } = options;
   const sockets = new WebSocketServer({ noServer: true, maxPayload, perMessageDeflate: false });
   const rooms = new Map<string, Room>();
@@ -63,6 +79,10 @@ export function createRelay(options: RelayOptions = {}) {
 
   function fail(client: Client, message: string) {
     send(client, { op: 'error', message });
+  }
+
+  function sendToAll(room: Room, reply: RelayReply) {
+    for (const peer of room.peers.values()) send(peer, reply);
   }
 
   function sendToOthers(client: Client, room: Room, reply: RelayReply) {
@@ -79,24 +99,36 @@ export function createRelay(options: RelayOptions = {}) {
     }
   }
 
-  function createRoom(client: Client) {
+  function createRoom(client: Client, name: unknown) {
     if (rooms.size >= maxRooms) return fail(client, 'The game server is full. Please try again later.');
-    const room: Room = { code: newRoomCode(), peers: new Map([[client.peerId, client]]) };
+    const room: Room = { code: newRoomCode(), peers: new Map(), coins: new CoinRound() };
     rooms.set(room.code, room);
-    client.room = room;
-    send(client, { op: 'created', code: room.code, peerId: client.peerId });
+    enterRoom(client, room, name);
+    send(client, { op: 'created', code: room.code, self: toPlayer(client) });
   }
 
-  function joinRoom(client: Client, requestedCode: unknown) {
+  function joinRoom(client: Client, requestedCode: unknown, name: unknown) {
     const code = normalizeRoomCode(requestedCode);
     const room = rooms.get(code);
     if (!room) return fail(client, `No room with code ${code || '(empty)'}.`);
     if (room.peers.size >= maxPeersPerRoom) return fail(client, `This room is full (${maxPeersPerRoom} players).`);
-    const peers = [...room.peers.keys()];
-    room.peers.set(client.peerId, client);
+    const others = [...room.peers.values()].map(toPlayer);
+    enterRoom(client, room, name);
+    const self = toPlayer(client);
+    send(client, { op: 'joined', code, self, others, coins: room.coins.taken });
+    sendToOthers(client, room, { op: 'peer-joined', player: self });
+  }
+
+  /** With the name asked for, or else a number; a name already there gets the number too. */
+  function enterRoom(client: Client, room: Room, requestedName: unknown) {
+    const others = [...room.peers.values()];
+    client.number = 1;
+    while (others.some(({ number }) => number === client.number)) client.number++;
+    const name = normalizeName(requestedName) || `Player ${client.number}`;
+    const isUsed = others.some((other) => other.name.toLowerCase() === name.toLowerCase());
+    client.name = isUsed ? `${name} (${client.number})` : name;
     client.room = room;
-    send(client, { op: 'joined', code, peerId: client.peerId, peers });
-    sendToOthers(client, room, { op: 'peer-joined', peerId: client.peerId });
+    room.peers.set(client.peerId, client);
   }
 
   function leaveRoom(client: Client) {
@@ -104,8 +136,23 @@ export function createRelay(options: RelayOptions = {}) {
     if (!room) return;
     client.room = null;
     room.peers.delete(client.peerId);
-    if (room.peers.size === 0) rooms.delete(room.code);
-    else sendToOthers(client, room, { op: 'peer-left', peerId: client.peerId });
+    if (room.peers.size === 0) {
+      clearTimeout(room.newRoundTimer);
+      rooms.delete(room.code);
+      return;
+    }
+    room.coins.giveBack(client.peerId);
+    sendToAll(room, { op: 'peer-left', peerId: client.peerId });
+  }
+
+  function takeCoin(client: Client, room: Room, coin: unknown) {
+    if (typeof coin !== 'number' || !room.coins.take(coin, client.peerId)) return;
+    sendToAll(room, { op: 'coin-taken', coin, peerId: client.peerId });
+    if (!room.coins.isOver) return;
+    room.newRoundTimer = setTimeout(() => {
+      room.coins.restart();
+      sendToAll(room, { op: 'new-round' });
+    }, newRoundMs);
   }
 
   function handleMessage(client: Client, raw: RawData) {
@@ -116,12 +163,17 @@ export function createRelay(options: RelayOptions = {}) {
       return fail(client, 'Messages must be JSON.');
     }
     if (client.room) {
-      if (request?.op !== 'send') return fail(client, 'Unknown request.');
-      sendToOthers(client, client.room, { op: 'message', senderId: client.peerId, data: request.data });
+      if (request?.op === 'send') {
+        sendToOthers(client, client.room, { op: 'message', senderId: client.peerId, data: request.data });
+      } else if (request?.op === 'take-coin') {
+        takeCoin(client, client.room, request.coin);
+      } else {
+        fail(client, 'Unknown request.');
+      }
     } else if (request?.op === 'create') {
-      createRoom(client);
+      createRoom(client, request.name);
     } else if (request?.op === 'join') {
-      joinRoom(client, request.code);
+      joinRoom(client, request.code, request.name);
     } else {
       fail(client, 'Create or join a room first.');
     }
@@ -140,6 +192,8 @@ export function createRelay(options: RelayOptions = {}) {
     const client: Client = {
       socket,
       peerId: randomUUID(),
+      number: 0,
+      name: '',
       room: null,
       isAlive: true,
       windowStart: Date.now(),
@@ -188,6 +242,7 @@ export function createRelay(options: RelayOptions = {}) {
     roomCount: () => rooms.size,
     close() {
       clearInterval(heartbeat);
+      for (const room of rooms.values()) clearTimeout(room.newRoundTimer);
       for (const client of clients) client.socket.terminate();
       sockets.close();
     },

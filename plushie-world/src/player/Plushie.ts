@@ -1,7 +1,8 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
-import { GAITS, type Gait } from './gait.ts';
+import { volumeAt, type Sounds } from '../audio/Sounds.ts';
+import type { Gait } from './gait.ts';
 import { PLAYER_HEIGHT } from './PlayerController.ts';
 
 const MODEL_URL = '/models/plushie_trellis_rigged.glb';
@@ -12,9 +13,13 @@ const TURN_RATE = 12;
 /** Each gait's clip in the model, and how fast to play it: its short legs need quick steps. */
 const CLIPS: Record<Gait, { name: string; speed: number }> = {
   idle: { name: 'Idle', speed: 1 },
-  walk: { name: 'Walk', speed: 2 },
-  run: { name: 'Run', speed: 1.5 },
+  walk: { name: 'Walk', speed: 2.8 },
+  run: { name: 'Run', speed: 2.1 },
+  // The model has no jump: it keeps its standing pose.
+  air: { name: 'Idle', speed: 1 },
 };
+/** A foot lands at the start and in the middle of the walk and run clips. */
+const STEPS_PER_CLIP = 2;
 
 /** The loaded model, which every plushie of the game is a copy of. */
 export interface PlushieModel {
@@ -37,33 +42,42 @@ export async function loadPlushieModel(): Promise<PlushieModel> {
   return { scene, animations };
 }
 
-/** An animated plushie in the scene; `object`'s position is its feet. */
+/** An animated plushie in the scene, with the sounds it makes; `object`'s position is its feet. */
 export class Plushie {
   readonly object = new THREE.Group();
+  private readonly sounds: Sounds;
   private readonly mixer: THREE.AnimationMixer;
-  private readonly actions: Record<Gait, THREE.AnimationAction>;
+  private readonly animations: THREE.AnimationClip[];
   private gait: Gait = 'idle';
   private targetYaw = 0;
+  private jumps: number | null = null;
+  /** Half of the walk or run clip now played: a new one is a foot landing. */
+  private stepIndex = 0;
 
-  constructor(model: PlushieModel) {
+  constructor(model: PlushieModel, sounds: Sounds) {
+    this.sounds = sounds;
+    this.animations = model.animations;
     const body = cloneSkinned(model.scene);
     this.object.add(body);
     this.mixer = new THREE.AnimationMixer(body);
-    const action = (gait: Gait) => {
-      const { name, speed } = CLIPS[gait];
-      const clip = THREE.AnimationClip.findByName(model.animations, name);
-      if (!clip) throw new Error(`The plushie model has no "${name}" animation.`);
-      return this.mixer.clipAction(clip).setEffectiveTimeScale(speed);
-    };
-    this.actions = Object.fromEntries(GAITS.map((gait) => [gait, action(gait)])) as typeof this.actions;
-    this.actions.idle.play();
+    this.actionOf('idle').play();
   }
 
   setGait(gait: Gait) {
     if (gait === this.gait) return;
-    this.actions[this.gait].fadeOut(FADE_SECONDS);
-    this.actions[gait].reset().fadeIn(FADE_SECONDS).play();
+    const [before, next] = [this.actionOf(this.gait), this.actionOf(gait)];
+    if (before !== next) {
+      before.fadeOut(FADE_SECONDS);
+      next.reset().setEffectiveTimeScale(CLIPS[gait].speed).fadeIn(FADE_SECONDS).play();
+    }
     this.gait = gait;
+    this.stepIndex = 0;
+  }
+
+  /** How many times they jumped: one more than before is heard. */
+  setJumps(jumps: number, listener: THREE.Vector3) {
+    if (this.jumps !== null && jumps !== this.jumps) this.sounds.jump(this.volumeFor(listener));
+    this.jumps = jumps;
   }
 
   /** The direction to turn to (0 faces +Z); `atOnce`: without turning through the ones between. */
@@ -72,10 +86,12 @@ export class Plushie {
     if (atOnce) this.object.rotation.y = yaw;
   }
 
-  update(deltaTime: number) {
+  /** `listener`: where the sounds are heard from. */
+  update(deltaTime: number, listener: THREE.Vector3) {
     const turn = shortestTurn(this.object.rotation.y, this.targetYaw);
     this.object.rotation.y += turn * (1 - Math.exp(-TURN_RATE * deltaTime));
     this.mixer.update(deltaTime);
+    this.playSteps(listener);
   }
 
   dispose() {
@@ -84,6 +100,27 @@ export class Plushie {
     this.object.traverse((object) => {
       if (object instanceof THREE.SkinnedMesh) object.skeleton.dispose();
     });
+  }
+
+  private playSteps(listener: THREE.Vector3) {
+    if (this.gait !== 'walk' && this.gait !== 'run') return;
+    const action = this.actionOf(this.gait);
+    const stepIndex = Math.floor((action.time / action.getClip().duration) * STEPS_PER_CLIP);
+    if (stepIndex === this.stepIndex) return;
+    this.stepIndex = stepIndex;
+    this.sounds.step(this.gait === 'run', this.volumeFor(listener));
+  }
+
+  private volumeFor(listener: THREE.Vector3): number {
+    return volumeAt(this.object.position.distanceTo(listener));
+  }
+
+  /** The mixer keeps one action for each clip. */
+  private actionOf(gait: Gait): THREE.AnimationAction {
+    const { name } = CLIPS[gait];
+    const clip = THREE.AnimationClip.findByName(this.animations, name);
+    if (!clip) throw new Error(`The plushie model has no "${name}" animation.`);
+    return this.mixer.clipAction(clip);
   }
 }
 
