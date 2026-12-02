@@ -30,6 +30,7 @@ function answer(url: URL) {
     { id: 74, name: 'Dogecoin', symbol: 'DOGE', cmc_rank: 9, quote: [{ ...quote[0], price: 0.08 }] },
     { id: 2010, name: 'Cardano', symbol: 'ADA', cmc_rank: 12, quote: [{ ...quote[0], price: 0.2 }] },
     { id: 1958, name: 'TRON', symbol: 'TRX', cmc_rank: 8, quote: [{ ...quote[0], price: 0.3 }] },
+    { id: 1975, name: 'Chainlink', symbol: 'LINK', cmc_rank: 20, quote: [{ ...quote[0], price: 8 }] },
   ];
   return { data, status: ok };
 }
@@ -77,8 +78,9 @@ test('all the coins come in one request', async () => {
   assert.equal((await service.getPrice('DOGE')).usd, 0.08);
   assert.equal((await service.getPrice('ADA')).usd, 0.2);
   assert.equal((await service.getPrice('TRX')).usd, 0.3);
+  assert.equal((await service.getPrice('LINK')).usd, 8);
   assert.equal(quotesAsked(), 1);
-  assert.equal(cmc.asked.at(-1)?.searchParams.get('id'), '1,1027,5426,1839,52,74,2010,1958');
+  assert.equal(cmc.asked.at(-1)?.searchParams.get('id'), '1,1027,5426,1839,52,74,2010,1958,1975');
 });
 
 test('many players cost one request per refresh', async () => {

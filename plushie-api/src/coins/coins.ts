@@ -10,6 +10,7 @@ export const COINS: Readonly<Record<string, number>> = {
   DOGE: 74,
   ADA: 2010,
   TRX: 1958,
+  LINK: 1975,
 };
 
 export const COIN_IDS = Object.values(COINS);

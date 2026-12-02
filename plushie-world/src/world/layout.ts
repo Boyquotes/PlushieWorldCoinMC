@@ -41,16 +41,34 @@ export interface PriceBoxBlock extends Block {
   linksFacing: 1 | -1;
 }
 
-export const PRICE_BOXES: readonly PriceBoxBlock[] = [
-  { symbol: 'BTC', name: 'Bitcoin', linksFacing: 1, position: [-9.6, 1.5, 11.5], size: [3, 3, 3], color: YELLOW },
-  { symbol: 'ETH', name: 'Ethereum', linksFacing: -1, position: [9.6, 1.5, 11.5], size: [3, 3, 3], color: BLUE },
-  { symbol: 'SOL', name: 'Solana', linksFacing: 1, position: [-5.1, 1.5, -14.1], size: [3, 3, 3], color: CORAL },
-  { symbol: 'BNB', name: 'BNB', linksFacing: -1, position: [5.1, 1.5, -14.1], size: [3, 3, 3], color: SAND },
-  { symbol: 'XRP', name: 'XRP', linksFacing: 1, position: [-14.8, 1.5, 2.6], size: [3, 3, 3], color: BLUE },
-  { symbol: 'DOGE', name: 'Dogecoin', linksFacing: -1, position: [14.8, 1.5, 2.6], size: [3, 3, 3], color: YELLOW },
-  { symbol: 'ADA', name: 'Cardano', linksFacing: -1, position: [13, 1.5, -7.5], size: [3, 3, 3], color: CORAL },
-  { symbol: 'TRX', name: 'TRON', linksFacing: 1, position: [-13, 1.5, -7.5], size: [3, 3, 3], color: SAND },
+/** The coins with a box, around the circle: from the left of the start to its right. */
+const BOX_COINS: readonly Pick<PriceBoxBlock, 'symbol' | 'name' | 'color'>[] = [
+  { symbol: 'BTC', name: 'Bitcoin', color: YELLOW },
+  { symbol: 'XRP', name: 'XRP', color: BLUE },
+  { symbol: 'TRX', name: 'TRON', color: SAND },
+  { symbol: 'SOL', name: 'Solana', color: CORAL },
+  { symbol: 'LINK', name: 'Chainlink', color: BLUE },
+  { symbol: 'BNB', name: 'BNB', color: SAND },
+  { symbol: 'ADA', name: 'Cardano', color: CORAL },
+  { symbol: 'DOGE', name: 'Dogecoin', color: YELLOW },
+  { symbol: 'ETH', name: 'Ethereum', color: BLUE },
 ];
+const BOX_SIZE = 3;
+/** From the middle of the world to the middle of each box. */
+const BOX_RING_RADIUS = 16;
+
+/** Evenly around, with one place left empty for the way in from the start. */
+export const PRICE_BOXES: readonly PriceBoxBlock[] = BOX_COINS.map((coin, index) => {
+  const angle = (2 * Math.PI * (index + 1)) / (BOX_COINS.length + 1);
+  const x = -BOX_RING_RADIUS * Math.sin(angle);
+  const z = BOX_RING_RADIUS * Math.cos(angle);
+  return {
+    ...coin,
+    position: [x, BOX_SIZE / 2, z],
+    size: [BOX_SIZE, BOX_SIZE, BOX_SIZE],
+    linksFacing: x < 0 ? 1 : -1,
+  };
+});
 
 /** A rank pole is this wide (its sign), this high (its sign is over the box), and this far from its box. */
 const RANK_POLE_WIDTH = 1.1;
@@ -79,7 +97,7 @@ export const KIOSK: Block = { position: [0, 1.15, 8.5], size: [1.8, 2.3, 0.8], c
 export const COINS: readonly Vector3Tuple[] = [
   // Around the price boxes.
   [0, 0, 14],
-  [0, 0, -13],
+  [5, 0, -19],
   [0, 0, -20],
   // Up the steps, up the ramp, and on the platform.
   [-26, 1, -14],
