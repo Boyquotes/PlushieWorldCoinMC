@@ -13,7 +13,15 @@ export interface CmcQuotedCoin {
   symbol: string;
   /** By market cap; null for the coins that are not ranked. */
   cmc_rank: number | null;
-  quote: { symbol: string; price: number; percent_change_24h: number; last_updated: string }[];
+  quote: { symbol: string; price: number | null; percent_change_24h: number | null; last_updated: string }[];
+}
+
+/** GET /v1/cryptocurrency/map, for each coin */
+export interface CmcListedCoin {
+  id: number;
+  name: string;
+  symbol: string;
+  rank: number | null;
 }
 
 /** GET /v2/cryptocurrency/info, for each coin */

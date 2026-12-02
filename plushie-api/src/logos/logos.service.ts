@@ -1,7 +1,7 @@
 import { Injectable, ServiceUnavailableException } from '@nestjs/common';
 import { CoinInfoService } from '../coin-info/coin-info.service.js';
 import { CoinMarketCapClient } from '../coinmarketcap/coinmarketcap.client.js';
-import { COIN_IDS, coinId } from '../coins/coins.js';
+import { CoinsService } from '../coins/coins.service.js';
 import { KeptValue } from '../common/kept-value.js';
 
 /** As the coins' infos, which say where the logos are. */
@@ -11,17 +11,20 @@ const MAX_AGE_MS = 24 * 3_600_000;
 @Injectable()
 export class LogosService {
   /** PNG images, by CoinMarketCap id. */
-  private readonly logos: ReadonlyMap<number, KeptValue<Buffer>>;
+  private readonly logos = new Map<number, KeptValue<Buffer>>();
 
   constructor(
+    private readonly coins: CoinsService,
     private readonly coinInfo: CoinInfoService,
     private readonly coinMarketCap: CoinMarketCapClient
-  ) {
-    this.logos = new Map(COIN_IDS.map((id) => [id, new KeptValue(`Logo ${id}`, MAX_AGE_MS, () => this.load(id))]));
-  }
+  ) {}
 
-  async getLogo(symbol: string): Promise<Buffer> {
-    const logo = await this.logos.get(coinId(symbol))?.get();
+  /** `coin`: a symbol or an id (CoinsService). */
+  async getLogo(coin: string): Promise<Buffer> {
+    const id = await this.coins.resolve(coin);
+    const kept = this.logos.get(id) ?? new KeptValue(`Logo ${id}`, MAX_AGE_MS, () => this.load(id));
+    this.logos.set(id, kept);
+    const logo = await kept.get();
     if (!logo) throw new ServiceUnavailableException('The logo is not available now.');
     return logo;
   }

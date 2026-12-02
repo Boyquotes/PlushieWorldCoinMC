@@ -5,6 +5,8 @@ export interface Plan {
   creditsPerMonth: number;
   /** How old a price may get before it is asked for again. */
   priceRefreshSeconds: number;
+  /** How many coins other than the boxes' may be asked for in a day: each costs about two credits. */
+  searchedCoinsPerDay: number;
 }
 
 export interface Config {
@@ -42,6 +44,7 @@ function readPlan(env: Env): Plan {
     requestsPerMinute: readPositiveInteger(env, `${prefix}_REQUESTS_PER_MINUTE`),
     creditsPerMonth: readPositiveInteger(env, `${prefix}_CREDITS_PER_MONTH`),
     priceRefreshSeconds: readPositiveInteger(env, `${prefix}_PRICE_REFRESH_SECONDS`),
+    searchedCoinsPerDay: readPositiveInteger(env, `${prefix}_SEARCHED_COINS_PER_DAY`),
   };
 }
 

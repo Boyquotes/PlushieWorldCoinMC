@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { afterEach, beforeEach, mock, test } from 'node:test';
 import { Logger } from '@nestjs/common';
 import { CoinInfoService } from '../coin-info/coin-info.service.js';
+import { CoinsService } from '../coins/coins.service.js';
 import { CoinMarketCapClient } from '../coinmarketcap/coinmarketcap.client.js';
 import type { Config } from '../config/config.js';
 import { LinksService } from '../links/links.service.js';
@@ -23,15 +24,20 @@ function answer(url: URL): Response {
     const plan = { credit_limit_monthly: 15000, rate_limit_minute: 50 };
     return Response.json({ data: { plan, usage: { current_month: { credits_used: 0 } } }, status });
   }
+  if (url.pathname === '/v1/cryptocurrency/map') {
+    return Response.json({ data: [{ id: 5001, symbol: 'C', name: 'Coin', rank: 9 }], status });
+  }
   const coin = (id: number) => ({ id, slug: `coin-${id}`, logo: `${cmc.images}/64x64/${id}.png`, urls: {} });
-  return Response.json({ data: { 1: coin(1), 1027: coin(1027) }, status });
+  return Response.json({ data: { 1: coin(1), 1027: coin(1027), 5001: coin(5001) }, status });
 }
 
 function createServices() {
-  const plan = { name: 'test', requestsPerMinute: 50, creditsPerMonth: 15000, priceRefreshSeconds: 300 };
-  const client = new CoinMarketCapClient({ apiKey: 'key', plan } as Config);
+  const plan = { name: 'test', requestsPerMinute: 50, creditsPerMonth: 15000, priceRefreshSeconds: 300, searchedCoinsPerDay: 2 };
+  const config = { apiKey: 'key', plan } as Config;
+  const client = new CoinMarketCapClient(config);
+  const coins = new CoinsService(client, config);
   const coinInfo = new CoinInfoService(client);
-  return { logos: new LogosService(coinInfo, client), links: new LinksService(coinInfo) };
+  return { logos: new LogosService(coins, coinInfo, client), links: new LinksService(coins, coinInfo) };
 }
 
 beforeEach(() => {
@@ -72,4 +78,11 @@ test("only images, and only from CoinMarketCap's own addresses", async () => {
 test('an unknown coin is refused without asking CoinMarketCap', async () => {
   await assert.rejects(createServices().logos.getLogo('NOCOIN'), { status: 404 });
   assert.equal(cmc.asked.length, 0);
+});
+
+test('any other coin of the list has its logo and links, for one request', async () => {
+  const { logos, links } = createServices();
+  assert.match((await logos.getLogo('5001')).toString(), /5001/);
+  assert.equal((await links.getLinks('5001')).length, 1);
+  assert.equal(infosAsked(), 1);
 });

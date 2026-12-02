@@ -6,8 +6,8 @@ import { LinksService } from './links.service.js';
 export class LinksController {
   constructor(private readonly links: LinksService) {}
 
-  @Get(':symbol')
-  getLinks(@Param('symbol') symbol: string): Promise<Link[]> {
-    return this.links.getLinks(symbol);
+  @Get(':coin')
+  getLinks(@Param('coin') coin: string): Promise<Link[]> {
+    return this.links.getLinks(coin);
   }
 }

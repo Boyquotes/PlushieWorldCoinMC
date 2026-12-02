@@ -1,37 +1,80 @@
-import { Inject, Injectable, ServiceUnavailableException } from '@nestjs/common';
+import { Inject, Injectable, NotFoundException, ServiceUnavailableException } from '@nestjs/common';
 import { CoinMarketCapClient } from '../coinmarketcap/coinmarketcap.client.js';
 import type { CmcQuotedCoin } from '../coinmarketcap/coinmarketcap.types.js';
-import { COIN_IDS, coinId } from '../coins/coins.js';
+import { COIN_IDS } from '../coins/coins.js';
+import { CoinsService } from '../coins/coins.service.js';
 import { KeptValue } from '../common/kept-value.js';
 import { CONFIG, type Config } from '../config/config.js';
 import type { Price } from './price.js';
 
 type FreshPrice = Omit<Price, 'stale'>;
 
+/** A coin searched for is renewed with the others until nobody asked for it during this time. */
+const WATCH_MS = 10 * 60_000;
+/** In one request, for one credit. */
+const MAX_COINS = 100;
+/** A coin without any price is not asked for again during this time. */
+const NO_PRICE_MS = 3_600_000;
+
 @Injectable()
 export class PricesService {
   /** By CoinMarketCap id. */
   private readonly prices: KeptValue<Map<number, FreshPrice>>;
+  /** The coins searched for, and until when they are watched: those asked for last come last. */
+  private readonly watched = new Map<number, number>();
+  /** Coins without a price, and until when. */
+  private readonly withoutPrice = new Map<number, number>();
 
-  constructor(coinMarketCap: CoinMarketCapClient, @Inject(CONFIG) config: Config) {
+  constructor(
+    coinMarketCap: CoinMarketCapClient,
+    private readonly coins: CoinsService,
+    @Inject(CONFIG) config: Config
+  ) {
     this.prices = new KeptValue('Prices', config.plan.priceRefreshSeconds * 1000, async () => {
-      const coins = await coinMarketCap.latestQuotes(COIN_IDS);
-      return new Map(coins.map((coin) => [coin.id, toPrice(coin)]));
+      const ids = [...COIN_IDS, ...this.watchedIds()];
+      const quoted = await coinMarketCap.latestQuotes(ids);
+      const prices = quoted.map(toPrice).filter((price) => price !== null);
+      const found = new Map(prices.map((price) => [price.id, price]));
+      for (const id of ids) if (!found.has(id)) this.withoutPrice.set(id, Date.now() + NO_PRICE_MS);
+      return found;
     });
   }
 
-  async getPrice(symbol: string): Promise<Price> {
-    const id = coinId(symbol);
-    const price = (await this.prices.get())?.get(id);
+  /** `coin`: a symbol or an id (CoinsService). */
+  async getPrice(coin: string): Promise<Price> {
+    const id = await this.coins.resolve(coin);
+    if ((this.withoutPrice.get(id) ?? 0) > Date.now()) throw new NotFoundException('This coin has no price.');
+    const isBox = COIN_IDS.includes(id);
+    if (!isBox) this.watch(id);
+    let price = (await this.prices.get())?.get(id);
+    // Not among those asked for last time.
+    if (!price && !isBox) price = (await this.prices.renew(() => !this.isSettled(id)))?.get(id);
     if (!price) throw new ServiceUnavailableException('The price is not available now.');
     return { ...price, stale: this.prices.stale };
   }
+
+  /** Whether the last renewal had that coin in it. */
+  private isSettled(id: number): boolean {
+    return this.prices.current?.has(id) === true || (this.withoutPrice.get(id) ?? 0) > Date.now();
+  }
+
+  private watch(id: number) {
+    this.watched.delete(id);
+    this.watched.set(id, Date.now() + WATCH_MS);
+  }
+
+  private watchedIds(): number[] {
+    for (const [id, until] of this.watched) if (until <= Date.now()) this.watched.delete(id);
+    return [...this.watched.keys()].slice(-(MAX_COINS - COIN_IDS.length));
+  }
 }
 
-function toPrice({ id, name, symbol, cmc_rank, quote }: CmcQuotedCoin): FreshPrice {
+/** Null for a coin without a price in US dollars. */
+function toPrice({ id, name, symbol, cmc_rank, quote }: CmcQuotedCoin): FreshPrice | null {
   const usd = quote.find((entry) => entry.symbol === 'USD');
-  if (!usd) throw new Error(`CoinMarketCap sent no US dollar price for coin ${id}.`);
+  if (typeof usd?.price !== 'number') return null;
   return {
+    id,
     symbol,
     name,
     rank: cmc_rank,

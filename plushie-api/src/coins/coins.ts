@@ -1,6 +1,4 @@
-import { NotFoundException } from '@nestjs/common';
-
-/** The coins this API knows, with their CoinMarketCap ids. They are all asked for at once. */
+/** The coins of the game's boxes, with their CoinMarketCap ids. They are all asked for at once. */
 export const COINS: Readonly<Record<string, number>> = {
   BTC: 1,
   ETH: 1027,
@@ -14,10 +12,3 @@ export const COINS: Readonly<Record<string, number>> = {
 };
 
 export const COIN_IDS = Object.values(COINS);
-
-/** The CoinMarketCap id of a coin, by its symbol in any case. */
-export function coinId(symbol: string): number {
-  const key = symbol.toUpperCase();
-  if (!Object.hasOwn(COINS, key)) throw new NotFoundException(`Unknown coin: ${key}.`);
-  return COINS[key];
-}

@@ -6,8 +6,8 @@ import { PricesService } from './prices.service.js';
 export class PricesController {
   constructor(private readonly prices: PricesService) {}
 
-  @Get(':symbol')
-  getPrice(@Param('symbol') symbol: string): Promise<Price> {
-    return this.prices.getPrice(symbol);
+  @Get(':coin')
+  getPrice(@Param('coin') coin: string): Promise<Price> {
+    return this.prices.getPrice(coin);
   }
 }

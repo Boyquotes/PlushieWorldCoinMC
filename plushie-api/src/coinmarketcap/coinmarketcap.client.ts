@@ -1,6 +1,6 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { CONFIG, type Config } from '../config/config.js';
-import type { CmcCoinInfo, CmcKeyInfo, CmcQuotedCoin, CmcResponse } from './coinmarketcap.types.js';
+import type { CmcCoinInfo, CmcKeyInfo, CmcListedCoin, CmcQuotedCoin, CmcResponse } from './coinmarketcap.types.js';
 import { PlanBudget } from './plan-budget.js';
 
 const OFFICIAL_API = 'https://pro-api.coinmarketcap.com';
@@ -8,6 +8,9 @@ const OFFICIAL_API = 'https://pro-api.coinmarketcap.com';
 const LOGOS_HOST = 's2.coinmarketcap.com';
 const GIVEN_LOGO_SIZE = '/64x64/';
 const LARGE_LOGO_SIZE = '/200x200/';
+/** The most coins of the list in one answer, and the most answers asked for. */
+const LIST_PAGE = 5000;
+const MAX_LIST_PAGES = 5;
 const TIMEOUT_MS = 10_000;
 /** The key may serve other programs too: what they spent is asked for this often (it costs no credit). */
 const USAGE_SYNC_MS = 3_600_000;
@@ -23,9 +26,26 @@ export class CoinMarketCapClient {
     this.budget = new PlanBudget(config.plan);
   }
 
-  /** The latest prices in US dollars: one credit for up to 250 coins. */
+  /** The latest prices in US dollars: one credit for up to 100 coins. */
   latestQuotes(ids: readonly number[]): Promise<CmcQuotedCoin[]> {
     return this.getWithCredits('/v3/cryptocurrency/quotes/latest', { id: ids.join(','), convert: 'USD' });
+  }
+
+  /** Every active coin, the best ranked first: free. */
+  async allCoins(): Promise<CmcListedCoin[]> {
+    const coins: CmcListedCoin[] = [];
+    for (let page = 0; page < MAX_LIST_PAGES; page++) {
+      const part = await this.get<CmcListedCoin[]>('/v1/cryptocurrency/map', {
+        listing_status: 'active',
+        sort: 'cmc_rank',
+        start: String(page * LIST_PAGE + 1),
+        limit: String(LIST_PAGE),
+        aux: '',
+      });
+      coins.push(...part);
+      if (part.length < LIST_PAGE) break;
+    }
+    return coins;
   }
 
   /** The coins' pages and logos: one credit for up to 100 coins. */

@@ -1,10 +1,11 @@
 import { Module } from '@nestjs/common';
 import { CoinMarketCapModule } from '../coinmarketcap/coinmarketcap.module.js';
+import { CoinsModule } from '../coins/coins.module.js';
 import { PricesController } from './prices.controller.js';
 import { PricesService } from './prices.service.js';
 
 @Module({
-  imports: [CoinMarketCapModule],
+  imports: [CoinsModule, CoinMarketCapModule],
   controllers: [PricesController],
   providers: [PricesService],
 })
