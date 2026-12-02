@@ -31,6 +31,9 @@ function roundTexture(image: ImageBitmap): THREE.Texture {
   const context = canvas.getContext('2d')!;
   context.arc(size / 2, size / 2, size / 2, 0, 2 * Math.PI);
   context.clip();
+  // Behind dark and transparent ones, which the night would hide.
+  context.fillStyle = '#ffffff';
+  context.fillRect(0, 0, size, size);
   context.drawImage(image, 0, 0, size, size);
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;

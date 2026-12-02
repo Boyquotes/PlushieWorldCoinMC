@@ -1,9 +1,7 @@
 import * as THREE from 'three';
-import { IS_TOUCH } from '../ui/touch.ts';
 import type { PhysicsSystem } from '../physics/PhysicsSystem.ts';
 import { BLOCKS, CIRCLE_RADIUS, TREES, WORLD_SIZE, type Block } from './layout.ts';
 
-const SKY = 0xaedcf5;
 const GRASS = 0x8fc46b;
 const CIRCLE = 0xe9dcc0;
 const CIRCLE_EDGE = 0xf5b301;
@@ -24,27 +22,11 @@ const TRUNK_WIDTH = 0.8;
 
 /** The ground, the hedge around it, the blocks, and the trees: drawn in `scene` and solid in `physics`. */
 export function buildWorld(scene: THREE.Scene, physics: PhysicsSystem) {
-  addSky(scene);
   addGround(scene, physics);
   addCircle(scene);
   addHedge(scene, physics);
   for (const block of BLOCKS) addSolidBox(scene, physics, block);
   addTrees(scene, physics);
-}
-
-function addSky(scene: THREE.Scene) {
-  scene.background = new THREE.Color(SKY);
-  scene.fog = new THREE.Fog(SKY, 50, 130);
-  scene.add(new THREE.HemisphereLight(0xffffff, GRASS, 1.6));
-
-  const sun = new THREE.DirectionalLight(0xfff3dc, 2);
-  sun.position.set(25, 45, 20);
-  sun.castShadow = true;
-  sun.shadow.mapSize.setScalar(IS_TOUCH ? 1024 : 2048);
-  sun.shadow.normalBias = 0.05;
-  const reach = WORLD_SIZE * 0.6;
-  Object.assign(sun.shadow.camera, { left: -reach, right: reach, top: reach, bottom: -reach, near: 1, far: 130 });
-  scene.add(sun);
 }
 
 function addGround(scene: THREE.Scene, physics: PhysicsSystem) {

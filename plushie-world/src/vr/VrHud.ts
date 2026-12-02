@@ -6,7 +6,7 @@ const NIGHT = 'rgb(16 38 58 / 90%)';
 const WHITE = '#ffffff';
 const GOLD = '#f5b301';
 const GRAY = '#b8c6d1';
-const HELP = ['Left stick: move · Right stick: turn', 'A: jump (twice: higher) · Trigger: press', 'Right stick click: view · Y: center'];
+const HELP = ['Left stick: move · Right stick: turn', 'A: jump (twice: higher) · Trigger: press', 'Right stick click: view · Y: center', 'Left stick click: day or night'];
 const HELP_DEBUG = 'X: fly (A: up, B: down)';
 
 /** What the screen says, in the headset: on the left wrist, and the announcements before the eyes. */
@@ -46,7 +46,7 @@ export class VrHud {
       wrist.write(status, width / 2, height * 0.13, 40, WHITE, width * 0.92);
       wrist.write(coins, width / 2, height * 0.32, 46, GOLD, width * 0.92);
       const help = debug ? [...HELP, HELP_DEBUG] : HELP;
-      help.forEach((line, index) => wrist.write(line, width / 2, height * (0.52 + index * 0.13), 25, GRAY, width * 0.94));
+      help.forEach((line, index) => wrist.write(line, width / 2, height * (0.48 + index * 0.115), 24, GRAY, width * 0.94));
     });
   }
 

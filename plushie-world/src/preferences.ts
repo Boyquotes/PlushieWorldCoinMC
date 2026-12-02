@@ -1,6 +1,6 @@
 // What the player chose, kept in this browser for the next time.
 
-type Preference = 'name' | 'muted' | 'keyboard';
+type Preference = 'name' | 'muted' | 'keyboard' | 'settings';
 
 const PREFIX = 'plushie-world.';
 

@@ -26,7 +26,7 @@ To let other devices on your network join: `../open-lan.sh`. The game's server a
 | Wheel                            | Zoom           |
 | Click                            | Open the link under the circle (or under the freed mouse) |
 | Enter                            | At the kiosk, at one end of the circle: find a crypto |
-| Esc                              | Free the mouse |
+| Esc                              | Pause menu: day or night, sound, picture, controls |
 | C                                | Copy room code |
 | M                                | Sound on or off |
 

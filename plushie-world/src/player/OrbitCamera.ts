@@ -1,9 +1,9 @@
 import * as THREE from 'three';
 import type { PhysicsSystem } from '../physics/PhysicsSystem.ts';
 
-const WIDE_FOV = 60;
-/** For screens higher than wide. */
-const TALL_FOV = 78;
+const USUAL_FOV = 60;
+/** Added on screens higher than wide: they would see too little to their left and right. */
+const TALL_EXTRA_FOV = 18;
 const LOOK_SPEED = 0.0025;
 const ZOOM_SPEED = 0.005;
 const MIN_DISTANCE = 2.5;
@@ -22,16 +22,22 @@ const TARGET_HEIGHT = 2.7;
 
 /** The third-person view: turns around the player with the mouse, and stays on this side of walls. */
 export class OrbitCamera {
-  readonly camera = new THREE.PerspectiveCamera(WIDE_FOV, 1, 0.1, 300);
+  readonly camera = new THREE.PerspectiveCamera(USUAL_FOV, 1, 0.1, 300);
   yaw = 0;
+  /** Times the usual one. */
+  lookSpeed = 1;
+
+  private fieldOfView = USUAL_FOV;
+  private aspect = 1;
 
   private pitch = 0.3;
   private wantedDistance = 6;
   private distance = this.wantedDistance;
 
   look(movementX: number, movementY: number) {
-    this.yaw -= movementX * LOOK_SPEED;
-    this.pitch = THREE.MathUtils.clamp(this.pitch + movementY * LOOK_SPEED, MIN_PITCH, MAX_PITCH);
+    const speed = LOOK_SPEED * this.lookSpeed;
+    this.yaw -= movementX * speed;
+    this.pitch = THREE.MathUtils.clamp(this.pitch + movementY * speed, MIN_PITCH, MAX_PITCH);
   }
 
   zoom(delta: number) {
@@ -57,9 +63,19 @@ export class OrbitCamera {
   }
 
   resize(aspect: number) {
-    // An upright phone would see too little to its left and right.
-    this.camera.fov = aspect < 1 ? TALL_FOV : WIDE_FOV;
-    this.camera.aspect = aspect;
+    this.aspect = aspect;
+    this.applyLens();
+  }
+
+  /** In degrees, on a screen wider than high. */
+  setFieldOfView(degrees: number) {
+    this.fieldOfView = degrees;
+    this.applyLens();
+  }
+
+  private applyLens() {
+    this.camera.fov = this.fieldOfView + (this.aspect < 1 ? TALL_EXTRA_FOV : 0);
+    this.camera.aspect = this.aspect;
     this.camera.updateProjectionMatrix();
   }
 }

@@ -5,16 +5,18 @@ import { bindHudButton, labelHudButton } from './hudButton.ts';
 
 const MUTE_KEY = 'm';
 
-/** Turns the sound off and on again, with a button or a key; the choice is kept for the next time. */
+/** Turns the sound off and on again, with a button (in the game, or in the pause menu) or a key; the choice is kept for the next time. */
 export class SoundButton {
   private readonly sounds: Sounds;
   private readonly button = byId<HTMLButtonElement>('hud-sound');
+  private readonly pauseButton = byId<HTMLButtonElement>('pause-sound');
   private muted = loadPreference('muted') === 'yes';
 
   constructor(sounds: Sounds) {
     this.sounds = sounds;
     this.apply();
     bindHudButton(this.button, MUTE_KEY, () => this.toggle());
+    this.pauseButton.addEventListener('click', () => this.toggle());
   }
 
   private toggle() {
@@ -25,7 +27,9 @@ export class SoundButton {
 
   private apply() {
     this.sounds.setMuted(this.muted);
-    labelHudButton(this.button, this.muted ? '🔇 Sound off' : '🔊 Sound on', '(M)');
+    const label = this.muted ? '🔇 Sound off' : '🔊 Sound on';
+    labelHudButton(this.button, label, '(M)');
+    this.pauseButton.textContent = label;
     this.button.setAttribute('aria-pressed', String(this.muted));
   }
 }

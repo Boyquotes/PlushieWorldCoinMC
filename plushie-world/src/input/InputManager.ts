@@ -22,6 +22,8 @@ export type Action = keyof typeof KEYS;
 export class InputManager {
   /** A click in the game; true if it did something, otherwise it captures the mouse. */
   onClick: () => boolean = () => false;
+  /** The player let the mouse go themselves (Esc). */
+  onMouseFreed: () => void = () => {};
   /** Where the mouse points on the screen, from -1 to 1 (up and right): its middle once the mouse is captured. */
   readonly pointer = new Vector2();
 
@@ -45,7 +47,12 @@ export class InputManager {
       if (!document.pointerLockElement) this.pointAt(event);
       if (!this.onClick()) this.captureMouse();
     });
-    document.addEventListener('pointerlockchange', () => this.pointer.set(0, 0));
+    document.addEventListener('pointerlockchange', () => {
+      this.pointer.set(0, 0);
+      const isFreed = !document.pointerLockElement && this.enabled && this.capturesMouse;
+      // Without the focus, the window was left rather than Esc pressed.
+      if (isFreed && document.hasFocus()) this.onMouseFreed();
+    });
     window.addEventListener('keydown', (event) => this.onKeyDown(event));
     window.addEventListener('keyup', (event) => this.held.delete(event.code));
     // Keys let go while the window is left never come back as releases.

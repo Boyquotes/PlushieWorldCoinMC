@@ -36,6 +36,7 @@ export interface VrEvents {
   /** To the left if positive, in radians. */
   onTurn: (angle: number) => void;
   onFly: () => void;
+  onNight: () => void;
 }
 
 interface Hand {
@@ -211,7 +212,7 @@ export class VrMode {
     return eyes.addScaledVector(backward, distance);
   }
 
-  /** Moves, and flies. */
+  /** Moves, flies, and changes the time of day. */
   private readLeft(x: number, y: number, isDown: (button: number) => boolean) {
     const length = Math.hypot(x, y);
     if (length > DEAD_ZONE) this.input.setStick(x, -y);
@@ -219,6 +220,7 @@ export class VrMode {
     if (length > RUN_FROM) this.input.hold('run');
     else this.input.release('run');
     if (this.wasPressed('fly', isDown(BUTTON.lower))) this.events.onFly();
+    if (this.wasPressed('night', isDown(BUTTON.stick))) this.events.onNight();
     if (this.wasPressed('center', isDown(BUTTON.upper))) this.needsCentering = true;
   }
 

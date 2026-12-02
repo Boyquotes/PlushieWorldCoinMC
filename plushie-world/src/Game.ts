@@ -22,6 +22,8 @@ import { OrbitCamera } from './player/OrbitCamera.ts';
 import { PlayerController } from './player/PlayerController.ts';
 import { Plushie, loadPlushieModel, type PlushieModel } from './player/Plushie.ts';
 import { RemotePlayer } from './player/RemotePlayer.ts';
+import { PauseMenu } from './pause/PauseMenu.ts';
+import { Settings, type SettingValues } from './settings/Settings.ts';
 import { FlyButton } from './ui/FlyButton.ts';
 import { FpsMeter } from './ui/FpsMeter.ts';
 import type { Hud } from './ui/Hud.ts';
@@ -30,6 +32,7 @@ import { SoundButton } from './ui/SoundButton.ts';
 import { CoinStand } from './world/CoinStand.ts';
 import { PRICE_BOXES, SPAWN, circleBlock } from './world/layout.ts';
 import { LinkPicker } from './world/LinkPicker.ts';
+import { Sky } from './world/Sky.ts';
 import { buildWorld } from './world/World.ts';
 import { VrButton } from './vr/VrButton.ts';
 import { VrHud } from './vr/VrHud.ts';
@@ -86,6 +89,9 @@ export class Game {
   private readonly raycaster = new THREE.Raycaster();
   private debug = false;
   private readonly sounds = new Sounds();
+  private readonly settings = new Settings();
+  private readonly sky = new Sky(this.scene);
+  private readonly pauseMenu: PauseMenu;
   private readonly coinField: CoinField;
   private readonly hunt: CoinHunt;
   private readonly confetti: Confetti;
@@ -113,7 +119,6 @@ export class Game {
     this.physics = physics;
     this.model = model;
 
-    this.renderer.setPixelRatio(Math.min(window.devicePixelRatio, MAX_PIXEL_RATIO));
     this.renderer.shadowMap.enabled = true;
     container.append(this.renderer.domElement);
     this.input = new InputManager(this.renderer.domElement);
@@ -134,12 +139,20 @@ export class Game {
     this.kioskPanel = new KioskPanel(kioskEvents);
     this.input.onClick = () => this.openAimedLink() || this.openAimedKiosk();
 
+    this.pauseMenu = new PauseMenu(this.settings, {
+      onOpen: () => this.input.disable(),
+      onClose: () => this.input.enable(),
+      onLeave: () => window.location.reload(),
+    });
+    this.input.onMouseFreed = () => this.pauseMenu.open();
+
     this.vr = new VrMode(this.renderer, this.scene, this.orbit.camera, this.input, {
       onStart: () => this.enterVr(),
       onEnd: () => this.leaveVr(),
       onSelect: () => this.pressInVr(),
       onTurn: (angle) => (this.orbit.yaw += angle),
       onFly: () => this.flyButton.toggle(),
+      onNight: () => this.settings.change({ night: !this.settings.values.night }),
     });
     this.vrHud = new VrHud(this.orbit.camera);
     this.vrKiosk = new VrKiosk(this.vr.rig, kioskEvents);
@@ -164,6 +177,7 @@ export class Game {
     // Behind the menu.
     this.coinField.fill(DEFAULT_COIN_COUNT);
 
+    this.settings.follow((values) => this.applySettings(values));
     this.resize();
     window.addEventListener('resize', () => this.resize());
     // The world behind the menu, until the game starts.
@@ -177,10 +191,8 @@ export class Game {
     this.plushie.object.add(this.nameTag.sprite);
     this.sounds.enable();
     this.debug = debug;
-    if (debug) {
-      this.fpsMeter.show();
-      this.flyButton.show();
-    }
+    if (debug) this.flyButton.show();
+    this.showFps();
     this.hunt.start(network?.coinCount ?? coinCount);
     if (network) this.connect(network);
     else this.hunt.playAlone(ALONE_ID);
@@ -189,6 +201,33 @@ export class Game {
     this.showCoins();
     this.input.enable();
     this.playing = true;
+  }
+
+  private applySettings(values: Readonly<SettingValues>) {
+    this.sky.setNight(values.night);
+    this.sky.setShadows(values.shadows);
+    this.sky.setViewDistance(values.viewDistance);
+    this.orbit.setFieldOfView(values.fieldOfView);
+    this.orbit.lookSpeed = values.lookSpeed / 100;
+    this.sounds.setVolumes({
+      master: values.masterVolume / 100,
+      steps: values.stepVolume / 100,
+      coins: values.coinVolume / 100,
+      music: values.musicVolume / 100,
+    });
+    this.applySharpness();
+    this.showFps();
+  }
+
+  /** The headset has its own. */
+  private applySharpness() {
+    if (this.vr.presenting) return;
+    const full = Math.min(window.devicePixelRatio, MAX_PIXEL_RATIO);
+    this.renderer.setPixelRatio((full * this.settings.values.sharpness) / 100);
+  }
+
+  private showFps() {
+    this.fpsMeter.setShown(this.debug || this.settings.values.showFps);
   }
 
   private aim(): THREE.Raycaster {
@@ -227,6 +266,7 @@ export class Game {
 
   private enterVr() {
     this.kioskPanel.close();
+    this.pauseMenu.close();
     this.input.capturesMouse = false;
     document.exitPointerLock?.();
   }
@@ -236,6 +276,7 @@ export class Game {
     this.vrHud.hide();
     this.input.capturesMouse = !IS_TOUCH;
     this.showSelf(true);
+    this.applySharpness();
     this.resize();
   }
 
@@ -376,6 +417,7 @@ export class Game {
     for (const stand of this.coinStands) stand.update(deltaTime);
     this.circleStand?.update(deltaTime);
     this.circleBox?.update(deltaTime, this.player.feet);
+    this.sky.update(deltaTime);
     this.coinField.update(deltaTime);
     this.confetti.update(deltaTime, feet);
     this.sendPose(deltaTime);
