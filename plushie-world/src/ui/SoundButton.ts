@@ -1,7 +1,7 @@
 import type { Sounds } from '../audio/Sounds.ts';
 import { loadPreference, savePreference } from '../preferences.ts';
 import { byId } from './dom.ts';
-import { bindHudButton } from './hudButton.ts';
+import { bindHudButton, labelHudButton } from './hudButton.ts';
 
 const MUTE_KEY = 'm';
 
@@ -25,7 +25,7 @@ export class SoundButton {
 
   private apply() {
     this.sounds.setMuted(this.muted);
-    this.button.textContent = this.muted ? '🔇 Sound off (M)' : '🔊 Sound on (M)';
+    labelHudButton(this.button, this.muted ? '🔇 Sound off' : '🔊 Sound on', '(M)');
     this.button.setAttribute('aria-pressed', String(this.muted));
   }
 }

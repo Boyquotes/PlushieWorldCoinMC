@@ -8,6 +8,7 @@ import { CoinField, coinCenter } from './hunt/CoinField.ts';
 import { CoinHunt } from './hunt/CoinHunt.ts';
 import { Confetti } from './hunt/Confetti.ts';
 import { InputManager } from './input/InputManager.ts';
+import { TouchControls } from './input/TouchControls.ts';
 import { CoinClone } from './kiosk/CoinClone.ts';
 import { Kiosk } from './kiosk/Kiosk.ts';
 import { KioskPanel } from './kiosk/KioskPanel.ts';
@@ -23,6 +24,7 @@ import { RemotePlayer } from './player/RemotePlayer.ts';
 import { FlyButton } from './ui/FlyButton.ts';
 import { FpsMeter } from './ui/FpsMeter.ts';
 import type { Hud } from './ui/Hud.ts';
+import { IS_TOUCH } from './ui/touch.ts';
 import { SoundButton } from './ui/SoundButton.ts';
 import { CoinStand } from './world/CoinStand.ts';
 import { PRICE_BOXES, SPAWN } from './world/layout.ts';
@@ -33,7 +35,8 @@ import { buildWorld } from './world/World.ts';
 const STEP = 1 / 60;
 /** After a longer pause (a hidden tab), the time beyond this is skipped. */
 const MAX_FRAME_TIME = 0.1;
-const MAX_PIXEL_RATIO = 2;
+/** Less on phones and tablets, whose screens have many small pixels and whose graphics are slower. */
+const MAX_PIXEL_RATIO = IS_TOUCH ? 1.5 : 2;
 /** Below this, the player fell out of the world. */
 const FALL_LIMIT = -20;
 /** This player's id while in no room. */
@@ -50,6 +53,7 @@ export class Game {
   private readonly clock = new THREE.Clock();
   private readonly orbit = new OrbitCamera();
   private readonly input: InputManager;
+  private readonly touchControls: TouchControls;
   private readonly physics: PhysicsSystem;
   private readonly model: PlushieModel;
   private readonly hud: Hud;
@@ -70,7 +74,10 @@ export class Game {
   private readonly hunt: CoinHunt;
   private readonly confetti: Confetti;
   private readonly fpsMeter = new FpsMeter();
-  private readonly flyButton = new FlyButton((flying) => (this.player.flying = flying));
+  private readonly flyButton = new FlyButton((flying) => {
+    this.player.flying = flying;
+    this.touchControls.setFlying(flying);
+  });
   /** Time not stepped yet, and where the player was before the last step: frames are drawn in between. */
   private unstepped = 0;
   private readonly previousFeet = new THREE.Vector3();
@@ -95,6 +102,8 @@ export class Game {
     container.append(this.renderer.domElement);
     this.input = new InputManager(this.renderer.domElement);
 
+    this.touchControls = new TouchControls(this.input, this.renderer.domElement);
+
     buildWorld(this.scene, physics);
     this.coinStands = PRICE_BOXES.map((block) => new CoinStand(this.scene, physics, block));
     this.linkPicker = new LinkPicker(this.coinStands.map(({ linkPanel }) => linkPanel), physics);
@@ -105,7 +114,7 @@ export class Game {
       onChoose: (symbol) => this.chooseBox(symbol),
       onRemove: () => this.chooseBox(null),
     });
-    this.input.onClick = () => this.openAimedLink();
+    this.input.onClick = () => this.openAimedLink() || this.openAimedKiosk();
 
     this.player = new PlayerController(physics, spawnPoint());
     this.previousFeet.copy(this.player.feet);
@@ -163,6 +172,18 @@ export class Game {
     const link = this.aimedLink();
     if (link) window.open(link.url, '_blank', 'noopener,noreferrer');
     return link !== null;
+  }
+
+  /** Pressing the kiosk opens it, from as near as the key does. */
+  private isKioskAimed(): boolean {
+    const near = this.playing && this.kiosk.isNear(this.player.feet);
+    return near && this.kiosk.isAt(this.input.pointer, this.orbit.camera);
+  }
+
+  private openAimedKiosk(): boolean {
+    const aimed = this.isKioskAimed();
+    if (aimed) this.kioskPanel.open();
+    return aimed;
   }
 
   /** A player chose the box to have in the circle, or none: all those of the room see it. */
@@ -270,7 +291,7 @@ export class Game {
     this.sendPose(deltaTime);
 
     this.orbit.update(deltaTime, feet, this.physics);
-    this.renderer.domElement.style.cursor = this.aimedLink() ? 'pointer' : '';
+    this.renderer.domElement.style.cursor = this.aimedLink() || this.isKioskAimed() ? 'pointer' : '';
     this.renderer.render(this.scene, this.orbit.camera);
   }
 
@@ -302,7 +323,7 @@ export class Game {
   /** The keys held, turned with the view. */
   private moveDirection(): THREE.Vector3 {
     const { x, y } = this.input.move;
-    return new THREE.Vector3(x, 0, -y).normalize().applyAxisAngle(UP, this.orbit.yaw);
+    return new THREE.Vector3(x, 0, -y).clampLength(0, 1).applyAxisAngle(UP, this.orbit.yaw);
   }
 
   private respawn() {

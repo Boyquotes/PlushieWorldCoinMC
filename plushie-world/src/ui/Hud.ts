@@ -1,9 +1,8 @@
 import { copyText } from './clipboard.ts';
 import { byId } from './dom.ts';
-import { bindHudButton } from './hudButton.ts';
+import { bindHudButton, labelHudButton } from './hudButton.ts';
 
 const COPY_KEY = 'c';
-const COPY_LABEL = 'Copy code (C)';
 /** How long the copy button says whether it worked. */
 const COPY_NOTICE_MS = 1500;
 
@@ -25,6 +24,7 @@ export class Hud {
       this.hint.hidden = captured;
       this.crosshair.hidden = !captured;
     });
+    this.labelCopyButton();
     bindHudButton(this.copyButton, COPY_KEY, () => void this.copyRoomCode());
   }
 
@@ -56,11 +56,15 @@ export class Hud {
     this.announcement.hidden = text === '';
   }
 
+  private labelCopyButton() {
+    labelHudButton(this.copyButton, 'Copy code', '(C)');
+  }
+
   private async copyRoomCode() {
     if (!this.roomCode) return;
     const copied = await copyText(this.roomCode);
     this.copyButton.textContent = copied ? 'Copied!' : 'Could not copy';
     clearTimeout(this.copyNoticeTimer);
-    this.copyNoticeTimer = window.setTimeout(() => (this.copyButton.textContent = COPY_LABEL), COPY_NOTICE_MS);
+    this.copyNoticeTimer = window.setTimeout(() => this.labelCopyButton(), COPY_NOTICE_MS);
   }
 }

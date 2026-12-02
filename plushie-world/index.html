@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <link rel="icon" href="data:," />
     <title>Plushie World</title>
   </head>
@@ -23,6 +23,13 @@
       </div>
       <div id="hud-crosshair" hidden></div>
       <button id="hud-kiosk" type="button" hidden>Find a crypto (Enter)</button>
+      <div id="touch">
+        <div id="touch-stick"><div id="touch-knob"></div></div>
+        <div id="touch-buttons">
+          <div id="touch-down" role="button" aria-label="Down" hidden>▼</div>
+          <div id="touch-jump" role="button" aria-label="Jump, or up while flying">▲</div>
+        </div>
+      </div>
       <span id="hud-hint">Click to look around with the mouse</span>
     </div>
 
@@ -33,7 +40,7 @@
         <div id="kiosk-keys"></div>
         <div class="kiosk-actions">
           <button id="kiosk-remove" type="button" hidden>Remove the box</button>
-          <button id="kiosk-close" type="button">Close (Esc)</button>
+          <button id="kiosk-close" type="button"></button>
         </div>
       </div>
     </div>
@@ -55,6 +62,9 @@
           </form>
         </fieldset>
         <p id="menu-message" role="status">Loading…</p>
+        <p class="menu-touch">
+          Stick: move, pushed to its edge: run<br />▲: jump (twice: higher)<br />Slide: look · Two fingers: zoom<br />Tap: open a link, or the kiosk
+        </p>
         <p class="menu-keys">
           WASD or arrows: move<br />Shift: run · Space: jump (twice: higher) · C: copy room code<br />M: sound on or off<br />Mouse: look · Wheel: zoom · Click: open a link<br />Esc: free the mouse
         </p>

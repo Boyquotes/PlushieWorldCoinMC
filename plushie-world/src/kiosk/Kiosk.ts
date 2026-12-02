@@ -13,6 +13,9 @@ const WHITE = '#ffffff';
 
 /** The desk in the middle of the world, with a sign on it that says what it is for. */
 export class Kiosk {
+  private readonly meshes: THREE.Mesh[];
+  private readonly raycaster = new THREE.Raycaster();
+
   constructor(scene: THREE.Scene, physics: PhysicsSystem) {
     const { position, size, color } = KIOSK;
     const counterSize = new THREE.Vector3(size[0], COUNTER_HEIGHT, size[2]);
@@ -24,11 +27,18 @@ export class Kiosk {
     const sign = new THREE.Mesh(new THREE.BoxGeometry(...SIGN_SIZE), [frame, frame, frame, frame, face, face]);
     sign.position.set(position[0], size[1] - SIGN_SIZE.y / 2, position[2]);
 
-    for (const mesh of [counter, sign]) {
+    this.meshes = [counter, sign];
+    for (const mesh of this.meshes) {
       mesh.castShadow = true;
       scene.add(mesh);
     }
     physics.addFixedBox(new THREE.Vector3(...position), new THREE.Vector3(...size));
+  }
+
+  /** Whether a point of the screen (from -1 to 1) is on it. */
+  isAt(pointer: THREE.Vector2, camera: THREE.Camera): boolean {
+    this.raycaster.setFromCamera(pointer, camera);
+    return this.raycaster.intersectObjects(this.meshes, false).length > 0;
   }
 
   isNear(feet: THREE.Vector3): boolean {
@@ -51,9 +61,14 @@ function createSign(): THREE.Texture {
     context.fillStyle = color;
     context.fillText(text, canvas.width / 2, y * canvas.height, canvas.width * 0.9);
   };
-  write('FIND', 0.22, 62, WHITE);
-  write('A CRYPTO', 0.5, 80, GOLD);
-  write('Press Enter', 0.8, 42, WHITE);
+  write('FIND A', 0.2, 58, WHITE);
+  write('CRYPTO', 0.46, 84, GOLD);
+  // It looks like the button it is.
+  context.fillStyle = GOLD;
+  context.beginPath();
+  context.roundRect(canvas.width * 0.14, canvas.height * 0.67, canvas.width * 0.72, canvas.height * 0.25, 18);
+  context.fill();
+  write('PRESS HERE', 0.8, 46, NIGHT);
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.anisotropy = 8;

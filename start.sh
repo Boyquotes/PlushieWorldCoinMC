@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
 # Starts plushie-api (prices) and plushie-world (the game) together. Ctrl+C stops both.
+# With --lan, the phones, tablets, and computers of the same network can play too.
 set -euo pipefail
 # Each program gets its own process group: stopping one also stops what it started, and nothing else.
 set -m
@@ -10,6 +11,7 @@ GAME_DIR="$ROOT/plushie-world"
 API_ENV="$API_DIR/.env"
 GAME_PORT=5180
 API_PID=''
+LAN_IP=''
 GAME_PID=''
 
 fail() {
@@ -58,10 +60,28 @@ wait_for_port() {
   fail "$name did not start in time."
 }
 
+# This computer's address on its network.
+find_lan_ip() {
+  node -p "Object.values(os.networkInterfaces()).flat().find((a) => a.family === 'IPv4' && !a.internal)?.address ?? ''"
+}
+
 command -v node >/dev/null || fail 'Node is missing: install version 22.18 or newer.'
 [[ -f "$API_ENV" ]] || fail "plushie-api/.env is missing: copy plushie-api/.env.example to it and put your key in."
 API_PORT="$(env_value PORT)"
 [[ -n "$API_PORT" ]] || fail 'PORT is missing in plushie-api/.env.'
+
+GAME_OPTIONS=(--strictPort --port "$GAME_PORT")
+if [[ "${1:-}" == --lan ]]; then
+  LAN_IP="$(find_lan_ip)"
+  [[ -n "$LAN_IP" ]] || fail 'this computer is on no network.'
+  # These win over plushie-api's .env.
+  export HOST=0.0.0.0
+  CORS_ORIGINS="$(env_value CORS_ORIGINS),http://$LAN_IP:$GAME_PORT"
+  export CORS_ORIGINS
+  GAME_OPTIONS+=(--host)
+elif [[ -n "${1:-}" ]]; then
+  fail "unknown option: $1 (there is only --lan)."
+fi
 
 install_if_missing "$API_DIR" nest
 install_if_missing "$GAME_DIR" vite
@@ -74,13 +94,14 @@ trap 'exit 143' TERM
 
 (cd "$API_DIR" && exec npm run dev -- --preserveWatchOutput) </dev/null &
 API_PID=$!
-(cd "$GAME_DIR" && exec npm run dev -- --strictPort --port "$GAME_PORT") </dev/null &
+(cd "$GAME_DIR" && exec npm run dev -- "${GAME_OPTIONS[@]}") </dev/null &
 GAME_PID=$!
 
 wait_for_port "$API_PID" "$API_PORT" 'The API'
 wait_for_port "$GAME_PID" "$GAME_PORT" 'The game'
 echo
 echo "Game:  http://localhost:$GAME_PORT"
+[[ -z "$LAN_IP" ]] || echo "Other devices of the network: http://$LAN_IP:$GAME_PORT"
 echo "API:   http://127.0.0.1:$API_PORT/status"
 echo 'Ctrl+C stops both.'
 

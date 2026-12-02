@@ -36,7 +36,10 @@ leaves gives their coins back.
 At the kiosk, type a crypto on its keyboard (clicked, or the real one): a copy of its box comes into the circle, for
 all the players of the room. The next one takes its place.
 
-Tick Debug in the menu to see the frames per second, alone or in a room (each player chooses for themselves). It also puts 2 coins
+On a phone or a tablet, a stick moves (pushed to its edge: runs), ▲ jumps, one finger looks around, two zoom, and a tap
+opens links and the kiosk. `../start.sh --lan` lets them play.
+
+Debug, ticked at first in the menu, shows the frames per second, alone or in a room (each player chooses for themselves). It also puts 2 coins
 in the menu, which can still be changed, and adds a Fly button (F): Space goes up, E down, and Shift is faster.
 
 The name chosen in the menu and the sound turned off are kept in the browser for the next time.

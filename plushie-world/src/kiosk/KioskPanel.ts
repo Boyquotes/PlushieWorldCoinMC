@@ -1,5 +1,5 @@
 import { byId } from '../ui/dom.ts';
-import { bindHudButton } from '../ui/hudButton.ts';
+import { bindHudButton, labelHudButton } from '../ui/hudButton.ts';
 import { PRICE_BOXES } from '../world/layout.ts';
 import { searchBoxes } from './search.ts';
 
@@ -31,11 +31,14 @@ export class KioskPanel {
     this.events = events;
     const keys = [...LETTERS, ERASE].map((label) => createButton(label, () => this.press(label)));
     byId('kiosk-keys').append(...keys);
-    byId('kiosk-close').addEventListener('click', () => this.close());
+    const closeButton = byId<HTMLButtonElement>('kiosk-close');
+    labelHudButton(closeButton, 'Close', '(Esc)');
+    closeButton.addEventListener('click', () => this.close());
     this.removeButton.addEventListener('click', () => {
       this.close();
       this.events.onRemove();
     });
+    labelHudButton(this.openButton, '⌨ Find a crypto', '(Enter)');
     bindHudButton(this.openButton, 'enter', () => this.open());
     // Before all the game's other keys: they do nothing while the panel is open.
     window.addEventListener('keydown', (event) => this.onKeyDown(event), { capture: true });
@@ -55,7 +58,8 @@ export class KioskPanel {
     this.removeButton.hidden = !removable;
   }
 
-  private open() {
+  open() {
+    if (this.isOpen) return;
     this.root.hidden = false;
     this.openButton.hidden = true;
     this.setText('');

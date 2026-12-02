@@ -1,5 +1,5 @@
 import { byId } from './dom.ts';
-import { bindHudButton } from './hudButton.ts';
+import { bindHudButton, labelHudButton } from './hudButton.ts';
 
 const FLY_KEY = 'f';
 
@@ -22,7 +22,8 @@ export class FlyButton {
   }
 
   private apply() {
-    this.button.textContent = this.flying ? 'Fly on (F) · Space: up · E: down' : 'Fly off (F)';
+    if (this.flying) labelHudButton(this.button, 'Fly on', '(F) · Space: up · E: down');
+    else labelHudButton(this.button, 'Fly off', '(F)');
     this.button.setAttribute('aria-pressed', String(this.flying));
   }
 }

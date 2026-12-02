@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { IS_TOUCH } from '../ui/touch.ts';
 import type { PhysicsSystem } from '../physics/PhysicsSystem.ts';
 import { BLOCKS, CIRCLE_RADIUS, TREES, WORLD_SIZE, type Block } from './layout.ts';
 
@@ -39,7 +40,7 @@ function addSky(scene: THREE.Scene) {
   const sun = new THREE.DirectionalLight(0xfff3dc, 2);
   sun.position.set(25, 45, 20);
   sun.castShadow = true;
-  sun.shadow.mapSize.set(2048, 2048);
+  sun.shadow.mapSize.setScalar(IS_TOUCH ? 1024 : 2048);
   sun.shadow.normalBias = 0.05;
   const reach = WORLD_SIZE * 0.6;
   Object.assign(sun.shadow.camera, { left: -reach, right: reach, top: reach, bottom: -reach, near: 1, far: 130 });

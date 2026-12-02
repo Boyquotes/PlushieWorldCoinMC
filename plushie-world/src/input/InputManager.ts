@@ -1,4 +1,5 @@
 import { Vector2 } from 'three';
+import { IS_TOUCH } from '../ui/touch.ts';
 
 /** Keys by their place on the keyboard, so WASD is ZQSD on a French one. */
 const KEYS = {
@@ -12,7 +13,7 @@ const KEYS = {
   down: ['KeyE'],
 } as const;
 
-type Action = keyof typeof KEYS;
+export type Action = keyof typeof KEYS;
 
 /**
  * The keyboard, and the mouse once captured by a click in the game. Off until `enable`: the menu needs the keys too
@@ -27,13 +28,20 @@ export class InputManager {
   private readonly element: HTMLElement;
   private enabled = false;
   private readonly held = new Set<string>();
+  /** Actions held on the screen rather than with keys. */
+  private readonly touched = new Set<Action>();
+  private stick = { x: 0, y: 0 };
   private jumpPressed = false;
   private look = { x: 0, y: 0 };
   private zoom = 0;
 
   constructor(element: HTMLElement) {
     this.element = element;
-    element.addEventListener('click', () => this.onClick() || this.captureMouse());
+    element.addEventListener('click', (event) => {
+      // A finger's tap points where it is.
+      if (!document.pointerLockElement) this.pointAt(event);
+      if (!this.onClick()) this.captureMouse();
+    });
     document.addEventListener('pointerlockchange', () => this.pointer.set(0, 0));
     window.addEventListener('keydown', (event) => this.onKeyDown(event));
     window.addEventListener('keyup', (event) => this.held.delete(event.code));
@@ -53,25 +61,54 @@ export class InputManager {
   disable() {
     this.enabled = false;
     this.held.clear();
+    this.touched.clear();
+    this.stick = { x: 0, y: 0 };
     this.jumpPressed = false;
-    document.exitPointerLock();
+    document.exitPointerLock?.();
   }
 
   /** Hides the pointer and turns the view with it; the browser may refuse (it needs a recent click). */
   private captureMouse() {
+    if (IS_TOUCH || !this.enabled) return;
     Promise.resolve(this.element.requestPointerLock()).catch(() => {});
   }
 
   isHeld(action: Action): boolean {
-    return KEYS[action].some((code) => this.held.has(code));
+    return this.touched.has(action) || KEYS[action].some((code) => this.held.has(code));
   }
 
-  /** The keys held, as a direction: x to the right, y forward. */
+  /** The keys held, or the stick, as a direction of any length: x to the right, y forward. */
   get move(): { x: number; y: number } {
     return {
-      x: Number(this.isHeld('right')) - Number(this.isHeld('left')),
-      y: Number(this.isHeld('forward')) - Number(this.isHeld('backward')),
+      x: Number(this.isHeld('right')) - Number(this.isHeld('left')) + this.stick.x,
+      y: Number(this.isHeld('forward')) - Number(this.isHeld('backward')) + this.stick.y,
     };
+  }
+
+  /** On a touch screen: like `move`, up to a length of 1. */
+  setStick(x: number, y: number) {
+    this.stick = { x, y };
+  }
+
+  /** As if its key was pressed, until `release`. */
+  hold(action: Action) {
+    if (!this.enabled) return;
+    if (action === 'jump') this.jumpPressed = true;
+    this.touched.add(action);
+  }
+
+  release(action: Action) {
+    this.touched.delete(action);
+  }
+
+  addLook(x: number, y: number) {
+    if (!this.enabled) return;
+    this.look.x += x;
+    this.look.y += y;
+  }
+
+  addZoom(amount: number) {
+    if (this.enabled) this.zoom += amount;
   }
 
   /** The keys held to fly up (1) or down (-1). */
@@ -112,11 +149,15 @@ export class InputManager {
 
   private onMouseMove(event: MouseEvent) {
     if (document.pointerLockElement !== this.element) {
-      this.pointer.set((event.clientX / window.innerWidth) * 2 - 1, 1 - (event.clientY / window.innerHeight) * 2);
+      this.pointAt(event);
       return;
     }
     this.look.x += event.movementX;
     this.look.y += event.movementY;
+  }
+
+  private pointAt({ clientX, clientY }: MouseEvent) {
+    this.pointer.set((clientX / window.innerWidth) * 2 - 1, 1 - (clientY / window.innerHeight) * 2);
   }
 
   private onWheel(event: WheelEvent) {

@@ -12,4 +12,5 @@ cp plushie-api/.env.example plushie-api/.env # the first time: then put your Coi
 ./start.sh
 ```
 
-Then open http://localhost:5180. Ctrl+C stops the game and the API. Each folder's README says how to start it alone.
+Then open http://localhost:5180. `./start.sh --lan` lets the phones and tablets of the same network play too: it says which
+address to open there. Ctrl+C stops the game and the API. Each folder's README says how to start it alone.

@@ -29,6 +29,8 @@ export class Sounds {
     this.context ??= new AudioContext();
     void this.context.resume();
     if (this.output) return;
+    // Some browsers (on phones above all) still wait for the next press.
+    window.addEventListener('pointerup', () => void this.context?.resume());
     const master = this.context.createGain();
     master.connect(this.context.destination);
     this.output = master;

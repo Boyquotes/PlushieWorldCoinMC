@@ -1,6 +1,9 @@
 import * as THREE from 'three';
 import type { PhysicsSystem } from '../physics/PhysicsSystem.ts';
 
+const WIDE_FOV = 60;
+/** For screens higher than wide. */
+const TALL_FOV = 78;
 const LOOK_SPEED = 0.0025;
 const ZOOM_SPEED = 0.005;
 const MIN_DISTANCE = 2.5;
@@ -19,7 +22,7 @@ const TARGET_HEIGHT = 2.7;
 
 /** The third-person view: turns around the player with the mouse, and stays on this side of walls. */
 export class OrbitCamera {
-  readonly camera = new THREE.PerspectiveCamera(60, 1, 0.1, 300);
+  readonly camera = new THREE.PerspectiveCamera(WIDE_FOV, 1, 0.1, 300);
   yaw = 0;
 
   private pitch = 0.3;
@@ -54,6 +57,8 @@ export class OrbitCamera {
   }
 
   resize(aspect: number) {
+    // An upright phone would see too little to its left and right.
+    this.camera.fov = aspect < 1 ? TALL_FOV : WIDE_FOV;
     this.camera.aspect = aspect;
     this.camera.updateProjectionMatrix();
   }
