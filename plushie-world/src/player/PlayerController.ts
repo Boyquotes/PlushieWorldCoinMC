@@ -55,7 +55,7 @@ interface GroundContact {
   normal: THREE.Vector3Like;
 }
 
-/** A capsule that walks, runs, climbs slopes, and jumps. */
+/** A capsule that walks, runs, climbs slopes, and jumps, twice if asked. */
 export class PlayerController {
   /** The direction last walked in (0 faces +Z). */
   yaw = 0;
@@ -70,6 +70,8 @@ export class PlayerController {
   private coyoteTimer = 0;
   private jumpBuffer = 0;
   private takingOff = false;
+  /** In a jump from the ground: another one may follow before landing. */
+  private canDoubleJump = false;
 
   constructor(physics: PhysicsSystem, spawn: THREE.Vector3) {
     this.physics = physics;
@@ -112,6 +114,7 @@ export class PlayerController {
     this.coyoteTimer = 0;
     this.jumpBuffer = 0;
     this.takingOff = false;
+    this.canDoubleJump = false;
   }
 
   /** On the ground, or jumping off it and falling back. */
@@ -125,8 +128,13 @@ export class PlayerController {
 
     this.coyoteTimer = grounded ? COYOTE_TIME : Math.max(0, this.coyoteTimer - deltaTime);
     this.jumpBuffer = intent.jump ? JUMP_BUFFER : Math.max(0, this.jumpBuffer - deltaTime);
+    if (grounded) this.canDoubleJump = false;
     if (this.jumpBuffer > 0 && this.coyoteTimer > 0) {
       this.jump();
+      this.canDoubleJump = true;
+    } else if (intent.jump && this.canDoubleJump) {
+      this.jump();
+      this.canDoubleJump = false;
     } else if (grounded) {
       // Along the slope, and down onto the ground rather than floating off it.
       const settle = Math.max(0, ground.gap - CONTACT_MARGIN) / deltaTime;

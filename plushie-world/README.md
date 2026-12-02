@@ -21,7 +21,7 @@ For the price there too, set `HOST=0.0.0.0` in plushie-api's `.env` and add the 
 | -------------------------------- | -------------- |
 | WASD (ZQSD on AZERTY), or arrows | Move           |
 | Shift                            | Run            |
-| Space                            | Jump           |
+| Space                            | Jump; again in the air: double jump |
 | Mouse                            | Look           |
 | Wheel                            | Zoom           |
 | Click                            | Open the link under the circle (or under the freed mouse) |

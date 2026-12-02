@@ -187,3 +187,27 @@ test('flies faster than it runs, but neither through walls nor out of the world'
   run(5, { ...STAY, run: true, climb: -1 });
   assertNear(player.feet.y, 0, 0.1);
 });
+
+test('jumps once more in the air, and only once', async () => {
+  const { player, run } = await playerAt(0, 12);
+  let top = 0;
+  const jump = (seconds: number) => run(seconds, { ...STAY, jump: true }, () => (top = Math.max(top, player.feet.y)));
+  jump(0.4);
+  jump(0.4);
+  jump(0.4);
+  assertNear(top, 4.8, 0.3);
+  assert.equal(player.jumps, 2);
+  run(1.5, STAY);
+  assertNear(player.feet.y, 0, 0.05);
+  jump(0.3);
+  jump(0.3);
+  assert.equal(player.jumps, 4);
+});
+
+test('cannot jump in the air without having jumped from the ground', async () => {
+  const { player, run } = await playerAt(0, 12);
+  player.teleport(new THREE.Vector3(0, 10, 12));
+  run(0.3, STAY);
+  run(0.2, { ...STAY, jump: true });
+  assert.equal(player.jumps, 0);
+});
