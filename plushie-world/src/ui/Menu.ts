@@ -23,6 +23,7 @@ export class Menu {
     this.coinCount.max = String(MAX_COIN_COUNT);
     this.coinCount.value = String(DEFAULT_COIN_COUNT);
     this.debug.addEventListener('change', () => this.setDebugCoins());
+    this.setDebugCoins();
 
     const play = async (enterRoom?: (network: NetworkManager, options: GameOptions) => Promise<void>) => {
       const options = this.readOptions();
