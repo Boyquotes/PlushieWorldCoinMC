@@ -70,6 +70,6 @@ test("only images, and only from CoinMarketCap's own addresses", async () => {
 });
 
 test('an unknown coin is refused without asking CoinMarketCap', async () => {
-  await assert.rejects(createServices().logos.getLogo('DOGE'), { status: 404 });
+  await assert.rejects(createServices().logos.getLogo('NOCOIN'), { status: 404 });
   assert.equal(cmc.asked.length, 0);
 });
