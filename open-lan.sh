@@ -14,7 +14,8 @@ fail() {
 }
 
 command -v node >/dev/null || fail 'Node is missing: install version 22.18 or newer.'
-LAN_IP="$(node -p "Object.values(os.networkInterfaces()).flat().find((a) => a.family === 'IPv4' && !a.internal)?.address ?? ''")"
+# 169.254.*: an interface that got no address from any network.
+LAN_IP="$(node -p "Object.values(os.networkInterfaces()).flat().find((a) => a.family === 'IPv4' && !a.internal && !a.address.startsWith('169.254.'))?.address ?? ''")"
 [[ -n "$LAN_IP" ]] || fail 'this computer is on no network.'
 export LAN_IP
 lsof -nP -iTCP:"$GAME_PORT" -sTCP:LISTEN >/dev/null 2>&1 || fail 'the game is not started: ./start.sh'
