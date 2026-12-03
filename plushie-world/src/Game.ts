@@ -511,7 +511,7 @@ export class Game {
   }
 
   private stepPlayer(deltaTime: number) {
-    const look = this.input.takeLook();
+    const look = this.input.takeLook(deltaTime);
     this.orbit.look(look.x, look.y);
     this.orbit.zoom(this.input.takeZoom());
 

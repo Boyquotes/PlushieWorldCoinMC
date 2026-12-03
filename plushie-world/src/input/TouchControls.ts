@@ -1,5 +1,6 @@
 import { byId } from '../ui/dom.ts';
 import type { Action, InputManager } from './InputManager.ts';
+import { TouchStick } from './TouchStick.ts';
 
 /** The stick pushed farther than this share of its way runs. */
 const RUN_FROM = 0.9;
@@ -8,19 +9,20 @@ const LOOK_FACTOR = 2;
 /** Wheel units for each pixel two fingers come closer or apart. */
 const PINCH_FACTOR = 4;
 
-/** On touch screens: a stick, buttons, and the rest of the screen to look around (one finger) and zoom (two). */
+/**
+ * On touch screens: a stick to move, another to look around, buttons, and the rest of the screen to look around
+ * too (one finger) and zoom (two).
+ */
 export class TouchControls {
   private readonly input: InputManager;
-  private readonly stick = byId('touch-stick');
-  private readonly knob = byId('touch-knob');
   private readonly downButton = byId('touch-down');
   /** The fingers on the world, and where they are. */
   private readonly fingers = new Map<number, { x: number; y: number }>();
-  private stickPointer: number | null = null;
 
   constructor(input: InputManager, world: HTMLElement) {
     this.input = input;
-    this.bindStick();
+    new TouchStick(byId('touch-stick'), byId('touch-knob'), (x, y) => this.moveStick(x, y));
+    new TouchStick(byId('touch-look-stick'), byId('touch-look-knob'), (x, y) => input.setLookStick(x, y));
     this.bindButton(byId('touch-jump'), 'jump');
     this.bindButton(this.downButton, 'down');
     this.bindWorld(world);
@@ -32,39 +34,9 @@ export class TouchControls {
     this.input.release('down');
   }
 
-  private bindStick() {
-    const { stick } = this;
-    stick.addEventListener('pointerdown', (event) => {
-      if (this.stickPointer !== null) return;
-      this.stickPointer = event.pointerId;
-      stick.setPointerCapture(event.pointerId);
-      this.moveStick(event);
-    });
-    stick.addEventListener('pointermove', (event) => {
-      if (event.pointerId === this.stickPointer) this.moveStick(event);
-    });
-    stick.addEventListener('lostpointercapture', (event) => {
-      if (event.pointerId !== this.stickPointer) return;
-      this.stickPointer = null;
-      this.knob.style.translate = '';
-      this.input.setStick(0, 0);
-      this.input.release('run');
-    });
-  }
-
-  private moveStick({ clientX, clientY }: PointerEvent) {
-    const { left, top, width } = this.stick.getBoundingClientRect();
-    const radius = width / 2;
-    let x = (clientX - left) / radius - 1;
-    let y = (clientY - top) / radius - 1;
-    const length = Math.hypot(x, y);
-    if (length > 1) {
-      x /= length;
-      y /= length;
-    }
-    this.knob.style.translate = `${x * radius}px ${y * radius}px`;
-    this.input.setStick(x, -y);
-    if (length > RUN_FROM) this.input.hold('run');
+  private moveStick(x: number, y: number) {
+    this.input.setStick(x, y);
+    if (Math.hypot(x, y) > RUN_FROM) this.input.hold('run');
     else this.input.release('run');
   }
 

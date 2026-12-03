@@ -380,6 +380,7 @@ body {
 }
 
 #touch-stick,
+#touch-look-stick,
 #touch-buttons > div {
   border: 2px solid rgb(255 255 255 / 80%);
   border-radius: 50%;
@@ -388,15 +389,30 @@ body {
   touch-action: none;
 }
 
-#touch-stick {
-  position: absolute;
-  bottom: calc(24px + env(safe-area-inset-bottom));
-  left: calc(24px + env(safe-area-inset-left));
-  width: 128px;
-  height: 128px;
+#touch {
+  --stick-bottom: 24px;
+  --stick-size: 128px;
+  --button-size: 76px;
 }
 
-#touch-knob {
+#touch-stick,
+#touch-look-stick {
+  position: absolute;
+  bottom: calc(var(--stick-bottom) + env(safe-area-inset-bottom));
+  width: var(--stick-size);
+  height: var(--stick-size);
+}
+
+#touch-stick {
+  left: calc(24px + env(safe-area-inset-left));
+}
+
+#touch-look-stick {
+  right: calc(24px + env(safe-area-inset-right));
+}
+
+#touch-knob,
+#touch-look-knob {
   position: absolute;
   inset: 36px;
   border-radius: 50%;
@@ -407,7 +423,8 @@ body {
 #touch-buttons {
   position: absolute;
   right: calc(24px + env(safe-area-inset-right));
-  bottom: calc(32px + env(safe-area-inset-bottom));
+  /* Above the stick. */
+  bottom: calc(var(--stick-bottom) + var(--stick-size) + 14px + env(safe-area-inset-bottom));
   display: flex;
   gap: 14px;
 }
@@ -415,8 +432,8 @@ body {
 #touch-buttons > div {
   display: grid;
   place-items: center;
-  width: 76px;
-  height: 76px;
+  width: var(--button-size);
+  height: var(--button-size);
   color: #fff;
   font-size: 28px;
 }
@@ -447,6 +464,11 @@ body {
 }
 
 @media (max-width: 600px) {
+  /* Above the jump button, beside which there is little room. */
+  .touch #hud #hud-kiosk {
+    bottom: calc(256px + env(safe-area-inset-bottom));
+  }
+
   .touch #hud-debug {
     top: calc(104px + env(safe-area-inset-top));
   }
@@ -467,6 +489,11 @@ body {
 
 /* A phone on its side: the keyboard beside what it finds. */
 @media (max-height: 480px) {
+  #touch {
+    --stick-bottom: 12px;
+    --button-size: 60px;
+  }
+
   .touch #hud #hud-kiosk {
     bottom: calc(24px + env(safe-area-inset-bottom));
   }

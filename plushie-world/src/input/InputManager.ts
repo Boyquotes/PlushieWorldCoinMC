@@ -17,6 +17,9 @@ const KEYS = {
 const CAPTURE_TRIES = 5;
 const CAPTURE_RETRY_MS = 400;
 
+/** How fast the look stick pushed to its edge turns the view: as the mouse moved this many pixels per second. */
+const LOOK_STICK_SPEED = { x: 900, y: 500 };
+
 export type Action = keyof typeof KEYS;
 
 /**
@@ -40,6 +43,7 @@ export class InputManager {
   /** Actions held on the screen rather than with keys. */
   private readonly touched = new Set<Action>();
   private stick = { x: 0, y: 0 };
+  private lookStick = { x: 0, y: 0 };
   private jumpPressed = false;
   private look = { x: 0, y: 0 };
   private zoom = 0;
@@ -80,6 +84,7 @@ export class InputManager {
     this.held.clear();
     this.touched.clear();
     this.stick = { x: 0, y: 0 };
+    this.lookStick = { x: 0, y: 0 };
     this.jumpPressed = false;
     document.exitPointerLock?.();
   }
@@ -117,6 +122,11 @@ export class InputManager {
     this.stick = this.enabled ? { x, y } : { x: 0, y: 0 };
   }
 
+  /** On a touch screen: turns the view for as long as it is pushed. x to the right, y up, up to a length of 1. */
+  setLookStick(x: number, y: number) {
+    this.lookStick = this.enabled ? { x, y } : { x: 0, y: 0 };
+  }
+
   /** As if its key was pressed, until `release`. */
   hold(action: Action) {
     if (!this.enabled) return;
@@ -150,9 +160,15 @@ export class InputManager {
     return pressed;
   }
 
-  /** The mouse's movement since the last call. */
-  takeLook(): { x: number; y: number } {
-    const look = this.look;
+  /** The mouse's movement since the last call, `deltaTime` seconds ago, or as much with the look stick. */
+  takeLook(deltaTime: number): { x: number; y: number } {
+    const { x, y } = this.lookStick;
+    // Squared: pushed a little, it aims precisely.
+    const push = Math.hypot(x, y) * deltaTime;
+    const look = {
+      x: this.look.x + x * push * LOOK_STICK_SPEED.x,
+      y: this.look.y - y * push * LOOK_STICK_SPEED.y,
+    };
     this.look = { x: 0, y: 0 };
     return look;
   }

@@ -38,8 +38,8 @@ At the kiosk, type a crypto on its keyboard (clicked, or the real one): any of C
 any script, and choose: its box comes into the circle, for all the players of the room. Its keyboard is AZERTY, or one of
 30 others (`src/kiosk/layouts.ts`). The next one takes its place.
 
-On a phone or a tablet, a stick moves (pushed to its edge: runs), ▲ jumps, one finger looks around, two zoom, and a tap
-opens links and the kiosk. `../start.sh --lan` lets them play.
+On a phone or a tablet, the left stick moves (pushed to its edge: runs), the right one looks around, ▲ jumps, one finger
+looks around too, two zoom, and a tap opens links and the kiosk. `../start.sh --lan` lets them play.
 
 Debug, ticked at first in the menu, shows the frames per second, alone or in a room (each player chooses for themselves). It also puts 2 coins
 in the menu, which can still be changed, and adds the CoinMarketCap credits left this month, when they start again, and a Fly button (F): Space goes up, E down, and Shift is faster.

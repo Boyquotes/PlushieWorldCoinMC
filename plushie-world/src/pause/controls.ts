@@ -37,7 +37,8 @@ export const CONTROL_GROUPS: readonly ControlGroup[] = [
   {
     title: 'Touch screen',
     controls: [
-      ['Stick', 'Move; pushed to its edge: run'],
+      ['Left stick', 'Move; pushed to its edge: run'],
+      ['Right stick', 'Look'],
       ['▲', 'Jump; again in the air: double jump'],
       ['One finger', 'Look'],
       ['Two fingers', 'Zoom'],
