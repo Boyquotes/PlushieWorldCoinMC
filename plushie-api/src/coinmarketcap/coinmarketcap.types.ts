@@ -47,8 +47,67 @@ export interface CmcFearGreed {
   value_classification: string;
 }
 
+/** GET /v1/global-metrics/quotes/latest; the dominances are in percent of the whole market. */
+export interface CmcGlobalMetrics {
+  btc_dominance: number;
+  eth_dominance: number;
+  btc_dominance_yesterday: number;
+  eth_dominance_yesterday: number;
+  quote: {
+    USD: {
+      total_market_cap: number;
+      total_market_cap_yesterday: number;
+      total_market_cap_yesterday_percentage_change: number;
+    };
+  };
+}
+
+/** GET /v1/global-metrics/quotes/historical, for each moment */
+export interface CmcPastGlobalMetrics {
+  timestamp: string;
+  btc_dominance: number;
+  eth_dominance: number;
+  quote: { USD: { total_market_cap: number } };
+}
+
+/** GET /v3/fear-and-greed/historical, for each day */
+export interface CmcPastFearGreed {
+  /** Seconds since 1970, as a text. */
+  timestamp: string;
+  value: number;
+}
+
+/** GET /v1/altcoin-season-index/latest */
+export interface CmcAltcoinSeason {
+  altcoin_index: number;
+}
+
+/** GET /v1/altcoin-season-index/historical, for each day */
+export interface CmcPastAltcoinSeason {
+  timestamp: string;
+  altcoin_index: number;
+}
+
+/** GET /v3/index/cmc20-latest */
+export interface CmcIndex {
+  value: number;
+  value_24h_percentage_change: number;
+}
+
+/** GET /v3/index/cmc20-historical, for each day */
+export interface CmcPastIndex {
+  update_time: string;
+  value: number;
+}
+
+/** GET /v5/exchange/derivatives/list, for each exchange */
+export interface CmcDerivativesExchange {
+  rank: number;
+  quotes: { convert_symbol: string; open_interest: number }[];
+}
+
 /** GET /v1/key/info */
 export interface CmcKeyInfo {
-  plan: { credit_limit_monthly: number; rate_limit_minute: number };
+  plan: { credit_limit_monthly: number; credit_limit_monthly_reset_timestamp: string; rate_limit_minute: number };
   usage: { current_month: { credits_used: number } };
 }

@@ -1,4 +1,4 @@
-import { getFromApi } from './api.ts';
+import { followApi } from './follow.ts';
 
 /** CoinMarketCap's Fear and Greed index, as plushie-api sends it. */
 export interface FearGreed {
@@ -6,9 +6,6 @@ export interface FearGreed {
   value: number;
   label: string;
 }
-
-const POLL_MS = 5 * 60_000;
-const RETRY_MS = 15_000;
 
 /** The index colors, from fear to greed, evenly apart. */
 const COLORS: readonly (readonly [red: number, green: number, blue: number])[] = [
@@ -21,12 +18,7 @@ const COLORS: readonly (readonly [red: number, green: number, blue: number])[] =
 
 /** Calls `onIndex` with the index, then each time it is asked again. */
 export function followFearGreed(onIndex: (index: FearGreed) => void) {
-  const poll = async () => {
-    const index = document.hidden ? null : parseFearGreed(await getFromApi('/fear-and-greed'));
-    if (index) onIndex(index);
-    setTimeout(() => void poll(), index ? POLL_MS : RETRY_MS);
-  };
-  void poll();
+  followApi('/fear-and-greed', parseFearGreed, onIndex);
 }
 
 /** An index received, or null if it is not a valid one. */

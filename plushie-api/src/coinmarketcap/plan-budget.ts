@@ -9,6 +9,8 @@ export class BudgetExceededError extends Error {}
 export class PlanBudget {
   private requestTimes: number[] = [];
   private creditsUsed = 0;
+  /** When the month's credits start again, as CoinMarketCap says; null until it does. */
+  creditsResetAt: string | null = null;
 
   constructor(readonly plan: Plan) {}
 

@@ -7,8 +7,10 @@ export class StatusController {
   constructor(private readonly coinMarketCap: CoinMarketCapClient) {}
 
   @Get()
-  getStatus() {
-    const { plan, requestsLeftThisMinute, creditsLeftThisMonth } = this.coinMarketCap.budget;
-    return { plan, requestsLeftThisMinute, creditsLeftThisMonth };
+  async getStatus() {
+    // Else it would say that nothing was spent, just after a start.
+    await this.coinMarketCap.syncUsage();
+    const { plan, requestsLeftThisMinute, creditsLeftThisMonth, creditsResetAt } = this.coinMarketCap.budget;
+    return { plan, requestsLeftThisMinute, creditsLeftThisMonth, creditsResetAt };
   }
 }

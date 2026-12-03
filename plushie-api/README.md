@@ -26,9 +26,24 @@ npm run dev          # http://127.0.0.1:3090
 | `GET /charts` | The coins and the periods that have a chart with the plan in use |
 | `GET /charts/1/24h` (or `7d`, `30d`, `1y`, `all`) | A coin's prices over a period; the last one is the price of now |
 | `GET /fear-and-greed` | CoinMarketCap's Fear and Greed index, renewed each hour |
-| `GET /status`     | The plan in use, and what is left of it      |
+| `GET /market` | How the whole crypto market's value changed over 24 h, renewed each half hour |
+| `GET /indicators` | The market's figures and their last 30 days: TOTAL, TOTAL2, TOTAL3, BTC dominance, CMC20, Altcoin Season, Fear and Greed, open interest |
+| `GET /status`     | The plan in use, what is left of it, and when its credits start again |
 
 Any coin of the list is also known by its CoinMarketCap id: `/prices/24478`. Searching is free: the list is read once a day.
+
+## The indicators
+
+They all come from CoinMarketCap's endpoints; an indicator that is not available is left out of the answer.
+
+- TOTAL2 (all but Bitcoin) and TOTAL3 (all but Bitcoin and Ethereum) have no endpoint: they are the total market cap
+  without the part of Bitcoin, or of both, from the dominances.
+- Open interest is the sum over the 10 derivatives exchanges CoinMarketCap ranks best: CoinMarketCap has no total, and the sum over
+  all its exchanges counts figures some of them cannot have. It has no history, so no curve.
+- Not there, as CoinMarketCap's API does not have them: ETF net flows, Volmex's volatility (BTC and ETH), the gas price.
+
+The figures of now cost 3 credits an hour at most (TOTAL and BTC dominance are those of `/market`, Fear and Greed that of
+`/fear-and-greed`), and the last 30 days 6 credits every 12 hours: about 2,600 a month without a pause.
 
 ## Change plan
 

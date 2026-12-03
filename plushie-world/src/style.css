@@ -213,12 +213,18 @@ body {
   justify-items: start;
 }
 
-#hud-fps {
+#hud-fps,
+#hud-credits {
   padding: 6px 12px;
   border-radius: 8px;
   background: rgb(16 38 58 / 80%);
   color: #3ddc84;
   font-family: ui-monospace, monospace;
+}
+
+#hud-credits {
+  text-align: left;
+  white-space: pre-line;
 }
 
 #hud #hud-kiosk {

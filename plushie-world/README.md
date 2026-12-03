@@ -42,7 +42,15 @@ On a phone or a tablet, a stick moves (pushed to its edge: runs), ▲ jumps, one
 opens links and the kiosk. `../start.sh --lan` lets them play.
 
 Debug, ticked at first in the menu, shows the frames per second, alone or in a room (each player chooses for themselves). It also puts 2 coins
-in the menu, which can still be changed, and adds a Fly button (F): Space goes up, E down, and Shift is faster.
+in the menu, which can still be changed, and adds the CoinMarketCap credits left this month, when they start again, and a Fly button (F): Space goes up, E down, and Shift is faster.
+
+The sky follows the whole crypto market's change over 24 hours, as CoinMarketCap gives it: below 0 %, gray with gray
+clouds; from 0 to 1.5 %, blue with white clouds; above 1.5 %, a clear sky and its sun. To see one of them, add
+`?weather=gray`, `cloudy`, or `sunny` to the page's address.
+
+Three panels on the right after the gate show figures of the whole market and their last 30 days: TOTAL, TOTAL2, TOTAL3; BTC
+dominance, Altcoin Season, the CoinMarketCap 20 index; Fear and Greed, and open interest. plushie-api's README says where
+they come from.
 
 The name chosen in the menu and the sound turned off are kept in the browser for the next time.
 

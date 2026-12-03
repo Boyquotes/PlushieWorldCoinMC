@@ -7,5 +7,6 @@ import { FearGreedService } from './fear-greed.service.js';
   imports: [CoinMarketCapModule],
   controllers: [FearGreedController],
   providers: [FearGreedService],
+  exports: [FearGreedService],
 })
 export class FearGreedModule {}

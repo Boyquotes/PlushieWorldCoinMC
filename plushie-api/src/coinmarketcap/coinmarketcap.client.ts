@@ -1,6 +1,22 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { CONFIG, type Config } from '../config/config.js';
-import type { CmcCoinInfo, CmcFearGreed, CmcKeyInfo, CmcListedCoin, CmcPastQuote, CmcQuotedCoin, CmcResponse } from './coinmarketcap.types.js';
+import type {
+  CmcAltcoinSeason,
+  CmcCoinInfo,
+  CmcDerivativesExchange,
+  CmcFearGreed,
+  CmcGlobalMetrics,
+  CmcIndex,
+  CmcKeyInfo,
+  CmcListedCoin,
+  CmcPastAltcoinSeason,
+  CmcPastFearGreed,
+  CmcPastGlobalMetrics,
+  CmcPastIndex,
+  CmcPastQuote,
+  CmcQuotedCoin,
+  CmcResponse,
+} from './coinmarketcap.types.js';
 import { PlanBudget } from './plan-budget.js';
 
 const OFFICIAL_API = 'https://pro-api.coinmarketcap.com';
@@ -21,6 +37,8 @@ export class CoinMarketCapClient {
   readonly budget: PlanBudget;
   private readonly logger = new Logger(CoinMarketCapClient.name);
   private lastUsageSync = -Infinity;
+  /** The last one, shared by all those who need it. */
+  private usageSync: Promise<void> = Promise.resolve();
 
   constructor(@Inject(CONFIG) private readonly config: Config) {
     this.budget = new PlanBudget(config.plan);
@@ -67,6 +85,52 @@ export class CoinMarketCapClient {
     return this.getWithCredits('/v3/fear-and-greed/latest', {});
   }
 
+  /** The whole market's figures: one credit. */
+  globalMetrics(): Promise<CmcGlobalMetrics> {
+    return this.getWithCredits('/v1/global-metrics/quotes/latest', { convert: 'USD' });
+  }
+
+  /** The whole market's figures of each of the last days, the oldest first: one credit for up to 100 days. */
+  async dailyGlobalMetrics(days: number): Promise<CmcPastGlobalMetrics[]> {
+    const params = { interval: 'daily', count: String(days), convert: 'USD', aux: 'btc_dominance,eth_dominance' };
+    const path = '/v1/global-metrics/quotes/historical';
+    return (await this.getWithCredits<{ quotes: CmcPastGlobalMetrics[] }>(path, params)).quotes;
+  }
+
+  /** The Fear and Greed index of each of the last days, the newest first: one credit for up to 500 days. */
+  dailyFearAndGreed(days: number): Promise<CmcPastFearGreed[]> {
+    return this.getWithCredits('/v3/fear-and-greed/historical', { limit: String(days) });
+  }
+
+  /** The Altcoin Season index: one credit. */
+  altcoinSeason(): Promise<CmcAltcoinSeason> {
+    return this.getWithCredits('/v1/altcoin-season-index/latest', {});
+  }
+
+  /** The Altcoin Season index of each day, the oldest first: one credit. */
+  async dailyAltcoinSeason(timeframe: '7d' | '30d' | '90d'): Promise<CmcPastAltcoinSeason[]> {
+    const path = '/v1/altcoin-season-index/historical';
+    return (await this.getWithCredits<{ points: CmcPastAltcoinSeason[] }>(path, { timeframe })).points;
+  }
+
+  /** The CoinMarketCap 20 index: one credit. */
+  cmc20(): Promise<CmcIndex> {
+    return this.getWithCredits('/v3/index/cmc20-latest', {});
+  }
+
+  /** The CoinMarketCap 20 index of the last days before `end`, the oldest first: one credit, for 10 days at most. */
+  dailyCmc20(days: number, end: Date): Promise<CmcPastIndex[]> {
+    const params = { interval: 'daily', count: String(days), time_end: end.toISOString() };
+    return this.getWithCredits('/v3/index/cmc20-historical', params);
+  }
+
+  /** The exchanges of derivatives: one credit for each 250, and there are fewer. */
+  async derivativesExchanges(): Promise<CmcDerivativesExchange[]> {
+    const params = { limit: '250', convert: 'USD' };
+    const path = '/v5/exchange/derivatives/list';
+    return (await this.getWithCredits<{ exchanges: CmcDerivativesExchange[] }>(path, params)).exchanges;
+  }
+
   /** A logo's PNG image, from the address in the coin's info: a plain file, free and asked for without the key. */
   async logo(address: string): Promise<Buffer> {
     const url = new URL(address.replace(GIVEN_LOGO_SIZE, LARGE_LOGO_SIZE));
@@ -84,13 +148,21 @@ export class CoinMarketCapClient {
     return this.get<T>(path, params);
   }
 
+  /** Reads what the key really spent, if that was long ago: free. */
+  syncUsage(): Promise<void> {
+    if (Date.now() - this.lastUsageSync >= USAGE_SYNC_MS) {
+      this.lastUsageSync = Date.now();
+      this.usageSync = this.readUsage();
+    }
+    return this.usageSync;
+  }
+
   /** Never throws: without the real usage, this API's own count is used. */
-  private async syncUsage() {
-    if (Date.now() - this.lastUsageSync < USAGE_SYNC_MS) return;
-    this.lastUsageSync = Date.now();
+  private async readUsage() {
     try {
       const { plan, usage } = await this.get<CmcKeyInfo>('/v1/key/info');
       this.budget.setCreditsUsed(usage.current_month.credits_used);
+      this.budget.creditsResetAt = plan.credit_limit_monthly_reset_timestamp ?? null;
       this.warnIfPlanDiffers(plan);
     } catch (error) {
       this.logger.warn(`The key's usage could not be read: ${(error as Error).message}`);

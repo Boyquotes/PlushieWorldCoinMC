@@ -128,6 +128,31 @@ export const CHART_POLES: readonly Block[] = PRICE_BOXES.map((block) => chartBoa
 
 export const RANK_POLES: readonly Block[] = PRICE_BOXES.map(rankPoleOf);
 
+/** A panel with figures of the market, facing the gate: the ids are those of plushie-api's indicators. */
+export interface IndicatorBoardPlace {
+  position: Vector3Tuple;
+  size: Vector3Tuple;
+  /** Turn around Y, in radians. */
+  yaw: number;
+  ids: readonly string[];
+}
+
+const INDICATOR_BOARD_SIZE: Vector3Tuple = [5.2, 4.4, 0.25];
+/** They stand in an arc around the place where players come in, on their right; angles from straight ahead. */
+const INDICATOR_ARC = { z: 38, radius: 14, first: Math.PI / 6, step: (24 * Math.PI) / 180 };
+
+/** From the left to the right. */
+export const INDICATOR_BOARDS: readonly IndicatorBoardPlace[] = [
+  ['total', 'total2', 'total3'],
+  ['btc-dominance', 'altcoin-season', 'cmc20'],
+  ['fear-and-greed', 'open-interest'],
+].map((ids, index) => {
+  const angle = INDICATOR_ARC.first + index * INDICATOR_ARC.step;
+  const x = INDICATOR_ARC.radius * Math.sin(angle);
+  const z = INDICATOR_ARC.z - INDICATOR_ARC.radius * Math.cos(angle);
+  return { position: [x, INDICATOR_BOARD_SIZE[1] / 2, z], size: INDICATOR_BOARD_SIZE, yaw: -angle, ids };
+});
+
 /** The circle in the middle of the world, where a copy of a box comes: the boxes stand around it, and nothing in it. */
 export const CIRCLE_RADIUS = 10;
 
@@ -169,7 +194,7 @@ export const TREES: readonly { x: number; z: number; scale: number }[] = [
   { x: -30, z: -6, scale: 1 },
   { x: -27, z: 24, scale: 1.2 },
   { x: -8, z: 28, scale: 0.9 },
-  { x: 10, z: 30, scale: 1.1 },
+  { x: 20, z: 31, scale: 1.1 },
   { x: 29, z: 25, scale: 1.3 },
   { x: 32, z: 2, scale: 1 },
   { x: 18, z: -29, scale: 1.2 },

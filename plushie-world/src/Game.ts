@@ -15,6 +15,8 @@ import { KioskPanel } from './kiosk/KioskPanel.ts';
 import type { KioskEvents } from './kiosk/KioskSearch.ts';
 import { fearGreedColor, followFearGreed } from './market/fearGreed.ts';
 import { loadChartList } from './market/charts.ts';
+import { followIndicators } from './market/indicators.ts';
+import { followWeather } from './market/weather.ts';
 import type { NetworkManager } from './network/NetworkManager.ts';
 import { PoseSender } from './network/PoseSender.ts';
 import { PhysicsSystem } from './physics/PhysicsSystem.ts';
@@ -25,6 +27,7 @@ import { Plushie, loadPlushieModel, type PlushieModel } from './player/Plushie.t
 import { RemotePlayer } from './player/RemotePlayer.ts';
 import { PauseMenu } from './pause/PauseMenu.ts';
 import { Settings, type SettingValues } from './settings/Settings.ts';
+import { CreditMeter } from './ui/CreditMeter.ts';
 import { FlyButton } from './ui/FlyButton.ts';
 import { FpsMeter } from './ui/FpsMeter.ts';
 import type { Hud } from './ui/Hud.ts';
@@ -33,7 +36,8 @@ import { IS_TOUCH } from './ui/touch.ts';
 import { SoundButton } from './ui/SoundButton.ts';
 import { ChartBoard } from './world/ChartBoard.ts';
 import { CoinStand } from './world/CoinStand.ts';
-import { PRICE_BOXES, SPAWN, circleBlock } from './world/layout.ts';
+import { IndicatorBoard } from './world/IndicatorBoard.ts';
+import { INDICATOR_BOARDS, PRICE_BOXES, SPAWN, circleBlock } from './world/layout.ts';
 import type { Press } from './world/Pressable.ts';
 import { PressPicker } from './world/PressPicker.ts';
 import { Sky } from './world/Sky.ts';
@@ -105,6 +109,7 @@ export class Game {
   private readonly hunt: CoinHunt;
   private readonly confetti: Confetti;
   private readonly fpsMeter = new FpsMeter();
+  private readonly creditMeter = new CreditMeter();
   private readonly flyButton = new FlyButton((flying) => {
     this.player.flying = flying;
     this.touchControls.setFlying(flying);
@@ -141,6 +146,9 @@ export class Game {
       portico.show(index);
       ground.color.set(fearGreedColor(index.value));
     });
+    followWeather((weather) => this.sky.setWeather(weather));
+    const indicatorBoards = INDICATOR_BOARDS.map((place) => new IndicatorBoard(this.scene, physics, place));
+    followIndicators((indicators) => indicatorBoards.forEach((board) => board.show(indicators)));
     this.coinStands = PRICE_BOXES.map((block) => new CoinStand(physics, block));
     this.scene.add(...this.coinStands.map(({ object }) => object));
     this.pressPicker = new PressPicker(this.coinStands.map(({ linkPanel }) => linkPanel), physics);
@@ -220,7 +228,10 @@ export class Game {
     this.plushie.object.add(this.nameTag.sprite);
     this.sounds.enable();
     this.debug = debug;
-    if (debug) this.flyButton.show();
+    if (debug) {
+      this.flyButton.show();
+      this.creditMeter.show();
+    }
     this.showFps();
     this.hunt.start(network?.coinCount ?? coinCount);
     if (network) this.connect(network);

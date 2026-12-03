@@ -1,11 +1,14 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { parseCredits } from '../src/market/credits.ts';
 import { parseChart } from '../src/market/charts.ts';
-import { formatChange, formatUsd } from '../src/market/format.ts';
+import { formatBigUsd, formatChange, formatPoints, formatUsd } from '../src/market/format.ts';
 import { fearGreedColor, parseFearGreed } from '../src/market/fearGreed.ts';
+import { parseIndicators } from '../src/market/indicators.ts';
 import { searchBoxes } from '../src/kiosk/search.ts';
 import { parseLinks } from '../src/market/links.ts';
 import { parsePrice } from '../src/market/prices.ts';
+import { parseMarketChange, weatherOf } from '../src/market/weather.ts';
 import { PRICE_BOXES } from '../src/world/layout.ts';
 
 const PRICE = { symbol: 'BTC', rank: 1, usd: 60000, change24h: -2.5, stale: false };
@@ -45,6 +48,16 @@ test('the index goes from red to green, and only valid ones are read', () => {
   }
 });
 
+test('the weather follows the market, and only valid changes are read', () => {
+  assert.deepEqual([-5, -0.01].map(weatherOf), ['gray', 'gray']);
+  assert.deepEqual([0, 0.8, 1.5].map(weatherOf), ['cloudy', 'cloudy', 'cloudy']);
+  assert.deepEqual([1.51, 9].map(weatherOf), ['sunny', 'sunny']);
+  assert.equal(parseMarketChange({ change24h: -0.5 }), -0.5);
+  for (const bad of [null, 'x', {}, { change24h: '1' }, { change24h: NaN }, { change24h: null }]) {
+    assert.equal(parseMarketChange(bad), null);
+  }
+});
+
 test('charts keep their valid points, and need two', () => {
   const point = (time: number, usd: unknown) => ({ time, usd });
   assert.deepEqual(parseChart({ points: [point(1, 2), point(2, null), point(3, 4)] }), [point(1, 2), point(3, 4)]);
@@ -53,7 +66,29 @@ test('charts keep their valid points, and need two', () => {
   }
 });
 
+test('only valid indicators are read, with their valid points', () => {
+  const indicator = { id: 'total', name: 'TOTAL', unit: 'usd', value: 5, change24h: null, note: null, points: [{ time: 1, value: 2 }] };
+  assert.deepEqual(parseIndicators([indicator]), [indicator]);
+  const bad = [null, 'x', { ...indicator, unit: 'kg' }, { ...indicator, value: '5' }, { ...indicator, id: 1 }];
+  assert.deepEqual(parseIndicators([...bad, { ...indicator, points: [null, { time: 1, value: 2 }, { time: 2 }] }]), [indicator]);
+  for (const none of [null, {}, [], bad]) assert.equal(parseIndicators(none), null);
+});
+
+test('the credits left are read from a valid status', () => {
+  const status = { creditsLeftThisMonth: 14485, creditsResetAt: '2027-01-01T00:00:00.000Z', plan: { creditsPerMonth: 15000 } };
+  const credits = { left: 14485, perMonth: 15000, resetAt: Date.parse('2027-01-01T00:00:00.000Z') };
+  assert.deepEqual(parseCredits(status), credits);
+  for (const creditsResetAt of [null, undefined, 'soon']) {
+    assert.deepEqual(parseCredits({ ...status, creditsResetAt }), { ...credits, resetAt: null });
+  }
+  for (const bad of [null, 'x', {}, { ...status, plan: null }, { ...status, creditsLeftThisMonth: '1' }]) {
+    assert.equal(parseCredits(bad), null);
+  }
+});
+
 test('prices and changes are written with the digits that count', () => {
   assert.deepEqual([60123.4, 72.1, 0.0590451, 0.0000034666].map(formatUsd), ['$60,123', '$72.10', '$0.059045', '$0.000003467']);
   assert.deepEqual([2.5, -0.4].map(formatChange), ['▲ 2.50%', '▼ 0.40%']);
+  assert.deepEqual([1923991334935, 67305936794, 113.15].map(formatBigUsd), ['$1.92T', '$67.31B', '$113.15']);
+  assert.equal(formatPoints(-1.68), '▼ 1.68 pts');
 });
