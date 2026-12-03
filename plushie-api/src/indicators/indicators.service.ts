@@ -1,10 +1,10 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, ServiceUnavailableException } from '@nestjs/common';
 import { CoinMarketCapClient } from '../coinmarketcap/coinmarketcap.client.js';
-import type { CmcDerivativesExchange, CmcPastIndex } from '../coinmarketcap/coinmarketcap.types.js';
+import type { CmcDerivativesExchange, CmcPastGlobalMetrics, CmcPastIndex } from '../coinmarketcap/coinmarketcap.types.js';
 import { KeptValue } from '../common/kept-value.js';
 import { FearGreedService } from '../fear-greed/fear-greed.service.js';
 import { MarketService } from '../market/market.service.js';
-import type { Indicator, IndicatorPoint } from './indicator.js';
+import type { Indicator, IndicatorPoint, Weight } from './indicator.js';
 import { changePercent, momentNow, momentYesterday, pastMoment, total2, total3, type MarketMoment } from './totals.js';
 
 const HOUR_MS = 3_600_000;
@@ -60,12 +60,21 @@ export class IndicatorsService {
   async getAll(): Promise<Indicator[]> {
     const groups = await Promise.all([
       this.marketIndicators(),
+      this.globalIndicators(),
       this.cmc20Indicator(),
       this.altcoinSeasonIndicator(),
       this.fearGreedIndicator(),
       this.openInterestIndicator(),
     ]);
     return groups.flat().filter(({ value }) => Number.isFinite(value));
+  }
+
+  async getCmc20Weights(): Promise<Weight[]> {
+    const constituents = (await this.cmc20.get())?.constituents ?? [];
+    if (constituents.length === 0) throw new ServiceUnavailableException('The index is not available now.');
+    return constituents
+      .map(({ symbol, name, weight }) => ({ symbol, name, percent: weight }))
+      .sort((a, b) => b.percent - a.percent);
   }
 
   /** The totals, and Bitcoin's part. */
@@ -84,6 +93,7 @@ export class IndicatorsService {
       unit: 'usd',
       value: valueOf(now),
       change24h: finiteOrNull(changePercent(valueOf(yesterday), valueOf(now))),
+      volume24h: null,
       note,
       points: pointsOf(valueOf),
     });
@@ -97,9 +107,58 @@ export class IndicatorsService {
         unit: 'percent',
         value: now.btcDominance,
         change24h: finiteOrNull(now.btcDominance - yesterday.btcDominance),
+        volume24h: null,
         note: "Bitcoin's part of the market",
         points: pointsOf((moment) => moment.btcDominance),
       },
+      {
+        id: 'eth-dominance',
+        name: 'ETH Dominance',
+        unit: 'percent',
+        value: now.ethDominance,
+        change24h: finiteOrNull(now.ethDominance - yesterday.ethDominance),
+        volume24h: null,
+        note: null,
+        points: pointsOf((moment) => moment.ethDominance),
+      },
+    ];
+  }
+
+  /** What is traded, the parts of the market, and how many coins and exchanges there are. */
+  private async globalIndicators(): Promise<Indicator[]> {
+    const [metrics, past] = await Promise.all([this.market.metrics(), this.pastMarket.get()]);
+    if (!metrics) return [];
+    const usd = metrics.quote.USD;
+    const pointsOf = (valueOf: (day: CmcPastGlobalMetrics) => number, value: number) =>
+      endingNow((past ?? []).map((day) => ({ time: Date.parse(day.timestamp), value: valueOf(day) })), value);
+    const figure = (id: string, name: string, value: number, more: Partial<Indicator> = {}): Indicator => ({
+      id,
+      name,
+      unit: 'usd',
+      value,
+      change24h: null,
+      volume24h: null,
+      note: null,
+      points: [],
+      ...more,
+    });
+    return [
+      figure('total-volume', 'Total Volume', usd.total_volume_24h, {
+        change24h: finiteOrNull(usd.total_volume_24h_yesterday_percentage_change),
+        points: pointsOf(({ quote }) => quote.USD.total_volume_24h, usd.total_volume_24h),
+      }),
+      figure('stablecoins', 'Stablecoins', usd.stablecoin_market_cap, { volume24h: finiteOrNull(usd.stablecoin_volume_24h) }),
+      figure('defi', 'DeFi', usd.defi_market_cap, { volume24h: finiteOrNull(usd.defi_volume_24h) }),
+      figure('altcoins', 'Altcoins', usd.altcoin_market_cap, {
+        volume24h: finiteOrNull(usd.altcoin_volume_24h),
+        points: pointsOf(({ quote }) => quote.USD.altcoin_market_cap, usd.altcoin_market_cap),
+      }),
+      figure('derivatives', 'Derivatives', usd.derivatives_volume_24h, {
+        change24h: finiteOrNull(usd.derivatives_24h_percentage_change),
+      }),
+      figure('cryptos', 'Cryptos', metrics.active_cryptocurrencies, { unit: 'count' }),
+      figure('exchanges', 'Exchanges', metrics.active_exchanges, { unit: 'count' }),
+      figure('dex-tokens', 'DEX Tokens', metrics.total_crypto_dex_currencies, { unit: 'count' }),
     ];
   }
 
@@ -114,6 +173,7 @@ export class IndicatorsService {
         unit: 'usd',
         value,
         change24h: finiteOrNull(value_24h_percentage_change),
+        volume24h: null,
         note: null,
         points: endingNow(past, value),
       },
@@ -131,6 +191,7 @@ export class IndicatorsService {
         unit: 'index',
         value,
         change24h: null,
+        volume24h: null,
         note: seasonOf(value),
         points: endingNow(past, value),
       },
@@ -147,6 +208,7 @@ export class IndicatorsService {
         unit: 'index',
         value: index.value,
         change24h: null,
+        volume24h: null,
         note: index.label,
         points: endingNow(past, index.value),
       },
@@ -163,6 +225,7 @@ export class IndicatorsService {
         unit: 'usd',
         value,
         change24h: null,
+        volume24h: null,
         note: `Top ${BEST_EXCHANGES} derivatives exchanges`,
         points: [],
       },

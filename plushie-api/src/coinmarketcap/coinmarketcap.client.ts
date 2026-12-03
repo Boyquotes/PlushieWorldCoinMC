@@ -2,13 +2,16 @@ import { Inject, Injectable, Logger } from '@nestjs/common';
 import { CONFIG, type Config } from '../config/config.js';
 import type {
   CmcAltcoinSeason,
+  CmcCategory,
   CmcCoinInfo,
   CmcDerivativesExchange,
   CmcFearGreed,
   CmcGlobalMetrics,
   CmcIndex,
   CmcKeyInfo,
+  CmcLiquidatedExchange,
   CmcListedCoin,
+  CmcListing,
   CmcPastAltcoinSeason,
   CmcPastFearGreed,
   CmcPastGlobalMetrics,
@@ -92,7 +95,8 @@ export class CoinMarketCapClient {
 
   /** The whole market's figures of each of the last days, the oldest first: one credit for up to 100 days. */
   async dailyGlobalMetrics(days: number): Promise<CmcPastGlobalMetrics[]> {
-    const params = { interval: 'daily', count: String(days), convert: 'USD', aux: 'btc_dominance,eth_dominance' };
+    const aux = 'btc_dominance,eth_dominance,total_volume_24h,altcoin_market_cap';
+    const params = { interval: 'daily', count: String(days), convert: 'USD', aux };
     const path = '/v1/global-metrics/quotes/historical';
     return (await this.getWithCredits<{ quotes: CmcPastGlobalMetrics[] }>(path, params)).quotes;
   }
@@ -129,6 +133,24 @@ export class CoinMarketCapClient {
     const params = { limit: '250', convert: 'USD' };
     const path = '/v5/exchange/derivatives/list';
     return (await this.getWithCredits<{ exchanges: CmcDerivativesExchange[] }>(path, params)).exchanges;
+  }
+
+  /** What was liquidated on each exchange of derivatives: one credit for each 250, and there are far fewer. */
+  async liquidations(): Promise<CmcLiquidatedExchange[]> {
+    const path = '/v5/derivatives/liquidations/exchange/list/latest';
+    const params = { limit: '250', convert: 'USD' };
+    return (await this.getWithCredits<{ exchanges: CmcLiquidatedExchange[] }>(path, params)).exchanges;
+  }
+
+  /** The coins ranked best, and their tags: one credit for each 250. */
+  listings(count: number): Promise<CmcListing[]> {
+    const params = { limit: String(count), convert: 'USD', aux: 'tags' };
+    return this.getWithCredits('/v3/cryptocurrency/listings/latest', params);
+  }
+
+  /** All the categories, without their coins: a few credits at most. */
+  categories(): Promise<CmcCategory[]> {
+    return this.getWithCredits('/v1/cryptocurrency/categories', { limit: '5000' });
   }
 
   /** A logo's PNG image, from the address in the coin's info: a plain file, free and asked for without the key. */

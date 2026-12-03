@@ -9,8 +9,16 @@ import { IndicatorsService } from './indicators.service.js';
 const DAY = '2026-12-01T00:00:00.000Z';
 const exchange = (rank: number, open_interest: number) => ({ rank, quotes: [{ convert_symbol: 'USD', open_interest }] });
 
+const CONSTITUENTS = [
+  { id: 1027, symbol: 'ETH', name: 'Ethereum', weight: 13 },
+  { id: 1, symbol: 'BTC', name: 'Bitcoin', weight: 69 },
+];
+
 const ANSWERS = {
   globalMetrics: async () => ({
+    active_cryptocurrencies: 7000,
+    active_exchanges: 900,
+    total_crypto_dex_currencies: 60_000_000,
     btc_dominance: 60,
     eth_dominance: 10,
     btc_dominance_yesterday: 50,
@@ -20,11 +28,17 @@ const ANSWERS = {
         total_market_cap: 1000,
         total_market_cap_yesterday: 2000,
         total_market_cap_yesterday_percentage_change: -50,
+        total_volume_24h: 80,
+        total_volume_24h_yesterday_percentage_change: 25,
+        stablecoin_market_cap: 260,
+        stablecoin_volume_24h: 70,
+        altcoin_market_cap: 400,
+        altcoin_volume_24h: 30,
       },
     },
   }),
   dailyGlobalMetrics: async () => [
-    { timestamp: DAY, btc_dominance: 50, eth_dominance: 20, quote: { USD: { total_market_cap: 3000 } } },
+    { timestamp: DAY, btc_dominance: 50, eth_dominance: 20, quote: { USD: { total_market_cap: 3000, total_volume_24h: 60, altcoin_market_cap: 1500 } } },
   ],
   fearAndGreed: async () => ({ value: 8, value_classification: 'Extreme fear' }),
   // The newest first.
@@ -34,7 +48,7 @@ const ANSWERS = {
   ],
   altcoinSeason: async () => ({ altcoin_index: 80 }),
   dailyAltcoinSeason: async () => [{ timestamp: DAY, altcoin_index: 70 }],
-  cmc20: async () => ({ value: 112, value_24h_percentage_change: -7 }),
+  cmc20: async () => ({ value: 112, value_24h_percentage_change: -7, constituents: CONSTITUENTS }),
   dailyCmc20: async () => [{ update_time: DAY, value: 120 }],
   derivativesExchanges: async () => [exchange(1, 30), exchange(10, 5), exchange(93, 1000)],
 };
@@ -76,6 +90,24 @@ test('the curves go from the oldest day to now, once for each day', async () => 
 test('open interest is that of the best ranked exchanges, without a curve', async () => {
   const { 'open-interest': interest } = await byId(createService().service);
   assert.deepEqual([interest.value, interest.points], [35, []]);
+});
+
+test('the rest of the market is there too: what is not in the answer is left out', async () => {
+  const all = await byId(createService().service);
+  const { 'eth-dominance': dominance, 'total-volume': volume, stablecoins, altcoins, cryptos, 'dex-tokens': tokens } = all;
+  assert.deepEqual([dominance.value, dominance.points[0].value], [10, 20]);
+  assert.deepEqual([volume.value, volume.change24h, volume.points.map(({ value }) => value)], [80, 25, [60, 80]]);
+  assert.deepEqual([stablecoins.value, stablecoins.volume24h, stablecoins.points], [260, 70, []]);
+  assert.deepEqual(altcoins.points.map(({ value }) => value), [1500, 400]);
+  assert.deepEqual([cryptos.unit, cryptos.value, tokens.value], ['count', 7000, 60_000_000]);
+  assert.equal('defi' in all, false);
+});
+
+test("the index's coins come with their weights, the heaviest first", async () => {
+  const weights = await createService().service.getCmc20Weights();
+  assert.deepEqual(weights, [{ symbol: 'BTC', name: 'Bitcoin', percent: 69 }, { symbol: 'ETH', name: 'Ethereum', percent: 13 }]);
+  const empty = createService({ cmc20: async () => ({ value: 1, value_24h_percentage_change: 0, constituents: [] }) });
+  await assert.rejects(empty.service.getCmc20Weights());
 });
 
 test('all is asked for once for all the players', async () => {

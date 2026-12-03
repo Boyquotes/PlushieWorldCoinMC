@@ -59,8 +59,13 @@ those who speak several) to 91 % (if nobody spoke two). To add a text: a line in
 `src/i18n/messages/`.
 
 Three panels on the right after the gate show figures of the whole market and their last 30 days: TOTAL, TOTAL2, TOTAL3; BTC
-dominance, Altcoin Season, the CoinMarketCap 20 index; Fear and Greed, and open interest. plushie-api's README says where
-they come from.
+dominance, Altcoin Season, the CoinMarketCap 20 index; Fear and Greed, and open interest. Across from them, on the left: what
+was liquidated over 1, 4, and 24 hours, in all, on CEXs, and on DEXs; ETH dominance, the total volume, and how many cryptos,
+exchanges, and DEX tokens there are; stablecoins, DeFi, altcoins, and derivatives; the weights of the CoinMarketCap 20 index;
+and the part of CEXs and DEXs in what is traded. plushie-api's README says where they come from.
+
+Beyond the circle, a panel has categories (AI, memes, DeFi, and others): pressing one shows its 10 best ranked cryptos, only
+to the player who pressed it. Their names are CoinMarketCap's, in English.
 
 The name chosen in the menu and the sound turned off are kept in the browser for the next time.
 

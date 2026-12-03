@@ -141,6 +141,24 @@ export interface Messages {
   openInterest: string;
   topExchanges: string;
 
+  // The other panels of the market.
+  ethDominance: string;
+  liquidations: string;
+  longs: string;
+  shorts: string;
+  total: string;
+  volume: string;
+  totalVolume: string;
+  stablecoins: string;
+  altcoins: string;
+  derivatives: string;
+  cryptos: string;
+  exchanges: string;
+  dexTokens: string;
+  cmc20Weights: string;
+  categories: string;
+  chooseCategory: string;
+
   // The panels of a crypto.
   links: string;
   website: string;

@@ -27,7 +27,11 @@ npm run dev          # http://127.0.0.1:3090
 | `GET /charts/1/24h` (or `7d`, `30d`, `1y`, `all`) | A coin's prices over a period; the last one is the price of now |
 | `GET /fear-and-greed` | CoinMarketCap's Fear and Greed index, renewed each hour |
 | `GET /market` | How the whole crypto market's value changed over 24 h, renewed each half hour |
-| `GET /indicators` | The market's figures and their last 30 days: TOTAL, TOTAL2, TOTAL3, BTC dominance, CMC20, Altcoin Season, Fear and Greed, open interest |
+| `GET /indicators` | The market's figures and their last 30 days: TOTAL, TOTAL2, TOTAL3, BTC dominance, CMC20, Altcoin Season, Fear and Greed, open interest, ETH dominance, volume, stablecoins, DeFi, altcoins, derivatives, and how many coins and exchanges there are |
+| `GET /indicators/cmc20` | The coins of the CoinMarketCap 20 index, and the part of each |
+| `GET /liquidations` | What was liquidated over 1, 4, and 24 hours, in all, on CEXs, and on DEXs, renewed each half hour |
+| `GET /cex-dex` | What is traded on CEXs and on DEXs: in all, and the 8 most traded coins |
+| `GET /categories` | 12 categories (`src/categories/categories.ts`) and their 10 best ranked coins |
 | `GET /status`     | The plan in use, what is left of it, and when its credits start again |
 
 Any coin of the list is also known by its CoinMarketCap id: `/prices/24478`. Searching is free: the list is read once a day.
@@ -44,6 +48,17 @@ They all come from CoinMarketCap's endpoints; an indicator that is not available
 
 The figures of now cost 3 credits an hour at most (TOTAL and BTC dominance are those of `/market`, Fear and Greed that of
 `/fear-and-greed`), and the last 30 days 6 credits every 12 hours: about 2,600 a month without a pause.
+
+## The liquidations, CEX and DEX, and the categories
+
+- CoinMarketCap does not say which exchanges that liquidate are DEXs: `src/liquidations/dexes.ts` does. One that is not
+  there counts as a CEX: add its id if it is a DEX.
+- CEX and DEX volumes, and the categories' coins, come from the 250 coins ranked best. The volumes leave stablecoins out: they
+  are the other side of most trades, which would count twice.
+
+Without a pause, they cost up to 1,488 credits a month (liquidations), 744 (the 250 coins), and 62 to 186 (categories). With
+all the rest, that is about 16,100 a month, without the charts, more than the 15,000 of the basic plan: if somebody plays day
+and night, put `CMC_BASIC_PRICE_REFRESH_SECONDS` at 400 or more.
 
 ## Change plan
 

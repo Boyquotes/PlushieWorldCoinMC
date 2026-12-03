@@ -38,3 +38,8 @@ export function formatPoints(points: number): string {
 export function formatPercent(percent: number): string {
   return (percent / 100).toLocaleString(language.locales, { style: 'percent', ...TWO_DIGITS });
 }
+
+/** Without decimals. */
+export function formatWholePercent(percent: number): string {
+  return (percent / 100).toLocaleString(language.locales, { style: 'percent', maximumFractionDigits: 0 });
+}

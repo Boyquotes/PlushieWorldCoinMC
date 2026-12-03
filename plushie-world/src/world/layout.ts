@@ -128,33 +128,53 @@ export const CHART_POLES: readonly Block[] = PRICE_BOXES.map((block) => chartBoa
 
 export const RANK_POLES: readonly Block[] = PRICE_BOXES.map(rankPoleOf);
 
-/** A panel with figures of the market, facing the gate: the ids are those of plushie-api's indicators. */
-export interface IndicatorBoardPlace {
+/** Where a panel stands. */
+export interface PanelPlace {
   position: Vector3Tuple;
   size: Vector3Tuple;
   /** Turn around Y, in radians. */
   yaw: number;
-  ids: readonly string[];
 }
 
-const INDICATOR_BOARD_SIZE: Vector3Tuple = [5.2, 4.4, 0.25];
-/** They stand in an arc around the place where players come in, on their right; angles from straight ahead. */
-const INDICATOR_ARC = { z: 38, radius: 14, first: Math.PI / 6, step: (24 * Math.PI) / 180 };
+/** A panel with figures of the market: the ids are those of plushie-api's indicators, several for a row of small figures. */
+export interface IndicatorBoardPlace extends PanelPlace {
+  rows: readonly (string | string[])[];
+}
 
-/** From the left to the right. */
+const MARKET_PANEL_SIZE: Vector3Tuple = [5.2, 4.4, 0.25];
+/** The panels stand in two arcs around the place where players come in, facing it; angles from straight ahead. */
+const RIGHT_ARC = { side: 1, z: 38, radius: 14, first: Math.PI / 6, step: (24 * Math.PI) / 180 };
+const LEFT_ARC = { side: -1, z: 38, radius: 20, first: Math.PI / 9, step: (16.3 * Math.PI) / 180 };
+
+function arcPlace({ side, z, radius, first, step }: typeof RIGHT_ARC, index: number): PanelPlace {
+  const angle = first + index * step;
+  const x = side * radius * Math.sin(angle);
+  return { position: [x, MARKET_PANEL_SIZE[1] / 2, z - radius * Math.cos(angle)], size: MARKET_PANEL_SIZE, yaw: -side * angle };
+}
+
+/** On the left of the way in, the nearest to it first: what was liquidated. */
+export const LIQUIDATION_BOARD = arcPlace(LEFT_ARC, 0);
+export const CMC20_BOARD = arcPlace(LEFT_ARC, 3);
+export const CEX_DEX_BOARD = arcPlace(LEFT_ARC, 4);
+
 export const INDICATOR_BOARDS: readonly IndicatorBoardPlace[] = [
-  ['total', 'total2', 'total3'],
-  ['btc-dominance', 'altcoin-season', 'cmc20'],
-  ['fear-and-greed', 'open-interest'],
-].map((ids, index) => {
-  const angle = INDICATOR_ARC.first + index * INDICATOR_ARC.step;
-  const x = INDICATOR_ARC.radius * Math.sin(angle);
-  const z = INDICATOR_ARC.z - INDICATOR_ARC.radius * Math.cos(angle);
-  return { position: [x, INDICATOR_BOARD_SIZE[1] / 2, z], size: INDICATOR_BOARD_SIZE, yaw: -angle, ids };
-});
+  // On the right, from the left to the right.
+  { ...arcPlace(RIGHT_ARC, 0), rows: ['total', 'total2', 'total3'] },
+  { ...arcPlace(RIGHT_ARC, 1), rows: ['btc-dominance', 'altcoin-season', 'cmc20'] },
+  { ...arcPlace(RIGHT_ARC, 2), rows: ['fear-and-greed', 'open-interest'] },
+  // On the left: the whole market.
+  { ...arcPlace(LEFT_ARC, 1), rows: ['eth-dominance', 'total-volume', ['cryptos', 'exchanges', 'dex-tokens']] },
+  { ...arcPlace(LEFT_ARC, 2), rows: ['stablecoins', 'defi', 'altcoins', 'derivatives'] },
+];
+
+/** Beyond the circle, turned to it: the categories, and the main coins of the one pressed. */
+export const CATEGORY_BOARD: PanelPlace = { position: [11.5, 2.2, -27], size: [7.2, 4.4, 0.25], yaw: -0.4 };
+
+/** All those where coins to take could be. */
+export const MARKET_PANELS: readonly PanelPlace[] = [...INDICATOR_BOARDS, LIQUIDATION_BOARD, CMC20_BOARD, CEX_DEX_BOARD, CATEGORY_BOARD];
 
 /** The panel that says what the sky and the ground show: on the left when players start, turned to them, beside the way to the gate. */
-export const GUIDE_BOARD: { position: Vector3Tuple; size: Vector3Tuple; yaw: number } = {
+export const GUIDE_BOARD: PanelPlace = {
   position: [-6.5, 2.2, 56],
   size: [6, 4.4, 0.25],
   yaw: 0.5,
@@ -200,7 +220,7 @@ export const TREES: readonly { x: number; z: number; scale: number }[] = [
   { x: -18, z: -27, scale: 1.3 },
   { x: -30, z: -6, scale: 1 },
   { x: -27, z: 24, scale: 1.2 },
-  { x: -8, z: 28, scale: 0.9 },
+  { x: -31, z: 17, scale: 0.9 },
   { x: 20, z: 31, scale: 1.1 },
   { x: 29, z: 25, scale: 1.3 },
   { x: 32, z: 2, scale: 1 },

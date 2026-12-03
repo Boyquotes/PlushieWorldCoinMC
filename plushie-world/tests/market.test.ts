@@ -6,8 +6,12 @@ import { parseCredits } from '../src/market/credits.ts';
 import { parseChart } from '../src/market/charts.ts';
 import { formatBigUsd, formatChange, formatPoints, formatUsd } from '../src/market/format.ts';
 import { fearGreedColor, parseFearGreed } from '../src/market/fearGreed.ts';
+import { parseCategories } from '../src/market/categories.ts';
+import { parseCexDex } from '../src/market/cexDex.ts';
+import { parseWeights } from '../src/market/cmc20.ts';
 import { parseIndicators } from '../src/market/indicators.ts';
 import { searchBoxes } from '../src/kiosk/search.ts';
+import { parseLiquidations } from '../src/market/liquidations.ts';
 import { parseLinks } from '../src/market/links.ts';
 import { parsePrice } from '../src/market/prices.ts';
 import { parseMarketChange, weatherOf } from '../src/market/weather.ts';
@@ -72,7 +76,7 @@ test('charts keep their valid points, and need two', () => {
 });
 
 test('only valid indicators are read, with their valid points', () => {
-  const indicator = { id: 'total', name: 'TOTAL', unit: 'usd', value: 5, change24h: null, note: null, points: [{ time: 1, value: 2 }] };
+  const indicator = { id: 'total', name: 'TOTAL', unit: 'usd', value: 5, change24h: null, volume24h: null, note: null, points: [{ time: 1, value: 2 }] };
   assert.deepEqual(parseIndicators([indicator]), [indicator]);
   const bad = [null, 'x', { ...indicator, unit: 'kg' }, { ...indicator, value: '5' }, { ...indicator, id: 1 }];
   assert.deepEqual(parseIndicators([...bad, { ...indicator, points: [null, { time: 1, value: 2 }, { time: 2 }] }]), [indicator]);
@@ -96,4 +100,33 @@ test('prices and changes are written with the digits that count', () => {
   assert.deepEqual([2.5, -0.4].map(formatChange), ['▲ 2.50%', '▼ 0.40%']);
   assert.deepEqual([1923991334935, 67305936794, 113.15].map(formatBigUsd), ['$1.92T', '$67.31B', '$113.15']);
   assert.equal(formatPoints(-1.68), '▼ 1.68 pts');
+});
+
+test('only valid liquidations are read', () => {
+  const periods = Object.fromEntries(['1h', '4h', '24h'].map((period) => [period, { long: 2, short: 1 }]));
+  const group = { exchanges: ['Binance'], periods };
+  const all = { total: group, cex: group, dex: { ...group, exchanges: [] } };
+  assert.deepEqual(parseLiquidations(all), all);
+  const { '4h': _, ...incomplete } = periods;
+  for (const bad of [null, 'x', {}, { ...all, dex: undefined }, { ...all, cex: { ...group, periods: incomplete } }, { ...all, total: { ...group, exchanges: [1] } }]) {
+    assert.equal(parseLiquidations(bad), null);
+  }
+});
+
+test('only valid weights, volumes, and categories are read', () => {
+  const weight = { symbol: 'BTC', name: 'Bitcoin', percent: 69 };
+  assert.deepEqual(parseWeights([weight, null, { ...weight, percent: '69' }]), [weight]);
+  assert.equal(parseWeights([]), null);
+
+  const coin = { symbol: 'BTC', cex: 9, dex: 1 };
+  const volumes = { total: { cex: 9, dex: 1 }, coinCount: 1, coins: [coin] };
+  assert.deepEqual(parseCexDex({ ...volumes, coins: [coin, null, { symbol: 'X', cex: 1 }] }), volumes);
+  for (const bad of [null, {}, { ...volumes, total: { cex: 1 } }, { ...volumes, coins: null }]) assert.equal(parseCexDex(bad), null);
+
+  const doge = { symbol: 'DOGE', name: 'Dogecoin', usd: 0.1, change24h: -3 };
+  const memes = { id: 'a', name: 'Memes', coinCount: 2, marketCap: 5, coins: [doge] };
+  assert.deepEqual(parseCategories([memes, null, { ...memes, id: 1 }]), [memes]);
+  const [loose] = parseCategories([{ ...memes, marketCap: 'x', coins: [{ ...doge, change24h: undefined }, { ...doge, usd: null }] }])!;
+  assert.deepEqual([loose.marketCap, loose.coins], [null, [{ ...doge, change24h: null }]]);
+  assert.equal(parseCategories([]), null);
 });

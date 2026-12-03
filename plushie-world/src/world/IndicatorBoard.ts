@@ -1,56 +1,26 @@
-import * as THREE from 'three';
-import { setFont } from '../i18n/canvasText.ts';
+import type * as THREE from 'three';
 import { language } from '../i18n/language.ts';
-import { indicatorName, indicatorNote, periodText } from '../i18n/marketText.ts';
+import { indicatorName, indicatorNote, periodText, volumeText } from '../i18n/marketText.ts';
 import { formatBigUsd, formatChange, formatPercent, formatPoints } from '../market/format.ts';
 import type { Indicator } from '../market/indicators.ts';
 import type { PhysicsSystem } from '../physics/PhysicsSystem.ts';
 import type { IndicatorBoardPlace } from './layout.ts';
+import { FOOTER, GOLD, GRAY, GREEN, MARGIN, Panel, RED, WHITE } from './Panel.ts';
 
-const FRAME_COLOR = 0x8a5a3b;
-const PIXELS_PER_METER = 190;
-
-const NIGHT = '#10263a';
-const GRID = '#2a4560';
-const GRAY = '#8fa3b3';
-const WHITE = '#ffffff';
-const GOLD = '#f5b301';
-const GREEN = '#3ddc84';
-const RED = '#ff6b6b';
-
-/** In pixels: around the board, below for the source, and the part of each row that the curve takes. */
-const MARGIN = 34;
-const FOOTER = 56;
+/** The part of each row that the curve takes, in pixels around it, and the height for which the texts' sizes are. */
 const CURVE = { left: 0.5, inset: 46 };
+const FULL_ROW = 230;
 
-/** A panel standing on the ground with a few figures of the market, one above the other, and their curves. */
-export class IndicatorBoard {
-  private readonly context: CanvasRenderingContext2D;
-  private readonly texture: THREE.CanvasTexture;
-  private readonly ids: readonly string[];
+/** A panel with a few figures of the market, one above the other, and their curves. A row may have several small figures. */
+export class IndicatorBoard extends Panel {
+  private readonly rows: IndicatorBoardPlace['rows'];
   /** The last one received of each. */
   private readonly shown = new Map<string, Indicator>();
   private isLoading = true;
 
-  constructor(scene: THREE.Scene, physics: PhysicsSystem, { position, size, yaw, ids }: IndicatorBoardPlace) {
-    this.ids = ids;
-    const canvas = document.createElement('canvas');
-    canvas.width = size[0] * PIXELS_PER_METER;
-    canvas.height = size[1] * PIXELS_PER_METER;
-    this.context = canvas.getContext('2d')!;
-    this.texture = new THREE.CanvasTexture(canvas);
-    this.texture.colorSpace = THREE.SRGBColorSpace;
-    this.texture.anisotropy = 8;
-
-    const wood = new THREE.MeshLambertMaterial({ color: FRAME_COLOR });
-    // Unlit, to be read at night.
-    const face = new THREE.MeshBasicMaterial({ map: this.texture });
-    const mesh = new THREE.Mesh(new THREE.BoxGeometry(...size), [wood, wood, wood, wood, face, wood]);
-    mesh.position.set(...position);
-    mesh.rotation.y = yaw;
-    mesh.castShadow = true;
-    scene.add(mesh);
-    physics.addFixedBox(mesh.position, new THREE.Vector3(...size), mesh.quaternion);
+  constructor(scene: THREE.Scene, physics: PhysicsSystem, place: IndicatorBoardPlace) {
+    super(scene, physics, place);
+    this.rows = place.rows;
     language.follow(() => this.draw());
   }
 
@@ -61,37 +31,40 @@ export class IndicatorBoard {
     this.draw();
   }
 
-  private draw() {
-    const { context } = this;
-    const { messages } = language;
-    const missing = this.isLoading ? messages.loading : messages.noData;
-    const { width, height } = context.canvas;
-    context.fillStyle = NIGHT;
-    context.fillRect(0, 0, width, height);
-    const rowHeight = (height - FOOTER) / this.ids.length;
-    this.ids.forEach((id, index) => {
+  protected drawContent() {
+    const rowHeight = (this.height - FOOTER) / this.rows.length;
+    this.rows.forEach((row, index) => {
       const top = index * rowHeight;
-      const indicator = this.shown.get(id);
-      if (indicator) this.drawRow(indicator, top, rowHeight);
-      else this.write(missing, width / 2, top + rowHeight / 2, 40, GRAY, 'center');
-      context.fillStyle = GRID;
-      context.fillRect(MARGIN, top + rowHeight - 1, width - 2 * MARGIN, 2);
+      const indicators = [row].flat().map((id) => this.shown.get(id)).filter((indicator) => indicator !== undefined);
+      if (indicators.length === 0) this.writeMissing(this.isLoading, top + rowHeight / 2);
+      else if (Array.isArray(row)) this.drawSmall(indicators, top, rowHeight);
+      else this.drawRow(indicators[0], top, rowHeight);
+      this.drawLine(top + rowHeight);
     });
-    const half = width / 2 - MARGIN - 8;
-    this.write(messages.data, MARGIN, height - FOOTER / 2, 26, GRAY, 'left', half);
-    this.write(messages.curves, width - MARGIN, height - FOOTER / 2, 26, GRAY, 'right', half);
-    this.texture.needsUpdate = true;
+    this.writeNote(language.messages.curves);
+  }
+
+  /** Side by side. */
+  private drawSmall(indicators: readonly Indicator[], top: number, rowHeight: number) {
+    const width = (this.width - 2 * MARGIN) / indicators.length;
+    indicators.forEach((indicator, index) => {
+      const center = MARGIN + (index + 0.5) * width;
+      this.write(indicatorName(indicator), center, top + rowHeight / 2 - 40, 34, GRAY, 'center', width - 20);
+      this.write(formatValue(indicator), center, top + rowHeight / 2 + 24, 56, WHITE, 'center', width - 20);
+    });
   }
 
   private drawRow(indicator: Indicator, top: number, rowHeight: number) {
-    const { width } = this.context.canvas;
-    const { change24h, unit, points } = indicator;
-    const note = indicatorNote(indicator);
+    const { width } = this;
+    const { change24h, unit, points, volume24h } = indicator;
+    const volume = volume24h === null ? null : `${volumeText()} · ${formatBigUsd(volume24h)}`;
+    const note = volume ?? indicatorNote(indicator);
+    const scale = Math.min(1, rowHeight / FULL_ROW);
     const hasCurve = points.length >= 2;
     const textWidth = (hasCurve ? width * CURVE.left : width - MARGIN) - MARGIN - 16;
     const middle = top + rowHeight / 2;
     const line = (text: string, offset: number, fontSize: number, color: string) =>
-      this.write(text, MARGIN, middle + offset, fontSize, color, 'left', textWidth);
+      this.write(text, MARGIN, middle + offset * scale, fontSize * scale, color, 'left', textWidth);
     line(indicatorName(indicator), -80, 36, WHITE);
     line(formatValue(indicator), -18, 70, WHITE);
     if (change24h !== null) {
@@ -131,15 +104,6 @@ export class IndicatorBoard {
     context.globalAlpha = 1;
     this.write(formatValue({ unit, value: high }), right, top - 22, 24, GRAY, 'right');
     this.write(formatValue({ unit, value: low }), right, bottom + 22, 24, GRAY, 'right');
-  }
-
-  /** `y`: the middle of the line. */
-  private write(text: string, x: number, y: number, fontSize: number, color: string, align: CanvasTextAlign, maxWidth?: number) {
-    setFont(this.context, text, fontSize);
-    this.context.fillStyle = color;
-    this.context.textAlign = align;
-    this.context.textBaseline = 'middle';
-    this.context.fillText(text, x, y, maxWidth);
   }
 }
 

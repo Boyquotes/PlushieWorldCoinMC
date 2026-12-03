@@ -49,6 +49,9 @@ export interface CmcFearGreed {
 
 /** GET /v1/global-metrics/quotes/latest; the dominances are in percent of the whole market. */
 export interface CmcGlobalMetrics {
+  active_cryptocurrencies: number;
+  active_exchanges: number;
+  total_crypto_dex_currencies: number;
   btc_dominance: number;
   eth_dominance: number;
   btc_dominance_yesterday: number;
@@ -58,6 +61,16 @@ export interface CmcGlobalMetrics {
       total_market_cap: number;
       total_market_cap_yesterday: number;
       total_market_cap_yesterday_percentage_change: number;
+      total_volume_24h: number;
+      total_volume_24h_yesterday_percentage_change: number;
+      altcoin_market_cap: number;
+      altcoin_volume_24h: number;
+      stablecoin_market_cap: number;
+      stablecoin_volume_24h: number;
+      defi_market_cap: number;
+      defi_volume_24h: number;
+      derivatives_volume_24h: number;
+      derivatives_24h_percentage_change: number;
     };
   };
 }
@@ -67,7 +80,7 @@ export interface CmcPastGlobalMetrics {
   timestamp: string;
   btc_dominance: number;
   eth_dominance: number;
-  quote: { USD: { total_market_cap: number } };
+  quote: { USD: { total_market_cap: number; total_volume_24h: number; altcoin_market_cap: number } };
 }
 
 /** GET /v3/fear-and-greed/historical, for each day */
@@ -92,6 +105,8 @@ export interface CmcPastAltcoinSeason {
 export interface CmcIndex {
   value: number;
   value_24h_percentage_change: number;
+  /** Each coin's part of the index, in percent. */
+  constituents: { id: number; symbol: string; name: string; weight: number }[];
 }
 
 /** GET /v3/index/cmc20-historical, for each day */
@@ -104,6 +119,37 @@ export interface CmcPastIndex {
 export interface CmcDerivativesExchange {
   rank: number;
   quotes: { convert_symbol: string; open_interest: number }[];
+}
+
+/** GET /v5/derivatives/liquidations/exchange/list/latest, for each exchange: in US dollars, over 1, 4, and 24 hours until now */
+export interface CmcLiquidatedExchange {
+  exchange_id: number;
+  name: string;
+  quotes: ({ symbol: string } & Record<`${'long' | 'short'}_liquidations_${'1h' | '4h' | '24h'}`, number>)[];
+}
+
+/** GET /v3/cryptocurrency/listings/latest, for each coin */
+export interface CmcListing {
+  id: number;
+  name: string;
+  symbol: string;
+  /** The slugs of the categories it is in, and others. */
+  tags: string[];
+  quote: {
+    symbol: string;
+    price: number | null;
+    percent_change_24h: number | null;
+    cex_volume_24h: number | null;
+    dex_volume_24h: number | null;
+  }[];
+}
+
+/** GET /v1/cryptocurrency/categories, for each category */
+export interface CmcCategory {
+  id: string;
+  name: string;
+  num_tokens: number;
+  market_cap: number | null;
 }
 
 /** GET /v1/key/info */

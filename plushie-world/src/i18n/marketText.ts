@@ -22,6 +22,13 @@ const NAMES: Readonly<Record<string, keyof Messages>> = {
   'altcoin-season': 'altSeason',
   'fear-and-greed': 'fearGreed',
   'open-interest': 'openInterest',
+  'eth-dominance': 'ethDominance',
+  'total-volume': 'totalVolume',
+  stablecoins: 'stablecoins',
+  altcoins: 'altcoins',
+  cryptos: 'cryptos',
+  exchanges: 'exchanges',
+  'dex-tokens': 'dexTokens',
 };
 const PERIOD_UNITS: Readonly<Record<string, string>> = { h: 'hour', d: 'day', y: 'year' };
 
@@ -31,9 +38,13 @@ export function labelText(label: string): string {
   return key ? language.messages[key] : label;
 }
 
-export function indicatorName({ id, name }: Pick<Indicator, 'id' | 'name'>): string {
-  if (id === 'total') return `${language.messages.marketCap} (TOTAL)`;
-  return id in NAMES ? language.messages[NAMES[id]] : name;
+export function indicatorName({ id, name, volume24h }: Pick<Indicator, 'id' | 'name' | 'volume24h'>): string {
+  const { messages } = language;
+  if (id === 'total') return `${messages.marketCap} (TOTAL)`;
+  if (id === 'derivatives') return `${messages.derivatives} · ${volumeText()}`;
+  // Two figures: the volume says what it is beside its own.
+  if (volume24h !== null) return `${id in NAMES ? messages[NAMES[id]] : name} · ${messages.marketCap}`;
+  return id in NAMES ? messages[NAMES[id]] : name;
 }
 
 export function indicatorNote({ id, note }: Pick<Indicator, 'id' | 'note'>): string | null {
@@ -56,6 +67,11 @@ export function indicatorNote({ id, note }: Pick<Indicator, 'id' | 'note'>): str
     default:
       return labelText(note);
   }
+}
+
+/** What is traded over 24 hours. */
+export function volumeText(): string {
+  return `${language.messages.volume} ${periodText('24h')}`;
 }
 
 /** A length of time, short: 24h, 7d, 1y. */
