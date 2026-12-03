@@ -1,5 +1,6 @@
 import type * as THREE from 'three';
-import { EMPTY_TEXT, KioskSearch, labelOf, type KioskEvents } from '../kiosk/KioskSearch.ts';
+import { language } from '../i18n/language.ts';
+import { KioskSearch, labelOf, type KioskEvents } from '../kiosk/KioskSearch.ts';
 import { DIGITS, LAYOUTS } from '../kiosk/layouts.ts';
 import { ERASE, SPACE } from '../kiosk/typing.ts';
 import type { CoinSummary } from '../market/coins.ts';
@@ -39,7 +40,7 @@ export class VrKiosk extends ButtonBoard {
   }
 
   protected title(): string {
-    return this.choosesLayout ? 'Choose a keyboard' : this.search.text || EMPTY_TEXT;
+    return this.choosesLayout ? language.messages.keyboard : this.search.text || language.messages.typeName;
   }
 
   protected createButtons(): BoardButton[] {
@@ -71,21 +72,22 @@ export class VrKiosk extends ButtonBoard {
   }
 
   private actionButtons(): BoardButton[] {
+    const { messages } = language;
     const actions: [label: string, press: () => void][] = [
       [this.search.layout.label, () => (this.choosesLayout = true)],
-      ['Space', () => this.search.press(SPACE)],
-      [`${ERASE} Erase`, () => this.search.press(ERASE)],
+      [messages.space, () => this.search.press(SPACE)],
+      [`${ERASE} ${messages.erase}`, () => this.search.press(ERASE)],
     ];
     if (this.removable) {
       actions.push([
-        'Remove the box',
+        messages.removeBox,
         () => {
           this.close();
           this.events.onRemove();
         },
       ]);
     }
-    actions.push(['Close', () => this.close()]);
+    actions.push([messages.close, () => this.close()]);
     return actions.map(([label, press], index) => this.button(label, [index, actions.length, LAST_ROW], press, NAVY));
   }
 

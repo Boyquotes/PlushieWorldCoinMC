@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { language } from '../src/i18n/language.ts';
+import { LANGUAGES } from '../src/i18n/languages.ts';
 import { parseCredits } from '../src/market/credits.ts';
 import { parseChart } from '../src/market/charts.ts';
 import { formatBigUsd, formatChange, formatPoints, formatUsd } from '../src/market/format.ts';
@@ -10,6 +12,9 @@ import { parseLinks } from '../src/market/links.ts';
 import { parsePrice } from '../src/market/prices.ts';
 import { parseMarketChange, weatherOf } from '../src/market/weather.ts';
 import { PRICE_BOXES } from '../src/world/layout.ts';
+
+// English.
+language.choose(LANGUAGES[0]);
 
 const PRICE = { symbol: 'BTC', rank: 1, usd: 60000, change24h: -2.5, stale: false };
 

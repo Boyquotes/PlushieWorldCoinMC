@@ -1,6 +1,7 @@
 import './style.css';
 import { IS_TOUCH } from './ui/touch.ts';
 import { fitToScreen, preventPageZoom } from './ui/viewport.ts';
+import { translatePage } from './i18n/page.ts';
 import { Game } from './Game.ts';
 import { Hud } from './ui/Hud.ts';
 import { Menu } from './ui/Menu.ts';
@@ -8,6 +9,7 @@ import { byId } from './ui/dom.ts';
 
 async function main() {
   document.body.classList.toggle('touch', IS_TOUCH);
+  translatePage();
   preventPageZoom();
   for (const id of ['hud', 'menu', 'kiosk', 'pause']) fitToScreen(byId(id));
   let game: Game;
@@ -17,7 +19,7 @@ async function main() {
     menu.ready();
   } catch (error) {
     console.error(error);
-    menu.fail('The game could not load. Please reload the page.');
+    menu.fail();
   }
 }
 

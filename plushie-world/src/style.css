@@ -40,7 +40,7 @@ body {
 }
 
 .menu-panel {
-  width: min(340px, 90vw);
+  width: min(420px, 92vw);
   padding: 28px;
   border-radius: 20px;
   background: #fff;
@@ -94,6 +94,10 @@ body {
   text-transform: uppercase;
 }
 
+#menu-code::placeholder {
+  text-transform: none;
+}
+
 #menu-message {
   min-height: 1.4em;
   margin: 14px 0 0;
@@ -103,6 +107,36 @@ body {
   margin: 8px 0 0;
   font-size: 13px;
   line-height: 1.6;
+}
+
+#menu-keys {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px 12px;
+  margin: 8px 0 0;
+  font-size: 12px;
+  text-align: start;
+}
+
+#menu-language {
+  width: 100%;
+  margin-bottom: 10px;
+  padding: 10px 12px;
+  border: 2px solid #2f7fb8;
+  border-radius: 12px;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+#pause-language {
+  grid-column: 1 / -1;
+  min-width: 0;
+  padding: 10px 14px;
+  border: 2px solid #2f7fb8;
+  border-radius: 12px;
+  font: inherit;
 }
 
 #hud {
@@ -118,8 +152,12 @@ body {
   top: 16px;
   left: 50%;
   display: flex;
+  flex-wrap: wrap;
   gap: 8px;
   align-items: center;
+  justify-content: center;
+  width: max-content;
+  max-width: calc(100vw - 32px);
   line-height: 1.25;
   translate: -50%;
 }
@@ -206,7 +244,8 @@ body {
 
 #hud-debug {
   position: absolute;
-  top: 16px;
+  /* Under the bar, which is wide in some languages. */
+  top: 64px;
   left: 16px;
   display: grid;
   gap: 8px;
@@ -223,7 +262,7 @@ body {
 }
 
 #hud-credits {
-  text-align: left;
+  text-align: start;
   white-space: pre-line;
 }
 
@@ -294,7 +333,7 @@ body {
 }
 
 #kiosk-layout {
-  margin-right: auto;
+  margin-inline-end: auto;
   padding: 8px;
   border: 0;
   border-radius: 10px;
@@ -335,18 +374,10 @@ body {
   overflow: auto;
 }
 
-.menu-touch,
 .touch .menu-keys,
 .touch #hud-hint,
 #touch {
   display: none;
-}
-
-.touch .menu-touch {
-  display: block;
-  margin: 8px 0 0;
-  font-size: 13px;
-  line-height: 1.6;
 }
 
 /* Smaller, iPhones zoom the page in when typing. */
@@ -447,8 +478,8 @@ body {
   top: calc(8px + env(safe-area-inset-top));
   right: calc(8px + env(safe-area-inset-right));
   left: calc(8px + env(safe-area-inset-left));
-  flex-wrap: wrap;
-  justify-content: center;
+  width: auto;
+  max-width: none;
   font-size: 13px;
   translate: none;
 }
@@ -622,7 +653,7 @@ body {
 }
 
 .pause-row output {
-  text-align: right;
+  text-align: end;
   font-variant-numeric: tabular-nums;
 }
 
@@ -644,6 +675,7 @@ body {
 }
 
 #pause table {
+  width: 100%;
   border-collapse: collapse;
   font-size: 14px;
 }
@@ -651,11 +683,12 @@ body {
 #pause caption {
   padding: 6px 0;
   font-weight: 700;
-  text-align: left;
+  text-align: start;
 }
 
 #pause td {
-  padding: 6px 10px 6px 0;
+  padding-block: 6px;
+  padding-inline: 0 10px;
   border-top: 1px solid #dbe6ee;
 }
 
@@ -677,7 +710,7 @@ body {
   }
 
   .pause-actions {
-    grid-template-columns: repeat(4, auto);
+    grid-template-columns: repeat(5, auto);
   }
 
   #pause button {
@@ -746,7 +779,13 @@ body {
 
 @media (max-height: 480px) {
   .pause-actions {
-    grid-template-columns: repeat(4, auto);
+    grid-template-columns: repeat(5, auto);
+  }
+
+  #pause-language {
+    grid-column: auto;
+    padding: 6px;
+    font-size: 14px;
   }
 }
 

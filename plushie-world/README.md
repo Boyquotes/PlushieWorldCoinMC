@@ -48,6 +48,16 @@ The sky follows the whole crypto market's change over 24 hours, as CoinMarketCap
 clouds; from 0 to 1.5 %, blue with white clouds; above 1.5 %, a clear sky and its sun. To see one of them, add
 `?weather=gray`, `cloudy`, or `sunny` to the page's address.
 
+The ground follows the Fear and Greed index: red for fear, yellow in between, green for greed. A panel on the left of the
+start says all this, with the figures of now.
+
+All the game's texts are in the browser's language, or another chosen in the first menu, in the pause menu, or on that panel,
+kept for the next time; `?lang=ja` in the page's address shows one. A browser may ask for pages in English without anyone
+having chosen it: if its own menus are in another language, that one is shown. There are 45 languages (Chinese with both its
+characters). By Unicode CLDR's figures, they are spoken by 81 % of the people on Earth (an estimate that takes into account
+those who speak several) to 91 % (if nobody spoke two). To add a text: a line in `src/i18n/Messages.ts`, then one in each of
+`src/i18n/messages/`.
+
 Three panels on the right after the gate show figures of the whole market and their last 30 days: TOTAL, TOTAL2, TOTAL3; BTC
 dominance, Altcoin Season, the CoinMarketCap 20 index; Fear and Greed, and open interest. plushie-api's README says where
 they come from.
@@ -88,6 +98,7 @@ npm start            # serve dist/ and multiplayer at http://127.0.0.1:8090 (POR
 | `src/player/`      | The plushie, how it moves, the camera, the other players       |
 | `src/world/`       | `layout.ts` says what stands where; `World.ts` builds it       |
 | `src/market/`      | The prices, ranks, links, and logos, read from plushie-api                    |
+| `src/i18n/`        | The languages, one file each                                    |
 | `src/physics/`     | The Rapier physics world                                       |
 | `src/network/`     | The room's connection, and the poses players send              |
 | `src/hunt/`        | The coins, the winner, and the confetti                        |

@@ -1,8 +1,9 @@
 import * as THREE from 'three';
+import { setFont } from '../i18n/canvasText.ts';
 
 const HEIGHT = 64;
 const PADDING = 24;
-const NAME_FONT = '700 34px system-ui, sans-serif';
+const FONT_SIZE = 34;
 /** Beside the name, for the coin and its count. */
 const COUNT_WIDTH = 110;
 /** In the world. */
@@ -12,37 +13,59 @@ const ABOVE_FEET = 2.1;
 /** A player's name and number of coins, floating over their head. */
 export class NameTag {
   readonly sprite: THREE.Sprite;
-  private readonly name: string;
+  private name: string;
   /** In pixels: as long as the name needs. */
-  private readonly width: number;
+  private width: number;
   private readonly context: CanvasRenderingContext2D;
-  private readonly texture: THREE.CanvasTexture;
+  private texture: THREE.CanvasTexture;
+  private coins = 0;
 
   constructor(name: string) {
     this.name = name;
     const canvas = document.createElement('canvas');
     this.context = canvas.getContext('2d')!;
-    this.context.font = NAME_FONT;
-    this.width = Math.ceil(2 * PADDING + this.context.measureText(name).width + COUNT_WIDTH);
-    canvas.width = this.width;
-    canvas.height = HEIGHT;
+    this.width = this.resize();
     this.texture = new THREE.CanvasTexture(canvas);
     this.texture.colorSpace = THREE.SRGBColorSpace;
     this.sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.texture }));
-    this.sprite.scale.set((TAG_HEIGHT * this.width) / HEIGHT, TAG_HEIGHT, 1);
     this.sprite.position.y = ABOVE_FEET;
+    this.scale();
     this.setCoins(0);
+  }
+
+  setName(name: string) {
+    if (name === this.name) return;
+    this.name = name;
+    this.width = this.resize();
+    // Its size changed: the graphics card needs a new one.
+    this.texture.dispose();
+    this.scale();
+    this.setCoins(this.coins);
+  }
+
+  private resize(): number {
+    const { context } = this;
+    setFont(context, this.name, FONT_SIZE);
+    const width = Math.ceil(2 * PADDING + context.measureText(this.name).width + COUNT_WIDTH);
+    context.canvas.width = width;
+    context.canvas.height = HEIGHT;
+    return width;
+  }
+
+  private scale() {
+    this.sprite.scale.set((TAG_HEIGHT * this.width) / HEIGHT, TAG_HEIGHT, 1);
   }
 
   setCoins(coins: number) {
     const { context, width } = this;
+    this.coins = coins;
     context.clearRect(0, 0, width, HEIGHT);
     context.fillStyle = 'rgb(255 255 255 / 85%)';
     context.beginPath();
     context.roundRect(0, 0, width, HEIGHT, HEIGHT / 2);
     context.fill();
 
-    context.font = NAME_FONT;
+    setFont(context, this.name, FONT_SIZE);
     context.textBaseline = 'middle';
     context.fillStyle = '#16324a';
     context.textAlign = 'left';

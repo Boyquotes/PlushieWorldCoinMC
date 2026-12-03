@@ -1,3 +1,4 @@
+import { language } from '../i18n/language.ts';
 import { byId } from './dom.ts';
 import { bindHudButton, labelHudButton } from './hudButton.ts';
 
@@ -10,7 +11,7 @@ export class FlyButton {
   private flying = false;
 
   constructor(onChange: (flying: boolean) => void) {
-    this.apply();
+    language.follow(() => this.apply());
     this.onChange = onChange;
     bindHudButton(this.button, FLY_KEY, () => this.toggle());
   }
@@ -28,8 +29,9 @@ export class FlyButton {
   }
 
   private apply() {
-    if (this.flying) labelHudButton(this.button, 'Fly on', '(F) · Space: up · E: down');
-    else labelHudButton(this.button, 'Fly off', '(F)');
+    const { fly, space } = language.messages;
+    if (this.flying) labelHudButton(this.button, `${fly} ✓`, `(F) · ${space} ▲ · E ▼`);
+    else labelHudButton(this.button, fly, '(F)');
     this.button.setAttribute('aria-pressed', String(this.flying));
   }
 }

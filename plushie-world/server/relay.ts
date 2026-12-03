@@ -14,6 +14,7 @@ import {
   ROOM_CODE_LENGTH,
   normalizeName,
   normalizeRoomCode,
+  type Refusal,
   type RelayReply,
   type RoomPlayer,
 } from '../shared/protocol.ts';
@@ -81,8 +82,8 @@ export function createRelay(options: RelayOptions = {}) {
     else client.socket.send(JSON.stringify(reply));
   }
 
-  function fail(client: Client, message: string) {
-    send(client, { op: 'error', message });
+  function fail(client: Client, message: string, refusal?: Refusal) {
+    send(client, { op: 'error', message, refusal });
   }
 
   function sendToAll(room: Room, reply: RelayReply) {
@@ -104,7 +105,7 @@ export function createRelay(options: RelayOptions = {}) {
   }
 
   function createRoom(client: Client, name: unknown, requestedCoins: unknown) {
-    if (rooms.size >= maxRooms) return fail(client, 'The game server is full. Please try again later.');
+    if (rooms.size >= maxRooms) return fail(client, 'The game server is full. Please try again later.', 'server-full');
     const coinCount = normalizeCoinCount(requestedCoins);
     const room: Room = { code: newRoomCode(), peers: new Map(), coins: new CoinRound(coinCount), box: null };
     rooms.set(room.code, room);
@@ -115,8 +116,8 @@ export function createRelay(options: RelayOptions = {}) {
   function joinRoom(client: Client, requestedCode: unknown, name: unknown) {
     const code = normalizeRoomCode(requestedCode);
     const room = rooms.get(code);
-    if (!room) return fail(client, `No room with code ${code || '(empty)'}.`);
-    if (room.peers.size >= maxPeersPerRoom) return fail(client, `This room is full (${maxPeersPerRoom} players).`);
+    if (!room) return fail(client, `No room with code ${code || '(empty)'}.`, 'no-room');
+    if (room.peers.size >= maxPeersPerRoom) return fail(client, `This room is full (${maxPeersPerRoom} players).`, 'room-full');
     const others = [...room.peers.values()].map(toPlayer);
     enterRoom(client, room, name);
     const self = toPlayer(client);

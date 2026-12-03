@@ -1,4 +1,7 @@
 import * as THREE from 'three';
+import { setFont } from '../i18n/canvasText.ts';
+import { language } from '../i18n/language.ts';
+import { labelText } from '../i18n/marketText.ts';
 import type { Link } from '../market/links.ts';
 import type { Block } from './layout.ts';
 import type { Press, Pressable } from './Pressable.ts';
@@ -51,6 +54,11 @@ export class LinkPanel implements Pressable {
     this.draw();
   }
 
+  /** In the player's language, once it changed. */
+  redraw() {
+    this.draw();
+  }
+
   show(links: readonly Link[]) {
     this.links = links;
     this.draw();
@@ -83,18 +91,18 @@ export class LinkPanel implements Pressable {
     const { context, rowHeight } = this;
     context.fillStyle = BOARD;
     context.fillRect(0, 0, PIXELS, PIXELS);
-    this.write(this.links.length ? 'Links' : 'No links yet', TITLE_HEIGHT / 2, 40, INK);
+    this.write(this.links.length ? language.messages.links : language.messages.noData, TITLE_HEIGHT / 2, 40, INK);
     this.links.forEach((link, index) => {
       const top = this.rowTop(index);
       context.fillStyle = link === this.aimed ? CORAL_AIMED : BLUE;
       context.fillRect(PADDING, top, PIXELS - 2 * PADDING, rowHeight);
-      this.write(link.label, top + rowHeight / 2, rowHeight * 0.62, WHITE);
+      this.write(labelText(link.label), top + rowHeight / 2, rowHeight * 0.62, WHITE);
     });
     this.texture.needsUpdate = true;
   }
 
   private write(text: string, y: number, fontSize: number, color: string) {
-    this.context.font = `700 ${fontSize}px system-ui, sans-serif`;
+    setFont(this.context, text, fontSize);
     this.context.fillStyle = color;
     this.context.textAlign = 'center';
     this.context.textBaseline = 'middle';

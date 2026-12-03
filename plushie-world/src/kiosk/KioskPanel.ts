@@ -1,6 +1,7 @@
+import { language } from '../i18n/language.ts';
 import { byId } from '../ui/dom.ts';
 import { bindHudButton, labelHudButton } from '../ui/hudButton.ts';
-import { EMPTY_TEXT, KioskSearch, labelOf, type KioskEvents } from './KioskSearch.ts';
+import { KioskSearch, labelOf, type KioskEvents } from './KioskSearch.ts';
 import { DIGITS, LAYOUTS } from './layouts.ts';
 import { ERASE, MAX_LENGTH, SPACE } from './typing.ts';
 
@@ -20,7 +21,6 @@ export class KioskPanel {
 
   constructor(events: KioskEvents) {
     this.events = events;
-    this.typed.placeholder = EMPTY_TEXT;
     this.typed.maxLength = MAX_LENGTH;
     this.typed.addEventListener('input', () => this.setText(this.typed.value));
     this.layouts.append(...LAYOUTS.map(({ id, label }) => new Option(label, id)));
@@ -30,13 +30,15 @@ export class KioskPanel {
       this.layouts.blur();
     });
     const closeButton = byId<HTMLButtonElement>('kiosk-close');
-    labelHudButton(closeButton, 'Close', '(Esc)');
+    language.follow(({ messages }) => {
+      labelHudButton(closeButton, messages.close, '(Esc)');
+      labelHudButton(this.openButton, `⌨ ${messages.findCrypto}`, '(Enter)');
+    });
     closeButton.addEventListener('click', () => this.close());
     this.removeButton.addEventListener('click', () => {
       this.close();
       this.events.onRemove();
     });
-    labelHudButton(this.openButton, '⌨ Find a crypto', '(Enter)');
     bindHudButton(this.openButton, 'enter', () => this.open());
     // Before all the game's other keys: they do nothing while the panel is open.
     window.addEventListener('keydown', (event) => this.onKeyDown(event), { capture: true });
@@ -155,13 +157,14 @@ export class KioskPanel {
   }
 }
 
-const SPOKEN: Readonly<Record<string, string>> = { [ERASE]: 'Erase', [SPACE]: 'Space' };
+/** The keys whose sign does not say their name. */
+const SPOKEN: Readonly<Record<string, 'erase' | 'space'>> = { [ERASE]: 'erase', [SPACE]: 'space' };
 
 function createButton(label: string, onClick: () => void): HTMLButtonElement {
   const button = document.createElement('button');
   button.type = 'button';
   button.textContent = label;
-  if (label in SPOKEN) button.setAttribute('aria-label', SPOKEN[label]);
+  if (label in SPOKEN) button.setAttribute('aria-label', language.messages[SPOKEN[label]]);
   // The text keeps the real keyboard.
   button.addEventListener('pointerdown', (event) => event.preventDefault());
   button.addEventListener('mousedown', (event) => event.preventDefault());

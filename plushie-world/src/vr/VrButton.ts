@@ -1,3 +1,5 @@
+import { fill } from '../i18n/fill.ts';
+import { language } from '../i18n/language.ts';
 import { byId } from '../ui/dom.ts';
 import { bindHudButton, labelHudButton } from '../ui/hudButton.ts';
 
@@ -7,11 +9,15 @@ const VR_KEY = 'v';
 export class VrButton {
   constructor(isSupported: Promise<boolean>, onPress: () => void) {
     const button = byId<HTMLButtonElement>('hud-vr');
-    labelHudButton(button, 'Play in VR', '(V)');
+    const found = byId('menu-vr');
+    language.follow(({ messages }) => {
+      labelHudButton(button, messages.playVr, '(V)');
+      found.textContent = fill(messages.vrFound, { button: messages.playVr });
+    });
     bindHudButton(button, VR_KEY, onPress);
     void isSupported.then((supported) => {
       button.hidden = !supported;
-      byId('menu-vr').hidden = !supported;
+      found.hidden = !supported;
     });
   }
 }

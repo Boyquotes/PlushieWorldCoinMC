@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { language } from '../i18n/language.ts';
 import { Board } from './Board.ts';
 
 /** From the eyes. */
@@ -49,6 +50,7 @@ export abstract class ButtonBoard {
 
   constructor(rig: THREE.Object3D) {
     rig.add(this.board.mesh);
+    language.follow(() => this.refresh());
   }
 
   get isOpen(): boolean {

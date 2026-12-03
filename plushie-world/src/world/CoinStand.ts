@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { language } from '../i18n/language.ts';
 import { loadLinks } from '../market/links.ts';
 import { loadLogo } from '../market/logos.ts';
 import { followPrice, type Price } from '../market/prices.ts';
@@ -36,6 +37,8 @@ export class CoinStand {
       // The last rank stays: it hardly ever changes.
       if (price) rankPole.show(price.rank);
     };
+    const redraw = () => [priceBox, rankPole, linkPanel].forEach((part) => part.redraw());
+    language.follow(redraw, signal);
     followPrice(id, showPrice, signal);
     void loadLinks(id, signal).then((links) => links && linkPanel.show(links));
     void loadLogo(id, signal).then((texture) => texture && logo.show(texture));

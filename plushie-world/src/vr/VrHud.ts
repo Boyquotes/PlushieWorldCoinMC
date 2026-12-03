@@ -1,4 +1,6 @@
 import type * as THREE from 'three';
+import { language } from '../i18n/language.ts';
+import { vrControls } from '../pause/controls.ts';
 import type { HudText } from '../ui/Hud.ts';
 import { Board } from './Board.ts';
 
@@ -6,8 +8,8 @@ const NIGHT = 'rgb(16 38 58 / 90%)';
 const WHITE = '#ffffff';
 const GOLD = '#f5b301';
 const GRAY = '#b8c6d1';
-const HELP = ['Left stick: move · Right stick: turn', 'A: jump (twice: higher) · Trigger: press', 'Right stick click: view · Y: menu', 'Left stick click: day or night'];
-const HELP_DEBUG = 'X: fly (A: up, B: down)';
+/** The controls of each line of the wrist's help; the last line is for debug games. */
+const HELP_LINES = [[0, 1], [2, 3], [4], [5, 6], [7]];
 
 /** What the screen says, in the headset: the coins at the top of the view, more on the left wrist, and the announcements before the eyes. */
 export class VrHud {
@@ -31,7 +33,7 @@ export class VrHud {
     this.wrist.mesh.visible = leftHand !== null && !clear;
     this.coins.mesh.visible = !clear;
     this.announcement.mesh.visible = text.announcement !== '';
-    const key = JSON.stringify([text, debug]);
+    const key = JSON.stringify([text, debug, language.current.code]);
     if (key === this.shown) return;
     this.shown = key;
     this.drawWrist(text, debug);
@@ -51,14 +53,16 @@ export class VrHud {
     wrist.draw(NIGHT, () => {
       wrist.write(status, width / 2, height * 0.13, 40, WHITE, width * 0.92);
       wrist.write(coins, width / 2, height * 0.32, 46, GOLD, width * 0.92);
-      const help = debug ? [...HELP, HELP_DEBUG] : HELP;
+      const controls = vrControls(language.messages).map(([input, action]) => `${input} ${action}`);
+      const lines = HELP_LINES.map((places) => places.map((place) => controls[place]).join(' · '));
+      const help = debug ? lines : lines.slice(0, -1);
       help.forEach((line, index) => wrist.write(line, width / 2, height * (0.48 + index * 0.115), 24, GRAY, width * 0.94));
     });
   }
 
   private drawCoins(text: string) {
     const { width, height } = this.coins;
-    this.coins.draw(NIGHT, () => this.coins.write(`${text} · Y: menu`, width / 2, height / 2, 38, GOLD, width * 0.94));
+    this.coins.draw(NIGHT, () => this.coins.write(`${text} · Y ${language.messages.menu}`, width / 2, height / 2, 38, GOLD, width * 0.94));
   }
 
   private drawAnnouncement(text: string) {

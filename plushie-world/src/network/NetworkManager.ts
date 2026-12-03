@@ -2,10 +2,13 @@ import { DEFAULT_COIN_COUNT } from '../../shared/CoinRound.ts';
 import {
   RELAY_PATH,
   normalizeRoomCode,
+  type Refusal,
   type RelayReply,
   type RelayRequest,
   type RoomPlayer,
 } from '../../shared/protocol.ts';
+import { fill } from '../i18n/fill.ts';
+import type { Messages } from '../i18n/Messages.ts';
 import { parsePose, type Pose } from './pose.ts';
 
 const CONNECT_TIMEOUT_MS = 10_000;
@@ -21,6 +24,24 @@ export interface NetworkEvents {
 }
 
 type RoomReply = Extract<RelayReply, { op: 'created' | 'joined' }>;
+
+/** Why the room could not be entered, to say in the player's language. */
+export class RoomError extends Error {
+  readonly refusal: Refusal | undefined;
+  readonly code: string;
+
+  /** `refusal`: none if the server did not answer. */
+  constructor(message: string, code: string, refusal?: Refusal) {
+    super(message);
+    this.code = code;
+    this.refusal = refusal;
+  }
+
+  textIn({ noRoom, roomFull, serverDown }: Messages): string {
+    if (this.refusal === 'no-room') return fill(noRoom, { code: this.code });
+    return this.refusal === 'room-full' ? roomFull : serverDown;
+  }
+}
 
 /** One room on the WebSocket relay (server/relay.ts): who is in it, each player's pose, and the coins taken. */
 export class NetworkManager {
@@ -76,7 +97,7 @@ export class NetworkManager {
     socket?.close();
   }
 
-  /** Rejects with a message to show the player. */
+  /** Rejects with a RoomError. */
   private async enterRoom(request: RelayRequest): Promise<void> {
     this.close();
     const reply = await this.connect(request);
@@ -92,10 +113,10 @@ export class NetworkManager {
     return new Promise((resolve, reject) => {
       const socket = new WebSocket(this.relayUrl);
       let entered = false;
-      const fail = (message: string) => {
+      const fail = (message: string, refusal?: Refusal) => {
         clearTimeout(timer);
         socket.close();
-        reject(new Error(message));
+        reject(new RoomError(message, request.op === 'join' ? request.code : '', refusal));
       };
       const timer = setTimeout(() => fail('The game server did not answer.'), CONNECT_TIMEOUT_MS);
 
@@ -114,7 +135,7 @@ export class NetworkManager {
           this.socket = socket;
           resolve(reply);
         } else if (reply.op === 'error') {
-          fail(reply.message);
+          fail(reply.message, reply.refusal);
         }
       };
     });

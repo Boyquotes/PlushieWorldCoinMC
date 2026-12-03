@@ -1,3 +1,4 @@
+import { language } from '../i18n/language.ts';
 import { byId } from './dom.ts';
 import { bindHudButton, labelHudButton } from './hudButton.ts';
 
@@ -28,7 +29,7 @@ export class FullscreenButton {
     bindHudButton(this.button, FULLSCREEN_KEY, () => this.toggle());
     this.pauseButton.addEventListener('click', () => this.toggle());
     for (const name of ['fullscreenchange', 'webkitfullscreenchange']) document.addEventListener(name, () => this.label());
-    this.label();
+    language.follow(() => this.label());
   }
 
   private get isFull(): boolean {
@@ -48,7 +49,7 @@ export class FullscreenButton {
   }
 
   private label() {
-    const label = this.isFull ? 'Leave full screen' : 'Full screen';
+    const label = this.isFull ? language.messages.leaveFullScreen : language.messages.fullScreen;
     labelHudButton(this.button, label, '(P)', '⛶');
     this.pauseButton.textContent = `⛶ ${label}`;
   }

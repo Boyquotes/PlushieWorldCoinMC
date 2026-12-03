@@ -7,6 +7,7 @@ import { announcement } from './hunt/announcement.ts';
 import { CoinField, coinCenter } from './hunt/CoinField.ts';
 import { CoinHunt } from './hunt/CoinHunt.ts';
 import { Confetti } from './hunt/Confetti.ts';
+import { language } from './i18n/language.ts';
 import { InputManager } from './input/InputManager.ts';
 import { TouchControls } from './input/TouchControls.ts';
 import { CircleBox } from './kiosk/CircleBox.ts';
@@ -36,6 +37,7 @@ import { IS_TOUCH } from './ui/touch.ts';
 import { SoundButton } from './ui/SoundButton.ts';
 import { ChartBoard } from './world/ChartBoard.ts';
 import { CoinStand } from './world/CoinStand.ts';
+import { GuideBoard } from './world/GuideBoard.ts';
 import { IndicatorBoard } from './world/IndicatorBoard.ts';
 import { INDICATOR_BOARDS, PRICE_BOXES, SPAWN, circleBlock } from './world/layout.ts';
 import type { Press } from './world/Pressable.ts';
@@ -118,6 +120,7 @@ export class Game {
   private unstepped = 0;
   private readonly previousFeet = new THREE.Vector3();
 
+  private connectionLost = false;
   private network: NetworkManager | null = null;
   private poseSender: PoseSender | null = null;
   private selfId = ALONE_ID;
@@ -142,16 +145,21 @@ export class Game {
 
     const ground = buildWorld(this.scene, physics);
     const portico = new Portico(this.scene, physics);
+    const guideBoard = new GuideBoard(this.scene, physics);
     followFearGreed((index) => {
       portico.show(index);
+      guideBoard.showFearGreed(index.value);
       ground.color.set(fearGreedColor(index.value));
     });
-    followWeather((weather) => this.sky.setWeather(weather));
+    followWeather((weather, change) => {
+      this.sky.setWeather(weather);
+      guideBoard.showWeather(weather, change);
+    });
     const indicatorBoards = INDICATOR_BOARDS.map((place) => new IndicatorBoard(this.scene, physics, place));
     followIndicators((indicators) => indicatorBoards.forEach((board) => board.show(indicators)));
     this.coinStands = PRICE_BOXES.map((block) => new CoinStand(physics, block));
     this.scene.add(...this.coinStands.map(({ object }) => object));
-    this.pressPicker = new PressPicker(this.coinStands.map(({ linkPanel }) => linkPanel), physics);
+    this.pressPicker = new PressPicker([guideBoard, ...this.coinStands.map(({ linkPanel }) => linkPanel)], physics);
     void this.addCharts();
     this.kiosk = new Kiosk(this.scene, physics);
     const kioskEvents: KioskEvents = {
@@ -224,7 +232,9 @@ export class Game {
   /** Starts playing: alone, or with the others of the room `network` is in. */
   start(network: NetworkManager | null, { name, coinCount, debug }: GameOptions) {
     // In a room, the name may have got a number: another player had it.
-    this.nameTag = new NameTag((name && network?.self.name) || name || 'You');
+    const ownName = (name && network?.self.name) || name;
+    const nameTag = new NameTag(ownName || language.messages.you);
+    this.nameTag = nameTag;
     this.plushie.object.add(this.nameTag.sprite);
     this.sounds.enable();
     this.debug = debug;
@@ -237,8 +247,12 @@ export class Game {
     if (network) this.connect(network);
     else this.hunt.playAlone(ALONE_ID);
     this.hud.show();
-    this.showRoom();
-    this.showCoins();
+    language.follow(({ messages }) => {
+      nameTag.setName(ownName || messages.you);
+      this.showRoom();
+      this.showCoins();
+      if (this.hunt.round.isOver) this.announceWinner();
+    });
     this.input.enable();
     this.playing = true;
   }
@@ -430,7 +444,8 @@ export class Game {
       this.hunt.giveBack(peerId);
     }
     this.hunt.playAlone(this.selfId);
-    this.hud.setAlone('Connection lost: you are now playing alone.');
+    this.connectionLost = true;
+    this.showRoom();
   }
 
   private addRemotePlayer({ peerId, name }: RoomPlayer) {
@@ -444,7 +459,7 @@ export class Game {
 
   private showRoom() {
     if (this.network) this.hud.setRoom(this.network.roomCode, this.remotePlayers.size + 1);
-    else this.hud.setAlone('Playing alone');
+    else this.hud.setAlone(this.connectionLost ? language.messages.connectionLost : language.messages.alone);
   }
 
   private showCoins() {
@@ -457,9 +472,13 @@ export class Game {
 
   /** The last coin was taken. */
   private celebrate() {
-    this.hud.announce(announcement(this.hunt.round, this.selfId, (id) => this.remotePlayers.get(id)?.name ?? null));
+    this.announceWinner();
     this.confetti.start(this.player.feet);
     this.sounds.victory();
+  }
+
+  private announceWinner() {
+    this.hud.announce(announcement(this.hunt.round, this.selfId, (id) => this.remotePlayers.get(id)?.name ?? null));
   }
 
   /** `xrFrame`: in VR only. */

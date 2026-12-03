@@ -1,3 +1,5 @@
+import { fill } from '../i18n/fill.ts';
+import { language } from '../i18n/language.ts';
 import { copyText } from './clipboard.ts';
 import { byId } from './dom.ts';
 import { bindHudButton, labelHudButton } from './hudButton.ts';
@@ -31,7 +33,7 @@ export class Hud {
       this.hint.hidden = captured;
       this.crosshair.hidden = !captured;
     });
-    this.labelCopyButton();
+    language.follow(() => this.labelCopyButton());
     bindHudButton(this.copyButton, COPY_KEY, () => void this.copyRoomCode());
   }
 
@@ -49,7 +51,7 @@ export class Hud {
   setRoom(code: string, players: number) {
     this.roomCode = code;
     this.copyButton.hidden = false;
-    this.status.textContent = `Room ${code} · ${players} player${players > 1 ? 's' : ''}`;
+    this.status.textContent = fill(language.messages.room, { code, count: players.toLocaleString(language.locales) });
   }
 
   /** Not in a room. */
@@ -60,7 +62,9 @@ export class Hud {
   }
 
   setCoins(mine: number, left: number, total: number) {
-    this.coins.textContent = `Coins: ${mine} · ${left} left of ${total}`;
+    const number = (value: number) => value.toLocaleString(language.locales);
+    const values = { mine: number(mine), left: number(left), total: number(total) };
+    this.coins.textContent = fill(language.messages.coinCount, values);
   }
 
   /** Whether a click would press something. */
@@ -75,13 +79,13 @@ export class Hud {
   }
 
   private labelCopyButton() {
-    labelHudButton(this.copyButton, 'Copy code', '(C)', '📋');
+    labelHudButton(this.copyButton, language.messages.copyCode, '(C)', '📋');
   }
 
   private async copyRoomCode() {
     if (!this.roomCode) return;
     const copied = await copyText(this.roomCode);
-    labelHudButton(this.copyButton, copied ? 'Copied!' : 'Could not copy', '');
+    labelHudButton(this.copyButton, copied ? language.messages.copied : language.messages.copyFailed, '');
     clearTimeout(this.copyNoticeTimer);
     this.copyNoticeTimer = window.setTimeout(() => this.labelCopyButton(), COPY_NOTICE_MS);
   }

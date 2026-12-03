@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { setFont } from '../i18n/canvasText.ts';
 
 /** A flat picture in the world, drawn on a canvas, seen through everything. */
 export class Board {
@@ -39,7 +40,7 @@ export class Board {
 
   /** On one line, centered there. */
   write(text: string, x: number, y: number, fontSize: number, color: string, maxWidth: number) {
-    this.context.font = `700 ${fontSize}px system-ui, sans-serif`;
+    setFont(this.context, text, fontSize);
     this.context.textAlign = 'center';
     this.context.textBaseline = 'middle';
     this.context.fillStyle = color;

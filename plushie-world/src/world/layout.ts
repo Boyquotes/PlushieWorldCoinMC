@@ -153,6 +153,13 @@ export const INDICATOR_BOARDS: readonly IndicatorBoardPlace[] = [
   return { position: [x, INDICATOR_BOARD_SIZE[1] / 2, z], size: INDICATOR_BOARD_SIZE, yaw: -angle, ids };
 });
 
+/** The panel that says what the sky and the ground show: on the left when players start, turned to them, beside the way to the gate. */
+export const GUIDE_BOARD: { position: Vector3Tuple; size: Vector3Tuple; yaw: number } = {
+  position: [-6.5, 2.2, 56],
+  size: [6, 4.4, 0.25],
+  yaw: 0.5,
+};
+
 /** The circle in the middle of the world, where a copy of a box comes: the boxes stand around it, and nothing in it. */
 export const CIRCLE_RADIUS = 10;
 

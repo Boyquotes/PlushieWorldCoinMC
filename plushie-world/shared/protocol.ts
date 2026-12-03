@@ -41,7 +41,10 @@ export type RelayReply =
   | { op: 'coin-taken'; coin: number; peerId: string }
   | { op: 'new-round' }
   | { op: 'box'; coinId: number | null }
-  | { op: 'error'; message: string };
+  | { op: 'error'; message: string; refusal?: Refusal };
+
+/** Why one cannot enter a room. */
+export type Refusal = 'server-full' | 'no-room' | 'room-full';
 
 /** Room codes as players type them: case, spaces, and hyphens do not matter. */
 export function normalizeRoomCode(value: unknown): string {

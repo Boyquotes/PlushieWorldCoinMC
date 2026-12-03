@@ -1,5 +1,8 @@
 import * as THREE from 'three';
-import { formatBigUsd, formatChange, formatPoints } from '../market/format.ts';
+import { setFont } from '../i18n/canvasText.ts';
+import { language } from '../i18n/language.ts';
+import { indicatorName, indicatorNote, periodText } from '../i18n/marketText.ts';
+import { formatBigUsd, formatChange, formatPercent, formatPoints } from '../market/format.ts';
 import type { Indicator } from '../market/indicators.ts';
 import type { PhysicsSystem } from '../physics/PhysicsSystem.ts';
 import type { IndicatorBoardPlace } from './layout.ts';
@@ -27,6 +30,7 @@ export class IndicatorBoard {
   private readonly ids: readonly string[];
   /** The last one received of each. */
   private readonly shown = new Map<string, Indicator>();
+  private isLoading = true;
 
   constructor(scene: THREE.Scene, physics: PhysicsSystem, { position, size, yaw, ids }: IndicatorBoardPlace) {
     this.ids = ids;
@@ -47,17 +51,20 @@ export class IndicatorBoard {
     mesh.castShadow = true;
     scene.add(mesh);
     physics.addFixedBox(mesh.position, new THREE.Vector3(...size), mesh.quaternion);
-    this.draw('Loading…');
+    language.follow(() => this.draw());
   }
 
   /** One that is not there any more keeps its last figure. */
   show(indicators: readonly Indicator[]) {
     for (const indicator of indicators) this.shown.set(indicator.id, indicator);
-    this.draw('No data now');
+    this.isLoading = false;
+    this.draw();
   }
 
-  private draw(missing: string) {
+  private draw() {
     const { context } = this;
+    const { messages } = language;
+    const missing = this.isLoading ? messages.loading : messages.noData;
     const { width, height } = context.canvas;
     context.fillStyle = NIGHT;
     context.fillRect(0, 0, width, height);
@@ -70,24 +77,26 @@ export class IndicatorBoard {
       context.fillStyle = GRID;
       context.fillRect(MARGIN, top + rowHeight - 1, width - 2 * MARGIN, 2);
     });
-    this.write('Data: CoinMarketCap', MARGIN, height - FOOTER / 2, 26, GRAY, 'left');
-    this.write('Curves: 30 days', width - MARGIN, height - FOOTER / 2, 26, GRAY, 'right');
+    const half = width / 2 - MARGIN - 8;
+    this.write(messages.data, MARGIN, height - FOOTER / 2, 26, GRAY, 'left', half);
+    this.write(messages.curves, width - MARGIN, height - FOOTER / 2, 26, GRAY, 'right', half);
     this.texture.needsUpdate = true;
   }
 
   private drawRow(indicator: Indicator, top: number, rowHeight: number) {
     const { width } = this.context.canvas;
-    const { name, note, change24h, unit, points } = indicator;
+    const { change24h, unit, points } = indicator;
+    const note = indicatorNote(indicator);
     const hasCurve = points.length >= 2;
     const textWidth = (hasCurve ? width * CURVE.left : width - MARGIN) - MARGIN - 16;
     const middle = top + rowHeight / 2;
     const line = (text: string, offset: number, fontSize: number, color: string) =>
       this.write(text, MARGIN, middle + offset, fontSize, color, 'left', textWidth);
-    line(name, -80, 36, WHITE);
+    line(indicatorName(indicator), -80, 36, WHITE);
     line(formatValue(indicator), -18, 70, WHITE);
     if (change24h !== null) {
       const change = unit === 'percent' ? formatPoints(change24h) : formatChange(change24h);
-      line(`${change} 24H`, 42, 34, change24h >= 0 ? GREEN : RED);
+      line(`${change} ${periodText('24h')}`, 42, 34, change24h >= 0 ? GREEN : RED);
     }
     if (note) line(note, change24h === null ? 42 : 84, 28, GRAY);
     if (hasCurve) this.drawCurve(indicator, top + CURVE.inset, rowHeight - 2 * CURVE.inset);
@@ -126,7 +135,7 @@ export class IndicatorBoard {
 
   /** `y`: the middle of the line. */
   private write(text: string, x: number, y: number, fontSize: number, color: string, align: CanvasTextAlign, maxWidth?: number) {
-    this.context.font = `700 ${fontSize}px system-ui, sans-serif`;
+    setFont(this.context, text, fontSize);
     this.context.fillStyle = color;
     this.context.textAlign = align;
     this.context.textBaseline = 'middle';
@@ -136,5 +145,5 @@ export class IndicatorBoard {
 
 function formatValue({ unit, value }: Pick<Indicator, 'unit' | 'value'>): string {
   if (unit === 'usd') return formatBigUsd(value);
-  return unit === 'percent' ? `${value.toFixed(2)}%` : String(Math.round(value));
+  return unit === 'percent' ? formatPercent(value) : Math.round(value).toLocaleString(language.locales);
 }

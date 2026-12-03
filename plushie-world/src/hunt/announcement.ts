@@ -1,17 +1,17 @@
 import type { CoinRound } from '../../shared/CoinRound.ts';
+import { fill } from '../i18n/fill.ts';
+import { language } from '../i18n/language.ts';
 
 /** Who won the round. `nameOf`: a player's name, null if they left. */
 export function announcement(round: CoinRound, selfId: string, nameOf: (playerId: string) => string | null): string {
   const { playerIds, coins } = round.winners();
-  const count = `${coins} coin${coins > 1 ? 's' : ''}`;
+  const { messages, locales } = language;
+  const count = coins.toLocaleString(locales);
+  const nameOrGone = (id: string) => nameOf(id) ?? messages.gone;
   if (playerIds.length > 1) {
-    const names = playerIds.map((id) => (id === selfId ? 'you' : (nameOf(id) ?? 'a player who left')));
-    return `It's a tie: ${joinNames(names)}, ${count} each!`;
+    const names = playerIds.map((id) => (id === selfId ? messages.you : nameOrGone(id)));
+    return fill(messages.tie, { names: new Intl.ListFormat(locales).format(names), count });
   }
-  if (playerIds[0] === selfId) return `You win with ${count}!`;
-  return `${nameOf(playerIds[0]) ?? 'A player who left'} wins with ${count}!`;
-}
-
-function joinNames(names: string[]): string {
-  return `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`;
+  if (playerIds[0] === selfId) return fill(messages.youWin, { count });
+  return fill(messages.wins, { name: nameOrGone(playerIds[0]), count });
 }

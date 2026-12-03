@@ -1,4 +1,5 @@
 import type { Sounds } from '../audio/Sounds.ts';
+import { language } from '../i18n/language.ts';
 import { loadPreference, savePreference } from '../preferences.ts';
 import { byId } from './dom.ts';
 import { bindHudButton, labelHudButton } from './hudButton.ts';
@@ -14,7 +15,7 @@ export class SoundButton {
 
   constructor(sounds: Sounds) {
     this.sounds = sounds;
-    this.apply();
+    language.follow(() => this.apply());
     bindHudButton(this.button, MUTE_KEY, () => this.toggle());
     this.pauseButton.addEventListener('click', () => this.toggle());
   }
@@ -31,9 +32,13 @@ export class SoundButton {
 
   private apply() {
     this.sounds.setMuted(this.muted);
-    const label = this.muted ? '🔇 Sound off' : '🔊 Sound on';
+    const label = soundLabel(this.muted);
     labelHudButton(this.button, label, '(M)', this.muted ? '🔇' : '🔊');
     this.pauseButton.textContent = label;
     this.button.setAttribute('aria-pressed', String(this.muted));
   }
+}
+
+export function soundLabel(muted: boolean): string {
+  return muted ? `🔇 ${language.messages.soundOff}` : `🔊 ${language.messages.soundOn}`;
 }

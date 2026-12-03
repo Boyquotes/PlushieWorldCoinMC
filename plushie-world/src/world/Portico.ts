@@ -1,4 +1,7 @@
 import * as THREE from 'three';
+import { setFont } from '../i18n/canvasText.ts';
+import { language } from '../i18n/language.ts';
+import { labelText } from '../i18n/marketText.ts';
 import { fearGreedColor, type FearGreed } from '../market/fearGreed.ts';
 import type { PhysicsSystem } from '../physics/PhysicsSystem.ts';
 import { createCmcLogo } from './cmcLogo.ts';
@@ -18,6 +21,7 @@ const GRAY = '#8fa3b3';
 export class Portico {
   private readonly context: CanvasRenderingContext2D;
   private readonly texture: THREE.CanvasTexture;
+  private index: FearGreed | null = null;
 
   constructor(scene: THREE.Scene, physics: PhysicsSystem) {
     const z = (WORLD_SIZE - 1) / 2;
@@ -51,29 +55,32 @@ export class Portico {
     sign.position.set(0, PILLAR.y - SIGN.y / 2, z);
     sign.castShadow = true;
     scene.add(sign);
-    this.draw('…', 'Loading', WHITE);
+    language.follow(() => this.draw());
   }
 
-  show({ value, label }: FearGreed) {
-    const color = `#${fearGreedColor(value).toString(16).padStart(6, '0')}`;
-    this.draw(String(Math.round(value)), label, color);
+  show(index: FearGreed) {
+    this.index = index;
+    this.draw();
   }
 
-  private draw(value: string, label: string, color: string) {
+  private draw() {
+    const { index } = this;
+    const { messages, locales } = language;
+    const color = index ? `#${fearGreedColor(index.value).toString(16).padStart(6, '0')}` : WHITE;
     const { width, height } = this.context.canvas;
     this.context.fillStyle = NIGHT;
     this.context.fillRect(0, 0, width, height);
-    this.write('FEAR and GREED', 0.15, 72, WHITE);
-    this.write(value, 0.49, 150, color);
-    this.write(label, 0.79, 54, color);
-    this.write('Data: CoinMarketCap', 0.93, 26, GRAY);
+    this.write(messages.fearGreed, 0.15, 72, WHITE);
+    this.write(index ? Math.round(index.value).toLocaleString(locales) : '…', 0.49, 150, color);
+    this.write(index ? labelText(index.label) : messages.loading, 0.79, 54, color);
+    this.write(messages.data, 0.93, 26, GRAY);
     this.texture.needsUpdate = true;
   }
 
   /** A centered line; `y`: its middle, from 0 (top) to 1. */
   private write(text: string, y: number, fontSize: number, color: string) {
     const { width, height } = this.context.canvas;
-    this.context.font = `800 ${fontSize}px system-ui, sans-serif`;
+    setFont(this.context, text, fontSize, 800);
     this.context.fillStyle = color;
     this.context.textAlign = 'center';
     this.context.textBaseline = 'middle';

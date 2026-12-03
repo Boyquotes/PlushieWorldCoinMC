@@ -1,3 +1,4 @@
+import { language } from '../i18n/language.ts';
 import { findCoins, type CoinSummary } from '../market/coins.ts';
 import { loadPreference, savePreference } from '../preferences.ts';
 import { PRICE_BOXES } from '../world/layout.ts';
@@ -5,7 +6,6 @@ import { layoutById, type KeyboardLayout } from './layouts.ts';
 import { searchBoxes } from './search.ts';
 import { typeKey } from './typing.ts';
 
-export const EMPTY_TEXT = 'Type a name or a symbol';
 /** Not at each key: once the player stops for a moment. */
 const DELAY_MS = 200;
 
@@ -59,7 +59,7 @@ export class KioskSearch {
 
   /** What to say when there is nothing to choose. */
   get message(): string {
-    return this.isSearching ? 'Searching…' : 'No crypto with this name';
+    return this.isSearching ? language.messages.loading : language.messages.notFound;
   }
 
   private async search() {

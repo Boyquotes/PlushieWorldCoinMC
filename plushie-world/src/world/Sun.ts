@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 
 const RADIUS = 13;
-const COLOR = 0xffd84d;
+export const SUN_COLOR = 0xffd84d;
 const RAY_COLOR = 0xffc22e;
 const RAY_COUNT = 12;
 const RAY_GAP = 2.5;
@@ -18,7 +18,7 @@ export class Sun {
   /** Seen from the middle of the world. */
   constructor(position: THREE.Vector3) {
     const flat = (color: number) => new THREE.MeshBasicMaterial({ color, fog: false, side: THREE.DoubleSide });
-    const ball = new THREE.Mesh(new THREE.IcosahedronGeometry(RADIUS, 3), flat(COLOR));
+    const ball = new THREE.Mesh(new THREE.IcosahedronGeometry(RADIUS, 3), flat(SUN_COLOR));
     this.rays = new THREE.Mesh(createRays(), flat(RAY_COLOR));
     this.object.add(ball, this.rays);
     this.object.position.copy(position);

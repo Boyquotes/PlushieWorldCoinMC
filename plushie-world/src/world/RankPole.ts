@@ -1,4 +1,6 @@
 import * as THREE from 'three';
+import { setFont } from '../i18n/canvasText.ts';
+import { language } from '../i18n/language.ts';
 import type { PhysicsSystem } from '../physics/PhysicsSystem.ts';
 import type { Block } from './layout.ts';
 
@@ -13,6 +15,7 @@ const WHITE = '#ffffff';
 export class RankPole {
   private readonly context: CanvasRenderingContext2D;
   private readonly texture: THREE.CanvasTexture;
+  private text = '…';
 
   /** `block`: the whole pole, its sign included. */
   constructor(parent: THREE.Object3D, physics: PhysicsSystem | null, block: Block) {
@@ -39,28 +42,34 @@ export class RankPole {
     }
     physics?.addFixedBox(pole.position, poleSize);
     physics?.addFixedBox(sign.position, signSize);
-    this.draw('…');
+    this.draw();
   }
 
   /** Null: it has none. */
   show(rank: number | null) {
-    this.draw(rank === null ? 'None' : `#${rank}`);
+    this.text = rank === null ? '–' : `#${rank.toLocaleString(language.locales)}`;
+    this.draw();
   }
 
-  private draw(text: string) {
+  /** In the player's language, once it changed. */
+  redraw() {
+    this.draw();
+  }
+
+  private draw() {
     const { context } = this;
     context.fillStyle = BOARD;
     context.fillRect(0, 0, PIXELS, PIXELS);
     context.textAlign = 'center';
     context.textBaseline = 'middle';
-    this.write('RANK', 0.2, 44, WHITE);
-    this.write(text, 0.6, 130, GOLD);
+    this.write(language.messages.rank, 0.2, 44, WHITE);
+    this.write(this.text, 0.6, 130, GOLD);
     this.texture.needsUpdate = true;
   }
 
   /** A centered line; `y`: its middle, from 0 (top) to 1. */
   private write(text: string, y: number, fontSize: number, color: string) {
-    this.context.font = `800 ${fontSize}px system-ui, sans-serif`;
+    setFont(this.context, text, fontSize, 800);
     this.context.fillStyle = color;
     this.context.fillText(text, PIXELS / 2, y * PIXELS, PIXELS * 0.88);
   }

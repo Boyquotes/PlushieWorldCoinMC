@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import * as THREE from 'three';
 import { CoinRound, DEFAULT_COIN_COUNT, MAX_COIN_COUNT } from '../shared/CoinRound.ts';
+import { language } from '../src/i18n/language.ts';
+import { LANGUAGES } from '../src/i18n/languages.ts';
 import { announcement } from '../src/hunt/announcement.ts';
 import { CoinField, coinCenter } from '../src/hunt/CoinField.ts';
 import { PhysicsSystem } from '../src/physics/PhysicsSystem.ts';
@@ -57,6 +59,9 @@ test('a game has the coins asked for, and no more', () => {
   assert.deepEqual(field.touchedFrom(new THREE.Vector3(...COINS[3])), []);
 });
 
+// English.
+language.choose(LANGUAGES[0]);
+
 test('touching a coin takes it, once', () => {
   const field = new CoinField(new THREE.Scene());
   field.fill(DEFAULT_COIN_COUNT);
@@ -67,12 +72,12 @@ test('touching a coin takes it, once', () => {
 });
 
 test('the winner has the most coins', () => {
-  assert.equal(announcement(roundOf({ a: 12, b: 9 }), 'a', nameOf), 'You win with 12 coins!');
-  assert.equal(announcement(roundOf({ a: 9, b: 12 }), 'a', nameOf), 'Player 2 wins with 12 coins!');
-  assert.equal(announcement(roundOf({ z: 21 }), 'a', nameOf), 'A player who left wins with 21 coins!');
+  assert.equal(announcement(roundOf({ a: 12, b: 9 }), 'a', nameOf), 'You win! Coins: 12');
+  assert.equal(announcement(roundOf({ a: 9, b: 12 }), 'a', nameOf), 'Player 2 wins! Coins: 12');
+  assert.equal(announcement(roundOf({ z: 21 }), 'a', nameOf), 'a player who left wins! Coins: 21');
   assert.equal(
     announcement(roundOf({ a: 7, b: 7, c: 7 }), 'a', nameOf),
-    "It's a tie: you, Player 2 and Player 3, 7 coins each!"
+    'Tie between You, Player 2, and Player 3! Coins each: 7'
   );
 });
 
