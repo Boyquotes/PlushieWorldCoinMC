@@ -59,6 +59,7 @@ import { VrKiosk } from './vr/VrKiosk.ts';
 import { VrMenu } from './vr/VrMenu.ts';
 import type { ButtonBoard } from './vr/ButtonBoard.ts';
 import { VrMode } from './vr/VrMode.ts';
+import { showNight } from './ui/night.ts';
 
 /** The physics runs at this rate whatever the screen's, so everyone jumps as high. */
 const STEP = 1 / 60;
@@ -275,6 +276,7 @@ export class Game {
 
   private applySettings(values: Readonly<SettingValues>) {
     this.sky.setNight(values.night);
+    showNight(values.night);
     this.sky.setShadows(values.shadows);
     this.sky.setViewDistance(values.viewDistance);
     this.orbit.setFieldOfView(values.fieldOfView);

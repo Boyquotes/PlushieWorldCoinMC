@@ -832,3 +832,64 @@ body {
     height: 34px;
   }
 }
+
+/* At night, the menus and the labels are dark too. */
+body.night {
+  background: #081420;
+  color: #e3eef5;
+}
+
+.night :is(#menu, #pause) {
+  color-scheme: dark;
+}
+
+.night #menu {
+  background: rgb(5 14 24 / 55%);
+}
+
+.night #pause {
+  background: rgb(5 14 24 / 60%);
+}
+
+.night :is(.menu-panel, .pause-panel) {
+  background: #10263a;
+  box-shadow: 0 12px 40px rgb(0 0 0 / 55%);
+}
+
+.night :is(#menu, #pause) :is(input:not([type='range']), select) {
+  background-color: #1a3850;
+  color: #e3eef5;
+}
+
+.night :is(#hud-status, #hud-coins, #hud-hint) {
+  background: rgb(16 38 58 / 85%);
+}
+
+.night #hud-announcement {
+  background: rgb(16 38 58 / 94%);
+  box-shadow: 0 8px 30px rgb(0 0 0 / 45%);
+}
+
+.night #pause .pause-tabs button {
+  background: #1a3850;
+  color: #e3eef5;
+}
+
+.night #pause .pause-tabs button[aria-pressed='true'] {
+  background: #2f7fb8;
+  color: #fff;
+}
+
+.night #kiosk {
+  background: rgb(5 14 24 / 35%);
+}
+
+.night :is(#kiosk-typed, #kiosk-layout) {
+  background-color: #1a3850;
+  color: #e3eef5;
+  color-scheme: dark;
+}
+
+.night #pause td {
+  border-top-color: #2a4a63;
+}

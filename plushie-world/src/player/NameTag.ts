@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { setFont } from '../i18n/canvasText.ts';
+import { followNight } from '../ui/night.ts';
 
 const HEIGHT = 64;
 const PADDING = 24;
@@ -10,6 +11,9 @@ const COUNT_WIDTH = 110;
 const TAG_HEIGHT = 0.34;
 const ABOVE_FEET = 2.1;
 
+const DAY_COLORS = { back: 'rgb(255 255 255 / 85%)', text: '#16324a' };
+const NIGHT_COLORS = { back: 'rgb(16 38 58 / 85%)', text: '#e3eef5' };
+
 /** A player's name and number of coins, floating over their head. */
 export class NameTag {
   readonly sprite: THREE.Sprite;
@@ -19,6 +23,8 @@ export class NameTag {
   private readonly context: CanvasRenderingContext2D;
   private texture: THREE.CanvasTexture;
   private coins = 0;
+  private colors = DAY_COLORS;
+  private readonly unfollowNight: () => void;
 
   constructor(name: string) {
     this.name = name;
@@ -30,7 +36,10 @@ export class NameTag {
     this.sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: this.texture }));
     this.sprite.position.y = ABOVE_FEET;
     this.scale();
-    this.setCoins(0);
+    this.unfollowNight = followNight((night) => {
+      this.colors = night ? NIGHT_COLORS : DAY_COLORS;
+      this.setCoins(this.coins);
+    });
   }
 
   setName(name: string) {
@@ -57,17 +66,17 @@ export class NameTag {
   }
 
   setCoins(coins: number) {
-    const { context, width } = this;
+    const { colors, context, width } = this;
     this.coins = coins;
     context.clearRect(0, 0, width, HEIGHT);
-    context.fillStyle = 'rgb(255 255 255 / 85%)';
+    context.fillStyle = colors.back;
     context.beginPath();
     context.roundRect(0, 0, width, HEIGHT, HEIGHT / 2);
     context.fill();
 
     setFont(context, this.name, FONT_SIZE);
     context.textBaseline = 'middle';
-    context.fillStyle = '#16324a';
+    context.fillStyle = colors.text;
     context.textAlign = 'left';
     context.fillText(this.name, PADDING, HEIGHT / 2);
     context.textAlign = 'right';
@@ -81,6 +90,7 @@ export class NameTag {
   }
 
   dispose() {
+    this.unfollowNight();
     this.sprite.removeFromParent();
     this.sprite.material.dispose();
     this.texture.dispose();
