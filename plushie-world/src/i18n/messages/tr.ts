@@ -10,6 +10,8 @@ export default {
   red: 'Kırmızı: korku, yatırımcılar endişeli',
   yellow: 'Sarı: ne korku ne açgözlülük',
   green: 'Yeşil: açgözlülük, yatırımcılar güvenli',
+  horns: 'Boynuzlar: son bir saatte TOTAL, TOTAL2 ve TOTAL3',
+  hornsHalo: 'Yanıp sönen kırmızı hale: piyasa düşüyor, her yüzdede daha parlak ve daha hızlı',
   now: 'Şimdi: {value}',
   data: 'Veri: CoinMarketCap',
   language: 'Dil',

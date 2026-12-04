@@ -3,6 +3,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
 import { volumeAt, type Sounds } from '../audio/Sounds.ts';
 import { addEyes, Blinking } from './eyes.ts';
+import { addHornHalos, HornHalos, HornLight } from './hornHalo.ts';
 import type { Gait } from './gait.ts';
 import { PLAYER_HEIGHT } from './PlayerController.ts';
 
@@ -27,6 +28,8 @@ const STEPS_PER_CLIP = 2;
 export interface PlushieModel {
   scene: THREE.Object3D;
   animations: THREE.AnimationClip[];
+  /** The light of all the plushies' horns. */
+  hornLight: HornLight;
 }
 
 export async function loadPlushieModel(): Promise<PlushieModel> {
@@ -42,7 +45,9 @@ export async function loadPlushieModel(): Promise<PlushieModel> {
   const height = new THREE.Box3().setFromObject(scene).getSize(new THREE.Vector3()).y;
   scene.scale.setScalar(PLAYER_HEIGHT / height);
   addEyes(scene, boneOf(scene));
-  return { scene, animations };
+  const hornLight = new HornLight();
+  addHornHalos(scene, hornLight);
+  return { scene, animations, hornLight };
 }
 
 /** The bone that moves the face. */
@@ -57,6 +62,7 @@ export class Plushie {
   readonly object = new THREE.Group();
   private readonly sounds: Sounds;
   private readonly blinking: Blinking;
+  private readonly hornHalos: HornHalos;
   private readonly mixer: THREE.AnimationMixer;
   private readonly animations: THREE.AnimationClip[];
   private gait: Gait = 'idle';
@@ -71,6 +77,7 @@ export class Plushie {
     const body = cloneSkinned(model.scene);
     this.object.add(body);
     this.blinking = new Blinking(body);
+    this.hornHalos = new HornHalos(body, model.hornLight);
     this.mixer = new THREE.AnimationMixer(body);
     this.actionOf('idle').play();
   }
@@ -104,6 +111,7 @@ export class Plushie {
     this.object.rotation.y += turn * (1 - Math.exp(-TURN_RATE * deltaTime));
     this.mixer.update(deltaTime);
     this.blinking.update(deltaTime);
+    this.hornHalos.update();
     this.playSteps(listener);
   }
 

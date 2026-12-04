@@ -10,6 +10,8 @@ export default {
   red: 'Abang: wedi, investor padha kuwatir',
   yellow: 'Kuning: ora wedi, ora srakah',
   green: 'Ijo: srakah, investor padha yakin',
+  horns: 'Sungu: TOTAL, TOTAL2 lan TOTAL3 sajroning jam pungkasan',
+  hornsHalo: 'Cahya abang kelip-kelip: pasar mudhun, saya padhang lan cepet saben persen',
   now: 'Saiki: {value}',
   data: 'Data: CoinMarketCap',
   language: 'Basa',

@@ -21,6 +21,9 @@ const WHITE = '#ffffff';
 const BLUE = '#2f7fb8';
 const GOLD = '#f5b301';
 const CORAL = '#f0876a';
+/** As the horns and their halo are. */
+const HORN = '#e9dcc0';
+const HALO = 'rgba(255, 42, 26,';
 
 /** In pixels, from the top to the bottom. */
 const MARGIN = 34;
@@ -31,7 +34,9 @@ const RANGE_WIDTH = 190;
 const GROUND = { middle: 530, size: 34 };
 const BAR = { top: 566, height: 46, needle: 16 };
 const MEANING = { middle: 678, height: 88, size: 29, gap: 20 };
-const FOOTER = { top: 746, height: 70, buttonWidth: 440 };
+const HORNS = { middle: 768, size: 34 };
+const HORN_ROW = { top: 800, height: 100 };
+const FOOTER = { top: 926, height: 70, buttonWidth: 440 };
 /** Of the numbers and the words beside a heading, as a share of the board. */
 const NOW_SHARE = 0.34;
 
@@ -63,6 +68,8 @@ export class GuideBoard implements Pressable {
   /** Null when not known. */
   private change: number | null = null;
   private fearGreed: number | null = null;
+  /** Of TOTAL, TOTAL2, and TOTAL3 over the last hour, on average; null when not known. */
+  private hourChange: number | null = null;
 
   constructor(scene: THREE.Scene, physics: PhysicsSystem) {
     const { position, size, yaw } = GUIDE_BOARD;
@@ -99,6 +106,11 @@ export class GuideBoard implements Pressable {
 
   showFearGreed(value: number) {
     this.fearGreed = value;
+    this.draw();
+  }
+
+  showHourChange(change: number | null) {
+    this.hourChange = change;
     this.draw();
   }
 
@@ -163,6 +175,7 @@ export class GuideBoard implements Pressable {
       this.write(messages.title, { x: MARGIN, middle: TITLE.middle, width: width - 2 * MARGIN }, TITLE.size, WHITE, 'center');
       this.drawSky();
       this.drawGround();
+      this.drawHorns();
     }
     const footerMiddle = FOOTER.top + FOOTER.height / 2;
     const footerLeft = MARGIN + FOOTER.buttonWidth + 24;
@@ -259,6 +272,56 @@ export class GuideBoard implements Pressable {
       const x = MARGIN + index * (meaningWidth + MEANING.gap);
       this.write(messages[key], { x, middle: MEANING.middle, width: meaningWidth, height: MEANING.height }, MEANING.size, WHITE, align);
     });
+  }
+
+  private drawHorns() {
+    const { messages } = this.language;
+    const { width } = this.context.canvas;
+    const { padding, icon, text } = WEATHER;
+    const { top, height } = HORN_ROW;
+    const change = this.hourChange;
+    this.drawHeading(messages.horns, HORNS, change === null ? null : this.formatChange(change));
+    const row = { x: MARGIN, y: top, width: width - 2 * MARGIN, height };
+    const isNow = change !== null && change < 0;
+    this.fillRounded(row, ROW);
+    if (isNow) this.strokeRounded(row, GOLD);
+    this.drawHornIcon({ x: this.mirror(MARGIN + padding, icon), y: top + padding, width: icon, height: height - 2 * padding });
+    const left = MARGIN + padding + icon + 22;
+    const right = width - MARGIN - RANGE_WIDTH - padding;
+    const middle = top + height / 2;
+    this.write(messages.hornsHalo, { x: left, middle, width: right - left - 16, height: height - 10 }, text, WHITE, 'start');
+    const below = `< ${this.format(0, { style: 'percent' })}`;
+    this.write(below, { x: right, middle, width: RANGE_WIDTH }, 34, isNow ? GOLD : GRAY, 'end', true);
+  }
+
+  /** Two horns in their red halo, at night. */
+  private drawHornIcon(area: Area) {
+    const { context } = this;
+    context.save();
+    context.beginPath();
+    context.roundRect(area.x, area.y, area.width, area.height, CORNER);
+    context.clip();
+    context.fillStyle = NIGHT;
+    context.fillRect(area.x, area.y, area.width, area.height);
+    const unit = area.height;
+    for (const side of [-1, 1]) {
+      const root = { x: area.x + area.width / 2 + side * 0.28 * unit, y: area.y + 0.9 * unit };
+      const tip = { x: root.x + side * 0.18 * unit, y: area.y + 0.1 * unit };
+      const glow = context.createRadialGradient(tip.x, (tip.y + root.y) / 2, 0, tip.x, (tip.y + root.y) / 2, 0.5 * unit);
+      glow.addColorStop(0, `${HALO} 0.9)`);
+      glow.addColorStop(1, `${HALO} 0)`);
+      context.fillStyle = glow;
+      context.fillRect(area.x, area.y, area.width, area.height);
+      // A crescent: from the outer side of a wide root, out and up to the tip, then back down its inner side.
+      context.fillStyle = HORN;
+      context.beginPath();
+      context.moveTo(root.x + side * 0.13 * unit, root.y);
+      context.quadraticCurveTo(root.x + side * 0.5 * unit, root.y - 0.25 * unit, tip.x, tip.y);
+      context.quadraticCurveTo(root.x + side * 0.16 * unit, root.y - 0.45 * unit, root.x - side * 0.13 * unit, root.y);
+      context.closePath();
+      context.fill();
+    }
+    context.restore();
   }
 
   /** A heading, and what is measured now across from it. */

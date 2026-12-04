@@ -3,11 +3,17 @@ import { test } from 'node:test';
 import { Logger } from '@nestjs/common';
 import type { CoinMarketCapClient } from '../coinmarketcap/coinmarketcap.client.js';
 import { FearGreedService } from '../fear-greed/fear-greed.service.js';
+import { ListingsService } from '../listings/listings.service.js';
 import { MarketService } from '../market/market.service.js';
 import { IndicatorsService } from './indicators.service.js';
 
 const DAY = '2026-12-01T00:00:00.000Z';
 const exchange = (rank: number, open_interest: number) => ({ rank, quotes: [{ convert_symbol: 'USD', open_interest }] });
+
+const listing = (id: number, market_cap: number | null, percent_change_1h: number | null) => ({
+  id,
+  quote: [{ symbol: 'USD', market_cap, percent_change_1h }],
+});
 
 const CONSTITUENTS = [
   { id: 1027, symbol: 'ETH', name: 'Ethereum', weight: 13 },
@@ -51,6 +57,13 @@ const ANSWERS = {
   cmc20: async () => ({ value: 112, value_24h_percentage_change: -7, constituents: CONSTITUENTS }),
   dailyCmc20: async () => [{ update_time: DAY, value: 120 }],
   derivativesExchanges: async () => [exchange(1, 30), exchange(10, 5), exchange(93, 1000)],
+  // Worth 120, 50, and 30 an hour ago.
+  listings: async () => [
+    listing(1, 90, -25),
+    listing(1027, 60, 20),
+    listing(5426, 30, 0),
+    listing(52, null, 5),
+  ],
 };
 
 function createService(changes: Partial<Record<keyof typeof ANSWERS, () => Promise<unknown>>> = {}) {
@@ -63,7 +76,7 @@ function createService(changes: Partial<Record<keyof typeof ANSWERS, () => Promi
     },
   ]);
   const client = Object.fromEntries(entries) as CoinMarketCapClient;
-  const service = new IndicatorsService(client, new MarketService(client), new FearGreedService(client));
+  const service = new IndicatorsService(client, new MarketService(client), new FearGreedService(client), new ListingsService(client));
   return { service, asked };
 }
 
@@ -77,6 +90,15 @@ test('the totals are without Bitcoin, then without Ethereum too, now and before'
   assert.deepEqual([total, total2, total3].map(({ change24h }) => Math.round(change24h!)), [-50, -60, -62]);
   assert.equal(total.points.at(-1)?.value, 1000);
   assert.equal(dominance.change24h, 10);
+});
+
+test('the totals changed over the last hour as the sum of their coins, without Bitcoin, then without Ethereum too', async () => {
+  const { total, total2, total3, 'btc-dominance': dominance } = await byId(createService().service);
+  // 180 now, 200 before; 90, 80; 30, 30.
+  assert.deepEqual([total, total2, total3].map(({ change1h }) => Math.round(change1h! * 100) / 100), [-10, 12.5, 0]);
+  assert.equal(dominance.change1h, null);
+  const { total: alone } = await byId(createService({ listings: async () => { throw new Error('down'); } }).service);
+  assert.equal(alone.change1h, null);
 });
 
 test('the curves go from the oldest day to now, once for each day', async () => {

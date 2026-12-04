@@ -10,6 +10,8 @@ export default {
   red: 'Rot: Angst, die Anleger sind besorgt',
   yellow: 'Gelb: weder Angst noch Gier',
   green: 'Grün: Gier, die Anleger sind zuversichtlich',
+  horns: 'Hörner: TOTAL, TOTAL2 und TOTAL3 in der letzten Stunde',
+  hornsHalo: 'Blinkender roter Schein: der Markt fällt, mit jedem Prozent heller und schneller',
   now: 'Jetzt: {value}',
   data: 'Daten: CoinMarketCap',
   language: 'Sprache',

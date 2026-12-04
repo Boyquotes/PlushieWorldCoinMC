@@ -10,6 +10,8 @@ export default {
   red: 'ቀይ፦ ፍርሃት፣ ባለሀብቶች ተጨንቀዋል',
   yellow: 'ቢጫ፦ ፍርሃትም ስግብግብነትም የለም',
   green: 'አረንጓዴ፦ ስግብግብነት፣ ባለሀብቶች ተማምነዋል',
+  horns: 'ቀንዶች፦ TOTAL፣ TOTAL2 እና TOTAL3 ባለፈው ሰዓት',
+  hornsHalo: 'ብልጭ ድርግም የሚል ቀይ ብርሃን፦ ገበያው እየወረደ ነው፤ በእያንዳንዱ መቶኛ ይበልጥ ይደምቃል ይፈጥናልም',
   now: 'አሁን፦ {value}',
   data: 'መረጃ፦ CoinMarketCap',
   language: 'ቋንቋ',

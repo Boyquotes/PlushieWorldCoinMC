@@ -10,6 +10,8 @@ export default {
   red: '빨강: 공포, 투자자들이 불안해함',
   yellow: '노랑: 공포도 탐욕도 아님',
   green: '초록: 탐욕, 투자자들이 자신감에 참',
+  horns: '뿔: 지난 1시간 동안의 TOTAL, TOTAL2, TOTAL3',
+  hornsHalo: '깜빡이는 붉은 빛: 시장 하락 중, 1%마다 더 밝고 빠르게',
   now: '현재: {value}',
   data: '데이터: CoinMarketCap',
   language: '언어',

@@ -10,6 +10,8 @@ export default {
   red: 'Roșu: frică, investitorii sunt îngrijorați',
   yellow: 'Galben: nici frică, nici lăcomie',
   green: 'Verde: lăcomie, investitorii sunt încrezători',
+  horns: 'Coarnele: TOTAL, TOTAL2 și TOTAL3 în ultima oră',
+  hornsHalo: 'Aură roșie care clipește: piața scade, mai puternic și mai repede cu fiecare procent',
   now: 'Acum: {value}',
   data: 'Date: CoinMarketCap',
   language: 'Limbă',

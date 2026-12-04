@@ -10,6 +10,8 @@ export default {
   red: 'Đỏ: sợ hãi, nhà đầu tư lo lắng',
   yellow: 'Vàng: không sợ hãi cũng không tham lam',
   green: 'Xanh lá: tham lam, nhà đầu tư tự tin',
+  horns: 'Sừng: TOTAL, TOTAL2 và TOTAL3 trong giờ qua',
+  hornsHalo: 'Quầng đỏ nhấp nháy: thị trường giảm, sáng hơn và nhanh hơn theo từng phần trăm',
   now: 'Hiện tại: {value}',
   data: 'Dữ liệu: CoinMarketCap',
   language: 'Ngôn ngữ',

@@ -10,6 +10,8 @@ export default {
   red: '红色：恐惧，投资者感到担忧',
   yellow: '黄色：既不恐惧也不贪婪',
   green: '绿色：贪婪，投资者信心十足',
+  horns: '角：过去一小时的 TOTAL、TOTAL2 和 TOTAL3',
+  hornsHalo: '闪烁的红色光晕：市场下跌，每多跌 1% 就更亮、闪得更快',
   now: '现在：{value}',
   data: '数据：CoinMarketCap',
   language: '语言',

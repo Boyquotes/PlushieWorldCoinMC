@@ -175,8 +175,8 @@ export const MARKET_PANELS: readonly PanelPlace[] = [...INDICATOR_BOARDS, LIQUID
 
 /** The panel that says what the sky and the ground show: on the left when players start, turned to them, beside the way to the gate. */
 export const GUIDE_BOARD: PanelPlace = {
-  position: [-6.5, 2.2, 56],
-  size: [6, 4.4, 0.25],
+  position: [-6.5, 2.675, 56],
+  size: [6, 5.35, 0.25],
   yaw: 0.5,
 };
 

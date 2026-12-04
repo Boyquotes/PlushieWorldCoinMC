@@ -10,6 +10,8 @@ export default {
   red: 'Nyekundu: hofu, wawekezaji wana wasiwasi',
   yellow: 'Njano: si hofu wala tamaa',
   green: 'Kijani: tamaa, wawekezaji wana imani',
+  horns: 'Pembe: TOTAL, TOTAL2 na TOTAL3 katika saa iliyopita',
+  hornsHalo: 'Mwanga mwekundu unaopepesa: soko linashuka, unaongezeka na kuharakisha kwa kila asilimia',
   now: 'Sasa: {value}',
   data: 'Data: CoinMarketCap',
   language: 'Lugha',

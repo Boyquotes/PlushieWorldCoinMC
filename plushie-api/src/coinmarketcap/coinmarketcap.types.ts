@@ -138,7 +138,9 @@ export interface CmcListing {
   quote: {
     symbol: string;
     price: number | null;
+    percent_change_1h: number | null;
     percent_change_24h: number | null;
+    market_cap: number | null;
     cex_volume_24h: number | null;
     dex_volume_24h: number | null;
   }[];

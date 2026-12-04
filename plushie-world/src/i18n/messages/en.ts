@@ -10,6 +10,8 @@ export default {
   red: 'Red: fear, investors are worried',
   yellow: 'Yellow: neither fear nor greed',
   green: 'Green: greed, investors are confident',
+  horns: 'Horns: TOTAL, TOTAL2, and TOTAL3 over the last hour',
+  hornsHalo: 'Blinking red halo: the market is falling, brighter and faster with each percent',
   now: 'Now: {value}',
   data: 'Data: CoinMarketCap',
   language: 'Language',

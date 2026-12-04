@@ -10,6 +10,8 @@ export default {
   red: 'Pupa: ìbẹ̀rù, àwọn olùdókòwò ń ṣàníyàn',
   yellow: 'Yẹ́lò: kò sí ìbẹ̀rù tàbí ojúkòkòrò',
   green: 'Ewéko: ojúkòkòrò, àwọn olùdókòwò ní ìgboyà',
+  horns: 'Ìwo: TOTAL, TOTAL2 àti TOTAL3 ní wákàtí tó kọjá',
+  hornsHalo: 'Ìtànṣán pupa tó ń ṣẹ́jú: ọjà ń wálẹ̀, ó ń tàn sí i, ó sì ń yára sí i ní gbogbo ìdá-ọgọ́rùn-ún',
   now: 'Báyìí: {value}',
   data: 'Dátà: CoinMarketCap',
   language: 'Èdè',

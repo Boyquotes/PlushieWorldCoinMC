@@ -10,6 +10,8 @@ export default {
   red: 'Pula: takot, nag-aalala ang mga mamumuhunan',
   yellow: 'Dilaw: walang takot o kasakiman',
   green: 'Berde: kasakiman, may tiwala ang mga mamumuhunan',
+  horns: 'Mga sungay: TOTAL, TOTAL2 at TOTAL3 sa huling oras',
+  hornsHalo: 'Kumukurap na pulang liwanag: bumababa ang merkado, mas maliwanag at mas mabilis sa bawat porsiyento',
   now: 'Ngayon: {value}',
   data: 'Datos: CoinMarketCap',
   language: 'Wika',

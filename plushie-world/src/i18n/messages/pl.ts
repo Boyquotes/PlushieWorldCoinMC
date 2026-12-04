@@ -10,6 +10,8 @@ export default {
   red: 'Czerwony: strach, inwestorzy są zaniepokojeni',
   yellow: 'Żółty: ani strach, ani chciwość',
   green: 'Zielony: chciwość, inwestorzy są pewni siebie',
+  horns: 'Rogi: TOTAL, TOTAL2 i TOTAL3 w ostatniej godzinie',
+  hornsHalo: 'Migająca czerwona poświata: rynek spada, z każdym procentem jaśniej i szybciej',
   now: 'Teraz: {value}',
   data: 'Dane: CoinMarketCap',
   language: 'Język',

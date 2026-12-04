@@ -3,9 +3,10 @@ import { CoinMarketCapClient } from '../coinmarketcap/coinmarketcap.client.js';
 import type { CmcDerivativesExchange, CmcPastGlobalMetrics, CmcPastIndex } from '../coinmarketcap/coinmarketcap.types.js';
 import { KeptValue } from '../common/kept-value.js';
 import { FearGreedService } from '../fear-greed/fear-greed.service.js';
+import { ListingsService } from '../listings/listings.service.js';
 import { MarketService } from '../market/market.service.js';
 import type { Indicator, IndicatorPoint, Weight } from './indicator.js';
-import { changePercent, momentNow, momentYesterday, pastMoment, total2, total3, type MarketMoment } from './totals.js';
+import { changePercent, hourChanges, momentNow, momentYesterday, pastMoment, total2, total3, type MarketMoment } from './totals.js';
 
 const HOUR_MS = 3_600_000;
 const DAY_MS = 24 * HOUR_MS;
@@ -34,7 +35,8 @@ export class IndicatorsService {
   constructor(
     private readonly coinMarketCap: CoinMarketCapClient,
     private readonly market: MarketService,
-    private readonly fearGreed: FearGreedService
+    private readonly fearGreed: FearGreedService,
+    private readonly listings: ListingsService
   ) {
     this.cmc20 = new KeptValue('CMC20', VALUE_AGE_MS, () => coinMarketCap.cmc20());
     this.altcoinSeason = new KeptValue('Altcoin season', VALUE_AGE_MS, () => coinMarketCap.altcoinSeason());
@@ -79,20 +81,22 @@ export class IndicatorsService {
 
   /** The totals, and Bitcoin's part. */
   private async marketIndicators(): Promise<Indicator[]> {
-    const [metrics, past] = await Promise.all([this.market.metrics(), this.pastMarket.get()]);
+    const [metrics, past, listings] = await Promise.all([this.market.metrics(), this.pastMarket.get(), this.listings.get()]);
     if (!metrics) return [];
+    const lastHour = listings ? hourChanges(listings) : null;
     const now = momentNow(metrics);
     const yesterday = momentYesterday(metrics);
     const pointsOf = (valueOf: (moment: MarketMoment) => number) => {
       const days = (past ?? []).map((day) => ({ time: Date.parse(day.timestamp), value: valueOf(pastMoment(day)) }));
       return endingNow(days, valueOf(now));
     };
-    const total = (id: string, name: string, note: string, valueOf: (moment: MarketMoment) => number): Indicator => ({
+    const total = (id: 'total' | 'total2' | 'total3', name: string, note: string, valueOf: (moment: MarketMoment) => number): Indicator => ({
       id,
       name,
       unit: 'usd',
       value: valueOf(now),
       change24h: finiteOrNull(changePercent(valueOf(yesterday), valueOf(now))),
+      change1h: lastHour ? finiteOrNull(lastHour[id]) : null,
       volume24h: null,
       note,
       points: pointsOf(valueOf),
@@ -107,6 +111,7 @@ export class IndicatorsService {
         unit: 'percent',
         value: now.btcDominance,
         change24h: finiteOrNull(now.btcDominance - yesterday.btcDominance),
+        change1h: null,
         volume24h: null,
         note: "Bitcoin's part of the market",
         points: pointsOf((moment) => moment.btcDominance),
@@ -117,6 +122,7 @@ export class IndicatorsService {
         unit: 'percent',
         value: now.ethDominance,
         change24h: finiteOrNull(now.ethDominance - yesterday.ethDominance),
+        change1h: null,
         volume24h: null,
         note: null,
         points: pointsOf((moment) => moment.ethDominance),
@@ -137,6 +143,7 @@ export class IndicatorsService {
       unit: 'usd',
       value,
       change24h: null,
+      change1h: null,
       volume24h: null,
       note: null,
       points: [],
@@ -173,6 +180,7 @@ export class IndicatorsService {
         unit: 'usd',
         value,
         change24h: finiteOrNull(value_24h_percentage_change),
+        change1h: null,
         volume24h: null,
         note: null,
         points: endingNow(past, value),
@@ -191,6 +199,7 @@ export class IndicatorsService {
         unit: 'index',
         value,
         change24h: null,
+        change1h: null,
         volume24h: null,
         note: seasonOf(value),
         points: endingNow(past, value),
@@ -208,6 +217,7 @@ export class IndicatorsService {
         unit: 'index',
         value: index.value,
         change24h: null,
+        change1h: null,
         volume24h: null,
         note: index.label,
         points: endingNow(past, index.value),
@@ -225,6 +235,7 @@ export class IndicatorsService {
         unit: 'usd',
         value,
         change24h: null,
+        change1h: null,
         volume24h: null,
         note: `Top ${BEST_EXCHANGES} derivatives exchanges`,
         points: [],

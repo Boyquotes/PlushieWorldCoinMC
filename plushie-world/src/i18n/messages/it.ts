@@ -10,6 +10,8 @@ export default {
   red: 'Rosso: paura, gli investitori sono preoccupati',
   yellow: 'Giallo: né paura né avidità',
   green: 'Verde: avidità, gli investitori sono fiduciosi',
+  horns: 'Corna: TOTAL, TOTAL2 e TOTAL3 nell’ultima ora',
+  hornsHalo: 'Alone rosso lampeggiante: il mercato scende, più intenso e più rapido a ogni punto percentuale',
   now: 'Ora: {value}',
   data: 'Dati: CoinMarketCap',
   language: 'Lingua',

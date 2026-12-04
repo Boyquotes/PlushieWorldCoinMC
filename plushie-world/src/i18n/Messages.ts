@@ -10,6 +10,8 @@ export interface Messages {
   red: string;
   yellow: string;
   green: string;
+  horns: string;
+  hornsHalo: string;
   now: string;
   data: string;
   language: string;

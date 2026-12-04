@@ -10,6 +10,8 @@ export default {
   red: 'Ja: tsoro, masu zuba jari suna damuwa',
   yellow: 'Rawaya: ba tsoro, ba kwaɗayi',
   green: 'Kore: kwaɗayi, masu zuba jari suna da ƙwarin gwiwa',
+  horns: 'Ƙahoni: TOTAL, TOTAL2 da TOTAL3 a sa’ar da ta wuce',
+  hornsHalo: 'Jan haske mai ƙyalƙyali: kasuwa na faɗuwa, yana ƙara haske da sauri da kowane kashi',
   now: 'Yanzu: {value}',
   data: 'Bayanai: CoinMarketCap',
   language: 'Harshe',

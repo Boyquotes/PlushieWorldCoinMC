@@ -19,7 +19,7 @@ import { followCategories } from './market/categories.ts';
 import { followCexDex } from './market/cexDex.ts';
 import { loadChartList } from './market/charts.ts';
 import { followCmc20 } from './market/cmc20.ts';
-import { followIndicators } from './market/indicators.ts';
+import { followIndicators, totalsHourChange } from './market/indicators.ts';
 import { followLiquidations } from './market/liquidations.ts';
 import { followWeather } from './market/weather.ts';
 import type { NetworkManager } from './network/NetworkManager.ts';
@@ -165,7 +165,12 @@ export class Game {
       guideBoard.showWeather(weather, change);
     });
     const indicatorBoards = INDICATOR_BOARDS.map((place) => new IndicatorBoard(this.scene, physics, place));
-    followIndicators((indicators) => indicatorBoards.forEach((board) => board.show(indicators)));
+    followIndicators((indicators) => {
+      indicatorBoards.forEach((board) => board.show(indicators));
+      const hourChange = totalsHourChange(indicators);
+      model.hornLight.setHourChange(hourChange);
+      guideBoard.showHourChange(hourChange);
+    });
     const liquidationBoard = new LiquidationBoard(this.scene, physics);
     followLiquidations((liquidations) => liquidationBoard.show(liquidations));
     const cmc20Board = new Cmc20Board(this.scene, physics);
@@ -512,6 +517,7 @@ export class Game {
     this.plushie.setGait(this.player.gait);
     this.plushie.face(this.player.yaw);
     this.plushie.setJumps(this.player.jumps, feet);
+    this.model.hornLight.update(deltaTime);
     this.plushie.update(deltaTime, feet);
     for (const remote of this.remotePlayers.values()) remote.update(deltaTime, feet);
     for (const stand of this.coinStands) stand.update(deltaTime);

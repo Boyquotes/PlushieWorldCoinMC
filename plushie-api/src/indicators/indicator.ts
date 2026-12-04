@@ -13,6 +13,8 @@ export interface Indicator {
   value: number;
   /** Over 24 hours: in percent of the value, or in points for a value in percent; null if CoinMarketCap does not say. */
   change24h: number | null;
+  /** Over the last hour, in percent of the value: for TOTAL, TOTAL2, and TOTAL3 only, from the 250 best ranked coins; null otherwise. */
+  change1h: number | null;
   /** What was traded over 24 hours, in US dollars, beside a value that is something else; null if there is none. */
   volume24h: number | null;
   /** What the value means, or where it comes from. */

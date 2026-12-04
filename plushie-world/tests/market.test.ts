@@ -9,7 +9,7 @@ import { fearGreedColor, parseFearGreed } from '../src/market/fearGreed.ts';
 import { parseCategories } from '../src/market/categories.ts';
 import { parseCexDex } from '../src/market/cexDex.ts';
 import { parseWeights } from '../src/market/cmc20.ts';
-import { parseIndicators } from '../src/market/indicators.ts';
+import { parseIndicators, totalsHourChange, type Indicator } from '../src/market/indicators.ts';
 import { searchBoxes } from '../src/kiosk/search.ts';
 import { parseLiquidations } from '../src/market/liquidations.ts';
 import { parseLinks } from '../src/market/links.ts';
@@ -76,11 +76,20 @@ test('charts keep their valid points, and need two', () => {
 });
 
 test('only valid indicators are read, with their valid points', () => {
-  const indicator = { id: 'total', name: 'TOTAL', unit: 'usd', value: 5, change24h: null, volume24h: null, note: null, points: [{ time: 1, value: 2 }] };
+  const indicator = { id: 'total', name: 'TOTAL', unit: 'usd', value: 5, change24h: null, change1h: null, volume24h: null, note: null, points: [{ time: 1, value: 2 }] };
   assert.deepEqual(parseIndicators([indicator]), [indicator]);
   const bad = [null, 'x', { ...indicator, unit: 'kg' }, { ...indicator, value: '5' }, { ...indicator, id: 1 }];
   assert.deepEqual(parseIndicators([...bad, { ...indicator, points: [null, { time: 1, value: 2 }, { time: 2 }] }]), [indicator]);
   for (const none of [null, {}, [], bad]) assert.equal(parseIndicators(none), null);
+});
+
+test("the horns' hour is the average of TOTAL, TOTAL2, and TOTAL3, of those that say it", () => {
+  const of = (id: string, change1h: number | null): Indicator => {
+    return { id, name: 'X', unit: 'usd', value: 5, change24h: 9, change1h, volume24h: null, note: null, points: [] };
+  };
+  assert.equal(totalsHourChange([of('total', -1), of('total2', -2), of('total3', -3), of('cmc20', -30)]), -2);
+  assert.equal(totalsHourChange([of('total', -1), of('total2', null), of('total3', 2)]), 0.5);
+  assert.equal(totalsHourChange([of('total', null), of('btc-dominance', 4)]), null);
 });
 
 test('the credits left are read from a valid status', () => {
