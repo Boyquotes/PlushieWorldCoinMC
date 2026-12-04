@@ -67,6 +67,14 @@ and the part of CEXs and DEXs in what is traded. plushie-api's README says where
 Beyond the circle, a panel has categories (AI, memes, DeFi, and others): pressing one shows its 10 best ranked cryptos, only
 to the player who pressed it. Their names are CoinMarketCap's, in English.
 
+At the far end of the world, along the hedge, four panels need a CoinMarketCap plan above basic (Startup or more): Bitcoin's
+candles, hour by hour over two days, with the one still open following the price; the 10 cryptos most searched for on
+CoinMarketCap; the 10 that rose the most over 24 hours and the 10 that fell the most; and two DEX lists, the tokens trending
+and those that rose the most. With the basic plan, they say there is nothing to show.
+
+The prices of the boxes are asked for every 5 seconds: those plushie-api streams (BTC and ETH with Startup) change that often,
+the others every 15 seconds.
+
 The name chosen in the menu and the sound turned off are kept in the browser for the next time.
 
 To play together, one player creates a room and gives its code to the others: the C key copies it, or

@@ -1,7 +1,8 @@
-import { Injectable, ServiceUnavailableException } from '@nestjs/common';
+import { Inject, Injectable, ServiceUnavailableException } from '@nestjs/common';
 import { CoinMarketCapClient } from '../coinmarketcap/coinmarketcap.client.js';
 import type { CmcDerivativesExchange, CmcPastGlobalMetrics, CmcPastIndex } from '../coinmarketcap/coinmarketcap.types.js';
 import { KeptValue } from '../common/kept-value.js';
+import { CONFIG, type Config } from '../config/config.js';
 import { FearGreedService } from '../fear-greed/fear-greed.service.js';
 import { ListingsService } from '../listings/listings.service.js';
 import { MarketService } from '../market/market.service.js';
@@ -10,8 +11,6 @@ import { changePercent, hourChanges, momentNow, momentYesterday, pastMoment, tot
 
 const HOUR_MS = 3_600_000;
 const DAY_MS = 24 * HOUR_MS;
-const VALUE_AGE_MS = HOUR_MS;
-const HISTORY_AGE_MS = 12 * HOUR_MS;
 const DAYS = 30;
 /** The most CoinMarketCap gives of the CMC20 index in one answer. */
 const CMC20_PAGE_DAYS = 10;
@@ -36,22 +35,24 @@ export class IndicatorsService {
     private readonly coinMarketCap: CoinMarketCapClient,
     private readonly market: MarketService,
     private readonly fearGreed: FearGreedService,
-    private readonly listings: ListingsService
+    private readonly listings: ListingsService,
+    @Inject(CONFIG) { plan }: Config
   ) {
-    this.cmc20 = new KeptValue('CMC20', VALUE_AGE_MS, () => coinMarketCap.cmc20());
-    this.altcoinSeason = new KeptValue('Altcoin season', VALUE_AGE_MS, () => coinMarketCap.altcoinSeason());
-    this.openInterest = new KeptValue('Open interest', VALUE_AGE_MS, async () =>
+    const { refresh } = plan;
+    this.cmc20 = new KeptValue('CMC20', refresh.cmc20, () => coinMarketCap.cmc20());
+    this.altcoinSeason = new KeptValue('Altcoin season', refresh['altcoin-season'], () => coinMarketCap.altcoinSeason());
+    this.openInterest = new KeptValue('Open interest', refresh['open-interest'], async () =>
       sumOpenInterest(await coinMarketCap.derivativesExchanges())
     );
-    this.pastMarket = new KeptValue('Past market', HISTORY_AGE_MS, () => coinMarketCap.dailyGlobalMetrics(DAYS));
-    this.pastCmc20 = new KeptValue('Past CMC20', HISTORY_AGE_MS, () => this.loadPastCmc20());
-    this.pastAltcoinSeason = new KeptValue('Past altcoin season', HISTORY_AGE_MS, async () =>
+    this.pastMarket = new KeptValue('Past market', refresh.history, () => coinMarketCap.dailyGlobalMetrics(DAYS));
+    this.pastCmc20 = new KeptValue('Past CMC20', refresh.history, () => this.loadPastCmc20());
+    this.pastAltcoinSeason = new KeptValue('Past altcoin season', refresh.history, async () =>
       (await coinMarketCap.dailyAltcoinSeason('30d')).map(({ timestamp, altcoin_index }) => ({
         time: Date.parse(timestamp),
         value: altcoin_index,
       }))
     );
-    this.pastFearGreed = new KeptValue('Past Fear and Greed', HISTORY_AGE_MS, async () =>
+    this.pastFearGreed = new KeptValue('Past Fear and Greed', refresh.history, async () =>
       (await coinMarketCap.dailyFearAndGreed(DAYS)).map(({ timestamp, value }) => ({
         time: Number(timestamp) * 1000,
         value,

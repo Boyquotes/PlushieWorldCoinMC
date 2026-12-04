@@ -1,20 +1,20 @@
-import { Injectable } from '@nestjs/common';
+import { Inject, Injectable } from '@nestjs/common';
 import { CoinMarketCapClient } from '../coinmarketcap/coinmarketcap.client.js';
 import type { CmcListing } from '../coinmarketcap/coinmarketcap.types.js';
 import { KeptValue } from '../common/kept-value.js';
+import { CONFIG, type Config } from '../config/config.js';
 
 /** As many as one credit gives. */
 const COUNT = 250;
-/** One credit an hour at most: 744 a month. */
-const MAX_AGE_MS = 3_600_000;
 
 /** The coins ranked best, asked for once for all those who use them. */
 @Injectable()
 export class ListingsService {
   private readonly kept: KeptValue<CmcListing[]>;
 
-  constructor(coinMarketCap: CoinMarketCapClient) {
-    this.kept = new KeptValue('Listings', MAX_AGE_MS, () => coinMarketCap.listings(COUNT));
+  /** One credit each time. */
+  constructor(coinMarketCap: CoinMarketCapClient, @Inject(CONFIG) { plan }: Config) {
+    this.kept = new KeptValue('Listings', plan.refresh.listings, () => coinMarketCap.listings(COUNT));
   }
 
   /** The best ranked first; null if they are not available. */

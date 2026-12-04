@@ -6,6 +6,7 @@ import { CoinsService } from '../coins/coins.service.js';
 import { KeptValue } from '../common/kept-value.js';
 import { CONFIG, type Config } from '../config/config.js';
 import type { Price } from './price.js';
+import { PriceStream } from './price-stream.js';
 
 type FreshPrice = Omit<Price, 'stale'>;
 
@@ -28,9 +29,10 @@ export class PricesService {
   constructor(
     coinMarketCap: CoinMarketCapClient,
     private readonly coins: CoinsService,
-    @Inject(CONFIG) config: Config
+    @Inject(CONFIG) config: Config,
+    private readonly stream?: PriceStream
   ) {
-    this.prices = new KeptValue('Prices', config.plan.priceRefreshSeconds * 1000, async () => {
+    this.prices = new KeptValue('Prices', config.plan.refresh.prices, async () => {
       const ids = [...COIN_IDS, ...this.watchedIds()];
       const quoted = await coinMarketCap.latestQuotes(ids);
       const prices = quoted.map(toPrice).filter((price) => price !== null);
@@ -50,6 +52,12 @@ export class PricesService {
     // Not among those asked for last time.
     if (!price && !isBox) price = (await this.prices.renew(() => !this.isSettled(id)))?.get(id);
     if (!price) throw new ServiceUnavailableException('The price is not available now.');
+    // Newer than the REST one, when the coin is streamed.
+    const streamed = this.stream?.latest(id);
+    if (streamed && streamed.time > Date.parse(price.updatedAt)) {
+      const { usd, change24h, time } = streamed;
+      return { ...price, usd, change24h: change24h ?? price.change24h, updatedAt: new Date(time).toISOString(), stale: false };
+    }
     return { ...price, stale: this.prices.stale };
   }
 

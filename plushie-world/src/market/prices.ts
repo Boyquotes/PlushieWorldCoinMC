@@ -12,8 +12,8 @@ export interface Price {
   stale: boolean;
 }
 
-/** Asking often is free: plushie-api answers from its memory. */
-const POLL_MS = 15_000;
+/** Asking often is free: plushie-api answers from its memory, where streamed prices change every 5 seconds or so. */
+const POLL_MS = 5_000;
 
 /** Follows a coin's price until `signal` says to stop; `onPrice` gets null while plushie-api does not give it. */
 export function followPrice(coinId: number, onPrice: (price: Price | null) => void, signal: AbortSignal) {

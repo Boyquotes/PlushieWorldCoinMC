@@ -4,7 +4,7 @@ import { Logger } from '@nestjs/common';
 import { CoinInfoService } from '../coin-info/coin-info.service.js';
 import { CoinsService } from '../coins/coins.service.js';
 import { CoinMarketCapClient } from '../coinmarketcap/coinmarketcap.client.js';
-import type { Config } from '../config/config.js';
+import { DEFAULT_REFRESH, type Config, type Plan } from '../config/config.js';
 import { LinksService } from '../links/links.service.js';
 import { LogosService } from './logos.service.js';
 
@@ -32,7 +32,7 @@ function answer(url: URL): Response {
 }
 
 function createServices() {
-  const plan = { name: 'test', requestsPerMinute: 50, creditsPerMonth: 15000, priceRefreshSeconds: 300, searchedCoinsPerDay: 2, chartCoins: ['BTC'], chartDays: 1 };
+  const plan: Plan = { name: 'test', requestsPerMinute: 50, creditsPerMonth: 15000, refresh: DEFAULT_REFRESH, streamedCoins: [], searchedCoinsPerDay: 2, chartCoins: ['BTC'], chartDays: 1 };
   const config = { apiKey: 'key', plan } as Config;
   const client = new CoinMarketCapClient(config);
   const coins = new CoinsService(client, config);

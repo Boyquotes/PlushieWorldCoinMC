@@ -170,8 +170,32 @@ export const INDICATOR_BOARDS: readonly IndicatorBoardPlace[] = [
 /** Beyond the circle, turned to it: the categories, and the main coins of the one pressed. */
 export const CATEGORY_BOARD: PanelPlace = { position: [11.5, 2.2, -27], size: [7.2, 4.4, 0.25], yaw: -0.4 };
 
+/** At the far end of the world, in a row along its hedge, each turned to the middle: the lists of the plans above basic. */
+const FAR_PANEL_SIZE: Vector3Tuple = [6.4, 4.8, 0.25];
+const FAR_ROW_Z = -36.5;
+
+function farPlace(x: number): PanelPlace {
+  return { position: [x, FAR_PANEL_SIZE[1] / 2, FAR_ROW_Z], size: FAR_PANEL_SIZE, yaw: Math.atan2(-x, -FAR_ROW_Z) };
+}
+
+/** From the left to the right, seen from the circle. */
+export const CANDLE_BOARD = farPlace(-22.5);
+export const TRENDING_BOARD = farPlace(-7.5);
+export const MOVERS_BOARD = farPlace(7.5);
+export const DEX_BOARD = farPlace(22.5);
+
 /** All those where coins to take could be. */
-export const MARKET_PANELS: readonly PanelPlace[] = [...INDICATOR_BOARDS, LIQUIDATION_BOARD, CMC20_BOARD, CEX_DEX_BOARD, CATEGORY_BOARD];
+export const MARKET_PANELS: readonly PanelPlace[] = [
+  ...INDICATOR_BOARDS,
+  LIQUIDATION_BOARD,
+  CMC20_BOARD,
+  CEX_DEX_BOARD,
+  CATEGORY_BOARD,
+  CANDLE_BOARD,
+  TRENDING_BOARD,
+  MOVERS_BOARD,
+  DEX_BOARD,
+];
 
 /** The panel that says what the sky and the ground show: on the left when players start, turned to them, beside the way to the gate. */
 export const GUIDE_BOARD: PanelPlace = {
@@ -217,14 +241,15 @@ export const COINS: readonly Vector3Tuple[] = [
 
 /** Each tree's place (x, z) and size. */
 export const TREES: readonly { x: number; z: number; scale: number }[] = [
-  { x: -18, z: -27, scale: 1.3 },
+  // Between the panels at the far end, and beside them.
+  { x: -15, z: -37, scale: 1.3 },
   { x: -30, z: -6, scale: 1 },
   { x: -27, z: 24, scale: 1.2 },
   { x: -31, z: 17, scale: 0.9 },
   { x: 20, z: 31, scale: 1.1 },
   { x: 29, z: 25, scale: 1.3 },
   { x: 32, z: 2, scale: 1 },
-  { x: 18, z: -29, scale: 1.2 },
-  { x: 5, z: -31, scale: 1 },
-  { x: -12, z: -30, scale: 1.1 },
+  { x: 31, z: -30, scale: 1.2 },
+  { x: 15, z: -37, scale: 1 },
+  { x: 0, z: -37, scale: 1.1 },
 ];

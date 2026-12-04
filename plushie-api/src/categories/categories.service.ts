@@ -1,12 +1,11 @@
-import { Injectable, ServiceUnavailableException } from '@nestjs/common';
+import { Inject, Injectable, ServiceUnavailableException } from '@nestjs/common';
 import { CoinMarketCapClient } from '../coinmarketcap/coinmarketcap.client.js';
 import type { CmcCategory, CmcListing } from '../coinmarketcap/coinmarketcap.types.js';
 import { KeptValue } from '../common/kept-value.js';
+import { CONFIG, type Config } from '../config/config.js';
 import { ListingsService, usdOf } from '../listings/listings.service.js';
 import { CATEGORIES } from './categories.js';
 
-/** The categories' own figures: a few credits each time. */
-const MAX_AGE_MS = 12 * 3_600_000;
 const MAX_COINS = 10;
 
 export interface CategoryCoin {
@@ -35,9 +34,11 @@ export class CategoriesService {
 
   constructor(
     coinMarketCap: CoinMarketCapClient,
-    private readonly listings: ListingsService
+    private readonly listings: ListingsService,
+    @Inject(CONFIG) { plan }: Config
   ) {
-    this.kept = new KeptValue('Categories', MAX_AGE_MS, () => coinMarketCap.categories());
+    // The categories' own figures: a few credits each time.
+    this.kept = new KeptValue('Categories', plan.refresh.categories, () => coinMarketCap.categories());
   }
 
   /** Those of the panel that have coins among the best ranked: asking for each one's would cost a credit each. */

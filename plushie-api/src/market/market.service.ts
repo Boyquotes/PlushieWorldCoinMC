@@ -1,10 +1,8 @@
-import { Injectable, ServiceUnavailableException } from '@nestjs/common';
+import { Inject, Injectable, ServiceUnavailableException } from '@nestjs/common';
 import { CoinMarketCapClient } from '../coinmarketcap/coinmarketcap.client.js';
 import type { CmcGlobalMetrics } from '../coinmarketcap/coinmarketcap.types.js';
 import { KeptValue } from '../common/kept-value.js';
-
-/** One credit each half hour at most: 1,488 a month. */
-const MAX_AGE_MS = 30 * 60_000;
+import { CONFIG, type Config } from '../config/config.js';
 
 /** The whole crypto market, as the game receives it. */
 export interface Market {
@@ -16,8 +14,9 @@ export interface Market {
 export class MarketService {
   private readonly kept: KeptValue<CmcGlobalMetrics>;
 
-  constructor(coinMarketCap: CoinMarketCapClient) {
-    this.kept = new KeptValue('The market', MAX_AGE_MS, async () => {
+  /** One credit each time. */
+  constructor(coinMarketCap: CoinMarketCapClient, @Inject(CONFIG) { plan }: Config) {
+    this.kept = new KeptValue('The market', plan.refresh.market, async () => {
       const metrics = await coinMarketCap.globalMetrics();
       if (!Number.isFinite(changeOf(metrics))) throw new Error('No 24 h change in the answer');
       return metrics;

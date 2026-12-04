@@ -1,11 +1,10 @@
-import { Injectable, ServiceUnavailableException } from '@nestjs/common';
+import { Inject, Injectable, ServiceUnavailableException } from '@nestjs/common';
 import { CoinMarketCapClient } from '../coinmarketcap/coinmarketcap.client.js';
 import type { CmcLiquidatedExchange } from '../coinmarketcap/coinmarketcap.types.js';
 import { KeptValue } from '../common/kept-value.js';
+import { CONFIG, type Config } from '../config/config.js';
 import { DEX_IDS } from './dexes.js';
 
-/** One credit each half hour at most: 1,488 a month. */
-const MAX_AGE_MS = 30 * 60_000;
 const PERIODS = ['1h', '4h', '24h'] as const;
 
 /** What was liquidated over a time that ends now, in US dollars. */
@@ -27,8 +26,9 @@ export type Liquidations = Record<'total' | 'cex' | 'dex', LiquidationGroup>;
 export class LiquidationsService {
   private readonly kept: KeptValue<Liquidations>;
 
-  constructor(coinMarketCap: CoinMarketCapClient) {
-    this.kept = new KeptValue('Liquidations', MAX_AGE_MS, async () => toLiquidations(await coinMarketCap.liquidations()));
+  /** One credit each time. */
+  constructor(coinMarketCap: CoinMarketCapClient, @Inject(CONFIG) { plan }: Config) {
+    this.kept = new KeptValue('Liquidations', plan.refresh.liquidations, async () => toLiquidations(await coinMarketCap.liquidations()));
   }
 
   async get(): Promise<Liquidations> {

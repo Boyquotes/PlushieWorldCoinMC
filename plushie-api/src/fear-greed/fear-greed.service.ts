@@ -1,9 +1,7 @@
-import { Injectable, ServiceUnavailableException } from '@nestjs/common';
+import { Inject, Injectable, ServiceUnavailableException } from '@nestjs/common';
 import { CoinMarketCapClient } from '../coinmarketcap/coinmarketcap.client.js';
 import { KeptValue } from '../common/kept-value.js';
-
-/** It moves slowly: one credit an hour at most. */
-const MAX_AGE_MS = 3_600_000;
+import { CONFIG, type Config } from '../config/config.js';
 
 /** CoinMarketCap's Fear and Greed index, as the game receives it. */
 export interface FearGreed {
@@ -16,8 +14,9 @@ export interface FearGreed {
 export class FearGreedService {
   private readonly index: KeptValue<FearGreed>;
 
-  constructor(coinMarketCap: CoinMarketCapClient) {
-    this.index = new KeptValue('Fear and Greed', MAX_AGE_MS, async () => {
+  /** One credit each time: CoinMarketCap renews it every 15 minutes. */
+  constructor(coinMarketCap: CoinMarketCapClient, @Inject(CONFIG) { plan }: Config) {
+    this.index = new KeptValue('Fear and Greed', plan.refresh['fear-greed'], async () => {
       const { value, value_classification } = await coinMarketCap.fearAndGreed();
       return { value, label: value_classification };
     });

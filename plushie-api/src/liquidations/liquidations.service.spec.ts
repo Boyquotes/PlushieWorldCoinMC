@@ -2,7 +2,11 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { Logger } from '@nestjs/common';
 import type { CoinMarketCapClient } from '../coinmarketcap/coinmarketcap.client.js';
+import { DEFAULT_REFRESH, type Config } from '../config/config.js';
 import { LiquidationsService } from './liquidations.service.js';
+
+/** The basic plan's times. */
+const CONFIG = { plan: { refresh: DEFAULT_REFRESH } } as unknown as Config;
 
 const exchange = (exchange_id: number, name: string, long: number, short: number) => {
   const figures = ['1h', '4h', '24h'].flatMap((period, index) => [
@@ -12,7 +16,7 @@ const exchange = (exchange_id: number, name: string, long: number, short: number
   return { exchange_id, name, quotes: [{ symbol: 'USD', ...Object.fromEntries(figures) }] };
 };
 const createService = (liquidations: () => Promise<unknown>) =>
-  new LiquidationsService({ liquidations } as unknown as CoinMarketCapClient);
+  new LiquidationsService({ liquidations } as unknown as CoinMarketCapClient, CONFIG);
 
 test('DEXs are apart from CEXs, and the total is both', async () => {
   const exchanges = [exchange(270, 'Binance', 10, 5), exchange(8112, 'Hyperliquid', 4, 2), exchange(37, 'Bitfinex', 90, 0)];

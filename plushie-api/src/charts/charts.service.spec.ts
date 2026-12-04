@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { CoinMarketCapClient } from '../coinmarketcap/coinmarketcap.client.js';
 import { COIN_IDS } from '../coins/coins.js';
-import type { Config } from '../config/config.js';
+import { DEFAULT_REFRESH, type Config } from '../config/config.js';
 import type { PricesService } from '../prices/prices.service.js';
 import { ChartsService } from './charts.service.js';
 
@@ -22,7 +22,7 @@ function createService(chartCoins: string[], chartDays: number) {
     },
   } as unknown as CoinMarketCapClient;
   const prices = { getPrice: async () => ({ symbol: 'BTC', usd: 130, updatedAt: NOW }) } as unknown as PricesService;
-  const config = { plan: { chartCoins, chartDays } } as Config;
+  const config = { plan: { chartCoins, chartDays, refresh: DEFAULT_REFRESH } } as unknown as Config;
   return { service: new ChartsService(client, prices, config), asked };
 }
 

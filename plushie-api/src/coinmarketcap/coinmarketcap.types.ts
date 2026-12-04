@@ -159,3 +159,35 @@ export interface CmcKeyInfo {
   plan: { credit_limit_monthly: number; credit_limit_monthly_reset_timestamp: string; rate_limit_minute: number };
   usage: { current_month: { credits_used: number } };
 }
+
+/** GET /v1/cryptocurrency/trending/latest and /v1/cryptocurrency/trending/gainers-losers, for each coin */
+export interface CmcTrendingCoin {
+  id: number;
+  name: string;
+  symbol: string;
+  cmc_rank: number | null;
+  quote: { USD?: { price: number | null; percent_change_24h: number | null } };
+}
+
+/**
+ * GET /v5/cryptocurrency/ohlcv/historical, for each candle, the oldest first: open, high, low, close, volume, market cap,
+ * then its start, the times of its high and of its low, and its end (ISO 8601).
+ */
+export type CmcCandle = [number, number, number, number, number, number, string, string, string, string];
+
+/** POST /v1/dex/tokens/trending/list and /v1/dex/gainer-loser/list, for each token: figures are texts. */
+export interface CmcDexToken {
+  /** Name and symbol. */
+  n: string;
+  sym: string;
+  /** The chain's name. */
+  plt: string;
+  /** Its address there. */
+  addr: string;
+  /** Price, market cap, and liquidity in US dollars. */
+  p: string;
+  mcap: string;
+  liqUsd: string;
+  /** Over 24 hours, as a fraction: 0.05 for 5 %. */
+  ch24h: string;
+}

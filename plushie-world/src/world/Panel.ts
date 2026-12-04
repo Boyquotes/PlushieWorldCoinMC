@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { setFont } from '../i18n/canvasText.ts';
 import { language } from '../i18n/language.ts';
+import { formatChange } from '../market/format.ts';
 import type { PhysicsSystem } from '../physics/PhysicsSystem.ts';
 import type { PanelPlace } from './layout.ts';
 
@@ -93,6 +94,11 @@ export abstract class Panel {
     this.context.textAlign = align;
     this.context.textBaseline = 'middle';
     this.context.fillText(text, x, y, maxWidth);
+  }
+
+  /** A change over 24 hours in green or red, on the right of `right`. */
+  protected writeChange(change: number | null, right: number, y: number, fontSize: number, maxWidth: number) {
+    if (change !== null) this.write(formatChange(change), right, y, fontSize, change >= 0 ? GREEN : RED, 'right', maxWidth);
   }
 
   protected fillRounded({ x, y, width, height }: Area, color: string) {

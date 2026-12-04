@@ -10,7 +10,7 @@ import { loadPreference, savePreference } from '../preferences.ts';
 import { byId } from './dom.ts';
 import { IS_TOUCH } from './touch.ts';
 
-/** The first screen: choose a name, the coins, and whether to debug, then play alone, create a room, or join one. */
+/** The first screen: choose a name, the coins, and whether to debug, then play alone, or open Multiplayer to create a room or join one. */
 export class Menu {
   private readonly root = byId('menu');
   private readonly message = byId('menu-message');
@@ -55,6 +55,12 @@ export class Menu {
     };
 
     byId('menu-solo').addEventListener('click', () => play());
+    const multiplayer = byId<HTMLButtonElement>('menu-multiplayer');
+    const rooms = byId('menu-rooms');
+    multiplayer.addEventListener('click', () => {
+      rooms.hidden = !rooms.hidden;
+      multiplayer.setAttribute('aria-expanded', String(!rooms.hidden));
+    });
     byId('menu-create').addEventListener('click', () =>
       play((network, { name, coinCount }) => network.createRoom(name, coinCount))
     );

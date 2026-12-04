@@ -21,6 +21,7 @@ export interface Messages {
   yourName: string;
   coins: string;
   playAlone: string;
+  multiplayer: string;
   createRoom: string;
   roomCode: string;
   join: string;
@@ -163,6 +164,14 @@ export interface Messages {
   cmc20Weights: string;
   categories: string;
   chooseCategory: string;
+
+  // The panels at the far end.
+  trending: string;
+  gainers: string;
+  losers: string;
+  hourlyCandles: string;
+  dexTrending: string;
+  dexGainers: string;
 
   // The panels of a crypto.
   links: string;

@@ -2,10 +2,14 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { Logger } from '@nestjs/common';
 import type { CoinMarketCapClient } from '../coinmarketcap/coinmarketcap.client.js';
+import { DEFAULT_REFRESH, type Config } from '../config/config.js';
 import { FearGreedService } from '../fear-greed/fear-greed.service.js';
 import { ListingsService } from '../listings/listings.service.js';
 import { MarketService } from '../market/market.service.js';
 import { IndicatorsService } from './indicators.service.js';
+
+/** The basic plan's times. */
+const CONFIG = { plan: { refresh: DEFAULT_REFRESH } } as unknown as Config;
 
 const DAY = '2026-12-01T00:00:00.000Z';
 const exchange = (rank: number, open_interest: number) => ({ rank, quotes: [{ convert_symbol: 'USD', open_interest }] });
@@ -76,7 +80,13 @@ function createService(changes: Partial<Record<keyof typeof ANSWERS, () => Promi
     },
   ]);
   const client = Object.fromEntries(entries) as CoinMarketCapClient;
-  const service = new IndicatorsService(client, new MarketService(client), new FearGreedService(client), new ListingsService(client));
+  const service = new IndicatorsService(
+    client,
+    new MarketService(client, CONFIG),
+    new FearGreedService(client, CONFIG),
+    new ListingsService(client, CONFIG),
+    CONFIG
+  );
   return { service, asked };
 }
 

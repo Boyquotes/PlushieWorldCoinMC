@@ -4,7 +4,11 @@ import type { CoinMarketCapClient } from '../coinmarketcap/coinmarketcap.client.
 import { CategoriesService } from '../categories/categories.service.js';
 import { CATEGORIES } from '../categories/categories.js';
 import { CexDexService } from '../cex-dex/cex-dex.service.js';
+import { DEFAULT_REFRESH, type Config } from '../config/config.js';
 import { ListingsService } from './listings.service.js';
+
+/** The basic plan's times. */
+const CONFIG = { plan: { refresh: DEFAULT_REFRESH } } as unknown as Config;
 
 const coin = (symbol: string, tags: string[], cex: number, dex: number, price: number | null = 1) => ({
   symbol,
@@ -28,8 +32,8 @@ function createServices() {
   };
   const categories = async () => CATEGORIES.map(({ id, tag }) => ({ id, name: tag, num_tokens: 7, market_cap: 9 }));
   const client = { listings, categories } as unknown as CoinMarketCapClient;
-  const service = new ListingsService(client);
-  return { categories: new CategoriesService(client, service), cexDex: new CexDexService(service), listed: () => listed };
+  const service = new ListingsService(client, CONFIG);
+  return { categories: new CategoriesService(client, service, CONFIG), cexDex: new CexDexService(service), listed: () => listed };
 }
 
 test('a category has its coins that have a price, the best ranked first, and one without coins is left out', async () => {

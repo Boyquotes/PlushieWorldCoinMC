@@ -95,11 +95,14 @@
             <label><input id="menu-debug" type="checkbox" autocomplete="off" checked /> Debug (FPS)</label>
           </div>
           <button id="menu-solo" type="button" data-text="playAlone"></button>
-          <button id="menu-create" type="button" data-text="createRoom"></button>
-          <form id="menu-join">
-            <input id="menu-code" data-placeholder="roomCode" data-label="roomCode" autocomplete="off" spellcheck="false" required />
-            <button type="submit" data-text="join"></button>
-          </form>
+          <button id="menu-multiplayer" type="button" aria-expanded="false" aria-controls="menu-rooms"><span data-text="multiplayer"></span></button>
+          <div id="menu-rooms" hidden>
+            <button id="menu-create" type="button" data-text="createRoom"></button>
+            <form id="menu-join">
+              <input id="menu-code" data-placeholder="roomCode" data-label="roomCode" autocomplete="off" spellcheck="false" required />
+              <button type="submit" data-text="join"></button>
+            </form>
+          </div>
         </fieldset>
         <p id="menu-message" role="status"></p>
         <p id="menu-vr" class="menu-keys" hidden></p>

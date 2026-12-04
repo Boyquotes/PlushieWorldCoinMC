@@ -3,10 +3,10 @@ import { afterEach, beforeEach, mock, test } from 'node:test';
 import { Logger } from '@nestjs/common';
 import { CoinsService } from '../coins/coins.service.js';
 import { CoinMarketCapClient } from '../coinmarketcap/coinmarketcap.client.js';
-import type { Config, Plan } from '../config/config.js';
+import { DEFAULT_REFRESH, type Config, type Plan } from '../config/config.js';
 import { PricesService } from './prices.service.js';
 
-const PLAN: Plan = { name: 'test', requestsPerMinute: 50, creditsPerMonth: 15000, priceRefreshSeconds: 300, searchedCoinsPerDay: 2, chartCoins: [], chartDays: 1 };
+const PLAN: Plan = { name: 'test', requestsPerMinute: 50, creditsPerMonth: 15000, refresh: DEFAULT_REFRESH, streamedCoins: [], searchedCoinsPerDay: 2, chartCoins: [], chartDays: 1 };
 const HOUR_MS = 3_600_000;
 
 /** CoinMarketCap, played by the test. */
@@ -149,7 +149,7 @@ test('stops when the month is spent, by other programs too, and starts again the
 
 test("never goes past the plan's requests per minute", async () => {
   // The usage, then one price.
-  const service = createService({ requestsPerMinute: 2, priceRefreshSeconds: 1 });
+  const service = createService({ requestsPerMinute: 2, refresh: { ...DEFAULT_REFRESH, prices: 1000 } });
   await service.getPrice('BTC');
   mock.timers.tick(1_000);
   assert.equal((await service.getPrice('BTC')).stale, true);

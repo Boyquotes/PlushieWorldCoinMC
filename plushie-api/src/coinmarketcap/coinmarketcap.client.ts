@@ -2,9 +2,11 @@ import { Inject, Injectable, Logger } from '@nestjs/common';
 import { CONFIG, type Config } from '../config/config.js';
 import type {
   CmcAltcoinSeason,
+  CmcCandle,
   CmcCategory,
   CmcCoinInfo,
   CmcDerivativesExchange,
+  CmcDexToken,
   CmcFearGreed,
   CmcGlobalMetrics,
   CmcIndex,
@@ -19,6 +21,7 @@ import type {
   CmcPastQuote,
   CmcQuotedCoin,
   CmcResponse,
+  CmcTrendingCoin,
 } from './coinmarketcap.types.js';
 import { PlanBudget } from './plan-budget.js';
 
@@ -153,6 +156,30 @@ export class CoinMarketCapClient {
     return this.getWithCredits('/v1/cryptocurrency/categories', { limit: '5000' });
   }
 
+  /** The coins most searched for on CoinMarketCap over 24 hours, the first first: one credit for up to 250. */
+  trending(count: number): Promise<CmcTrendingCoin[]> {
+    const params = { limit: String(count), time_period: '24h', convert: 'USD' };
+    return this.getWithCredits('/v1/cryptocurrency/trending/latest', params);
+  }
+
+  /** The coins that rose the most over 24 hours (`desc`), or that fell the most (`asc`), roughly in order: one credit for up to 250. */
+  gainersLosers(count: number, direction: 'asc' | 'desc'): Promise<CmcTrendingCoin[]> {
+    const params = { limit: String(count), time_period: '24h', sort_dir: direction, convert: 'USD' };
+    return this.getWithCredits('/v1/cryptocurrency/trending/gainers-losers', params);
+  }
+
+  /** A coin's last closed candles in US dollars, the oldest first: one credit for each 100. */
+  candles(id: number, interval: string, count: number): Promise<CmcCandle[]> {
+    const params = { id: String(id), interval, count: String(count) };
+    return this.getWithCredits('/v5/cryptocurrency/ohlcv/historical', params);
+  }
+
+  /** DEX tokens, from one of CoinMarketCap's DEX lists (`tokens/trending/list`, `gainer-loser/list`): one credit. */
+  async dexTokens(list: string, query: object): Promise<CmcDexToken[]> {
+    const path = `/v1/dex/${list}`;
+    return (await this.postWithCredits<{ leaderboardList?: CmcDexToken[] }>(path, query)).leaderboardList ?? [];
+  }
+
   /** A logo's PNG image, from the address in the coin's info: a plain file, free and asked for without the key. */
   async logo(address: string): Promise<Buffer> {
     const url = new URL(address.replace(GIVEN_LOGO_SIZE, LARGE_LOGO_SIZE));
@@ -168,6 +195,12 @@ export class CoinMarketCapClient {
     await this.syncUsage();
     this.budget.requireCredits();
     return this.get<T>(path, params);
+  }
+
+  private async postWithCredits<T>(path: string, body: object): Promise<T> {
+    await this.syncUsage();
+    this.budget.requireCredits();
+    return this.request<T>(path, {}, body);
   }
 
   /** Reads what the key really spent, if that was long ago: free. */
@@ -200,12 +233,21 @@ export class CoinMarketCapClient {
     );
   }
 
-  private async get<T>(path: string, params: Record<string, string> = {}): Promise<T> {
+  private get<T>(path: string, params: Record<string, string> = {}): Promise<T> {
+    return this.request<T>(path, params);
+  }
+
+  /** A GET, or a POST of `payload` in JSON. */
+  private async request<T>(path: string, params: Record<string, string>, payload?: object): Promise<T> {
     this.budget.takeRequest();
     const url = new URL(path, OFFICIAL_API);
     url.search = new URLSearchParams(params).toString();
+    const headers: Record<string, string> = { 'X-CMC_PRO_API_KEY': this.config.apiKey, Accept: 'application/json' };
+    if (payload) headers['Content-Type'] = 'application/json';
     const response = await fetch(url, {
-      headers: { 'X-CMC_PRO_API_KEY': this.config.apiKey, Accept: 'application/json' },
+      method: payload ? 'POST' : 'GET',
+      headers,
+      body: payload ? JSON.stringify(payload) : undefined,
       signal: AbortSignal.timeout(TIMEOUT_MS),
     });
     const body = (await response.json().catch(() => null)) as CmcResponse<T> | null;

@@ -6,16 +6,19 @@ import { parseCredits } from '../src/market/credits.ts';
 import { parseChart } from '../src/market/charts.ts';
 import { formatBigUsd, formatChange, formatPoints, formatUsd } from '../src/market/format.ts';
 import { fearGreedColor, parseFearGreed } from '../src/market/fearGreed.ts';
+import { parseCandles } from '../src/market/candles.ts';
 import { parseCategories } from '../src/market/categories.ts';
 import { parseCexDex } from '../src/market/cexDex.ts';
 import { parseWeights } from '../src/market/cmc20.ts';
+import { parseDexLists } from '../src/market/dex.ts';
 import { parseIndicators, totalsHourChange, type Indicator } from '../src/market/indicators.ts';
 import { searchBoxes } from '../src/kiosk/search.ts';
 import { parseLiquidations } from '../src/market/liquidations.ts';
 import { parseLinks } from '../src/market/links.ts';
 import { parsePrice } from '../src/market/prices.ts';
+import { parseCoins, parseMovers } from '../src/market/trending.ts';
 import { parseMarketChange, weatherOf } from '../src/market/weather.ts';
-import { PRICE_BOXES } from '../src/world/layout.ts';
+import { MARKET_PANELS, PRICE_BOXES } from '../src/world/layout.ts';
 
 // English.
 language.choose(LANGUAGES[0]);
@@ -138,4 +141,36 @@ test('only valid weights, volumes, and categories are read', () => {
   const [loose] = parseCategories([{ ...memes, marketCap: 'x', coins: [{ ...doge, change24h: undefined }, { ...doge, usd: null }] }])!;
   assert.deepEqual([loose.marketCap, loose.coins], [null, [{ ...doge, change24h: null }]]);
   assert.equal(parseCategories([]), null);
+});
+
+test('only valid trending coins, gainers, and losers are read', () => {
+  const coin = { symbol: 'PEPE', name: 'Pepe', rank: 30, usd: 0.001, change24h: 4 };
+  assert.deepEqual(parseCoins([coin, { symbol: 'X' }, null]), [coin]);
+  assert.deepEqual(parseCoins([{ ...coin, rank: null, change24h: 'up' }]), [{ ...coin, rank: null, change24h: null }]);
+  assert.equal(parseCoins([]), null);
+  assert.deepEqual(parseMovers({ gainers: [coin], losers: 'none' }), { gainers: [coin], losers: [] });
+  assert.equal(parseMovers({}), null);
+});
+
+test('candles are read with two valid ones at least', () => {
+  const candle = { time: 1, open: 2, high: 3, low: 1, close: 2 };
+  const candles = { symbol: 'BTC', interval: '1h', candles: [candle, candle, { ...candle, high: null }], usd: 2 };
+  assert.equal(parseCandles(candles)?.candles.length, 2);
+  assert.equal(parseCandles({ ...candles, candles: [candle] }), null);
+  assert.equal(parseCandles({ ...candles, usd: 'x' }), null);
+});
+
+test('only valid DEX tokens are read', () => {
+  const token = { symbol: 'AERO', name: 'Aero', chain: 'Base', usd: 0.3, change24h: -6 };
+  assert.deepEqual(parseDexLists({ trending: [token, { symbol: 'X' }], gainers: [] }), { trending: [token], gainers: [] });
+  assert.equal(parseDexLists({ trending: [], gainers: 'none' }), null);
+});
+
+test('the panels at the far end stand inside the hedge, turned to the middle', () => {
+  const far = MARKET_PANELS.slice(-4);
+  for (const { position: [x, , z], yaw } of far) {
+    assert.ok(z < -30 && z > -39 && Math.abs(x) < 30);
+    // Their front (+Z) points to the middle of the world.
+    assert.ok(Math.sin(yaw) * -x + Math.cos(yaw) * -z > 0.99 * Math.hypot(x, z));
+  }
 });

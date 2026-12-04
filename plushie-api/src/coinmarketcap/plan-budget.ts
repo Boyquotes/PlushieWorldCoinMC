@@ -20,8 +20,9 @@ export class PlanBudget {
     return Math.max(0, this.plan.requestsPerMinute - this.requestTimes.length);
   }
 
+  /** Whole: a streamed price costs a part of one. */
   get creditsLeftThisMonth(): number {
-    return Math.max(0, this.plan.creditsPerMonth - this.creditsUsed);
+    return Math.max(0, Math.floor(this.plan.creditsPerMonth - this.creditsUsed));
   }
 
   /** Takes one request from this minute's, or throws. */

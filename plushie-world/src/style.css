@@ -65,6 +65,23 @@ body {
   opacity: 0.5;
 }
 
+#menu-multiplayer::after {
+  content: ' ▾';
+}
+
+#menu-multiplayer[aria-expanded='true']::after {
+  content: ' ▴';
+}
+
+#menu-rooms {
+  display: grid;
+  gap: 10px;
+}
+
+#menu-rooms[hidden] {
+  display: none;
+}
+
 #menu-join {
   display: flex;
   gap: 10px;
