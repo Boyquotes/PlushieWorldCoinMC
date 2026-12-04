@@ -12,6 +12,7 @@ export default {
   green: 'Verde: codicia, los inversores tienen confianza',
   horns: 'Cuernos: TOTAL, TOTAL2 y TOTAL3 en la última hora',
   hornsHalo: 'Halo rojo parpadeante: el mercado baja, más intenso y más rápido con cada por ciento',
+  hornsGreen: 'Halo verde parpadeante: el mercado sube, más intenso y más rápido con cada por ciento',
   now: 'Ahora: {value}',
   data: 'Datos: CoinMarketCap',
   language: 'Idioma',

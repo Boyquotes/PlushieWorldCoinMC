@@ -7,6 +7,7 @@ import { fearGreedColor } from '../market/fearGreed.ts';
 import { GRAY_BELOW, SUNNY_ABOVE, WEATHERS, type Weather } from '../market/weather.ts';
 import type { PhysicsSystem } from '../physics/PhysicsSystem.ts';
 import { GUIDE_BOARD } from './layout.ts';
+import { HALO_COLORS } from '../player/hornHalo.ts';
 import { MOODS } from './moods.ts';
 import type { Press, Pressable } from './Pressable.ts';
 import { SUN_COLOR } from './Sun.ts';
@@ -21,9 +22,8 @@ const WHITE = '#ffffff';
 const BLUE = '#2f7fb8';
 const GOLD = '#f5b301';
 const CORAL = '#f0876a';
-/** As the horns and their halo are. */
+/** As the horns are. */
 const HORN = '#e9dcc0';
-const HALO = 'rgba(255, 42, 26,';
 
 /** In pixels, from the top to the bottom. */
 const MARGIN = 34;
@@ -35,8 +35,8 @@ const GROUND = { middle: 530, size: 34 };
 const BAR = { top: 566, height: 46, needle: 16 };
 const MEANING = { middle: 678, height: 88, size: 29, gap: 20 };
 const HORNS = { middle: 768, size: 34 };
-const HORN_ROW = { top: 800, height: 100 };
-const FOOTER = { top: 926, height: 70, buttonWidth: 440 };
+const HORN_ROWS = { top: 800, height: 100, gap: 12 };
+const FOOTER = { top: 1038, height: 70, buttonWidth: 440 };
 /** Of the numbers and the words beside a heading, as a share of the board. */
 const NOW_SHARE = 0.34;
 
@@ -274,28 +274,36 @@ export class GuideBoard implements Pressable {
     });
   }
 
+  /** Red when the hour went down, green when it went up. */
   private drawHorns() {
     const { messages } = this.language;
     const { width } = this.context.canvas;
     const { padding, icon, text } = WEATHER;
-    const { top, height } = HORN_ROW;
     const change = this.hourChange;
     this.drawHeading(messages.horns, HORNS, change === null ? null : this.formatChange(change));
-    const row = { x: MARGIN, y: top, width: width - 2 * MARGIN, height };
-    const isNow = change !== null && change < 0;
-    this.fillRounded(row, ROW);
-    if (isNow) this.strokeRounded(row, GOLD);
-    this.drawHornIcon({ x: this.mirror(MARGIN + padding, icon), y: top + padding, width: icon, height: height - 2 * padding });
-    const left = MARGIN + padding + icon + 22;
-    const right = width - MARGIN - RANGE_WIDTH - padding;
-    const middle = top + height / 2;
-    this.write(messages.hornsHalo, { x: left, middle, width: right - left - 16, height: height - 10 }, text, WHITE, 'start');
-    const below = `< ${this.format(0, { style: 'percent' })}`;
-    this.write(below, { x: right, middle, width: RANGE_WIDTH }, 34, isNow ? GOLD : GRAY, 'end', true);
+    const zero = this.format(0, { style: 'percent' });
+    const rows = [
+      { color: HALO_COLORS.down, meaning: messages.hornsHalo, range: `< ${zero}`, isNow: change !== null && change < 0 },
+      { color: HALO_COLORS.up, meaning: messages.hornsGreen, range: `> ${zero}`, isNow: change !== null && change > 0 },
+    ];
+    rows.forEach(({ color, meaning, range, isNow }, index) => {
+      const { top, height, gap } = HORN_ROWS;
+      const y = top + index * (height + gap);
+      const row = { x: MARGIN, y, width: width - 2 * MARGIN, height };
+      this.fillRounded(row, ROW);
+      if (isNow) this.strokeRounded(row, GOLD);
+      this.drawHornIcon({ x: this.mirror(MARGIN + padding, icon), y: y + padding, width: icon, height: height - 2 * padding }, color);
+      const left = MARGIN + padding + icon + 22;
+      const right = width - MARGIN - RANGE_WIDTH - padding;
+      const middle = y + height / 2;
+      this.write(meaning, { x: left, middle, width: right - left - 16, height: height - 10 }, text, WHITE, 'start');
+      this.write(range, { x: right, middle, width: RANGE_WIDTH }, 34, isNow ? GOLD : GRAY, 'end', true);
+    });
   }
 
-  /** Two horns in their red halo, at night. */
-  private drawHornIcon(area: Area) {
+  /** Two horns in their halo, at night. */
+  private drawHornIcon(area: Area, color: number) {
+    const glowing = (alpha: number) => `rgba(${color >> 16}, ${(color >> 8) & 0xff}, ${color & 0xff}, ${alpha})`;
     const { context } = this;
     context.save();
     context.beginPath();
@@ -308,8 +316,8 @@ export class GuideBoard implements Pressable {
       const root = { x: area.x + area.width / 2 + side * 0.28 * unit, y: area.y + 0.9 * unit };
       const tip = { x: root.x + side * 0.18 * unit, y: area.y + 0.1 * unit };
       const glow = context.createRadialGradient(tip.x, (tip.y + root.y) / 2, 0, tip.x, (tip.y + root.y) / 2, 0.5 * unit);
-      glow.addColorStop(0, `${HALO} 0.9)`);
-      glow.addColorStop(1, `${HALO} 0)`);
+      glow.addColorStop(0, glowing(0.9));
+      glow.addColorStop(1, glowing(0));
       context.fillStyle = glow;
       context.fillRect(area.x, area.y, area.width, area.height);
       // A crescent: from the outer side of a wide root, out and up to the tip, then back down its inner side.

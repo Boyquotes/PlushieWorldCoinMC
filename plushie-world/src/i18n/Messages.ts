@@ -12,6 +12,7 @@ export interface Messages {
   green: string;
   horns: string;
   hornsHalo: string;
+  hornsGreen: string;
   now: string;
   data: string;
   language: string;

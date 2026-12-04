@@ -12,6 +12,7 @@ export default {
   green: 'Green: greed, investors are confident',
   horns: 'Horns: TOTAL, TOTAL2, and TOTAL3 over the last hour',
   hornsHalo: 'Blinking red halo: the market is falling, brighter and faster with each percent',
+  hornsGreen: 'Blinking green halo: the market is rising, brighter and faster with each percent',
   now: 'Now: {value}',
   data: 'Data: CoinMarketCap',
   language: 'Language',

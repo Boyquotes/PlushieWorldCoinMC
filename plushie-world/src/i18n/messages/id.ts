@@ -12,6 +12,7 @@ export default {
   green: 'Hijau: serakah, investor percaya diri',
   horns: 'Tanduk: TOTAL, TOTAL2, dan TOTAL3 dalam satu jam terakhir',
   hornsHalo: 'Lingkaran merah berkedip: pasar turun, makin terang dan cepat tiap persen',
+  hornsGreen: 'Lingkaran hijau berkedip: pasar naik, makin terang dan cepat tiap persen',
   now: 'Sekarang: {value}',
   data: 'Data: CoinMarketCap',
   language: 'Bahasa',

@@ -12,6 +12,7 @@ export default {
   green: '緑：強欲、投資家は強気',
   horns: '角：直近1時間の TOTAL・TOTAL2・TOTAL3',
   hornsHalo: '点滅する赤い光：市場が下落中。1%ごとに明るく、速くなる',
+  hornsGreen: '点滅する緑の光：市場が上昇中。1%ごとに明るく、速くなる',
   now: '現在：{value}',
   data: 'データ：CoinMarketCap',
   language: '言語',

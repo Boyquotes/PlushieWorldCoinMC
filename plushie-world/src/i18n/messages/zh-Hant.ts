@@ -12,6 +12,7 @@ export default {
   green: '綠色：貪婪，投資者信心十足',
   horns: '角：過去一小時的 TOTAL、TOTAL2 和 TOTAL3',
   hornsHalo: '閃爍的紅色光暈：市場下跌，每多跌 1% 就更亮、閃得更快',
+  hornsGreen: '閃爍的綠色光暈：市場上漲，每多漲 1% 就更亮、閃得更快',
   now: '現在：{value}',
   data: '資料：CoinMarketCap',
   language: '語言',

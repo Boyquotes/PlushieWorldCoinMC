@@ -12,6 +12,7 @@ export default {
   green: 'Xanh lá: tham lam, nhà đầu tư tự tin',
   horns: 'Sừng: TOTAL, TOTAL2 và TOTAL3 trong giờ qua',
   hornsHalo: 'Quầng đỏ nhấp nháy: thị trường giảm, sáng hơn và nhanh hơn theo từng phần trăm',
+  hornsGreen: 'Quầng xanh lá nhấp nháy: thị trường tăng, sáng hơn và nhanh hơn theo từng phần trăm',
   now: 'Hiện tại: {value}',
   data: 'Dữ liệu: CoinMarketCap',
   language: 'Ngôn ngữ',

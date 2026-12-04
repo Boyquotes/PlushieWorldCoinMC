@@ -12,6 +12,7 @@ export default {
   green: 'Vert : avidité, les investisseurs sont confiants',
   horns: 'Cornes : TOTAL, TOTAL2 et TOTAL3 sur la dernière heure',
   hornsHalo: 'Halo rouge qui clignote : le marché baisse, plus fort et plus vite à chaque pourcent',
+  hornsGreen: 'Halo vert qui clignote : le marché monte, plus fort et plus vite à chaque pourcent',
   now: 'Maintenant : {value}',
   data: 'Données : CoinMarketCap',
   language: 'Langue',

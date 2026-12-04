@@ -12,6 +12,7 @@ export default {
   green: 'Magariisa: sassata, invastaroonni of amanu',
   horns: 'Gaanfa: TOTAL, TOTAL2 fi TOTAL3 sa’aatii darbe keessatti',
   hornsHalo: 'Ifa diimaa liphsu: gabaan gadi bu’aa jira, dhibbeentaa hundaan caalaa ifa fi ariifata',
+  hornsGreen: 'Ifa magariisa liphsu: gabaan ol ka’aa jira, dhibbeentaa hundaan caalaa ifa fi ariifata',
   now: 'Amma: {value}',
   data: 'Daataa: CoinMarketCap',
   language: 'Afaan',

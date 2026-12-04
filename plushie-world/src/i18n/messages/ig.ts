@@ -12,6 +12,7 @@ export default {
   green: 'Akwụkwọ ndụ: anyaukwu, ndị na-etinye ego nwere ntụkwasị obi',
   horns: 'Mpi: TOTAL, TOTAL2 na TOTAL3 n’otu awa gara aga',
   hornsHalo: 'Ìhè uhie na-amụnye amụnye: ahịa na-ada, na-enwu karịa ma na-agba ọsọ karịa na pasent ọ bụla',
+  hornsGreen: 'Ìhè akwụkwọ ndụ na-amụnye amụnye: ahịa na-arị elu, na-enwu karịa ma na-agba ọsọ karịa na pasent ọ bụla',
   now: 'Ugbu a: {value}',
   data: 'Data: CoinMarketCap',
   language: 'Asụsụ',

@@ -12,6 +12,7 @@ export default {
   green: 'Kijani: tamaa, wawekezaji wana imani',
   horns: 'Pembe: TOTAL, TOTAL2 na TOTAL3 katika saa iliyopita',
   hornsHalo: 'Mwanga mwekundu unaopepesa: soko linashuka, unaongezeka na kuharakisha kwa kila asilimia',
+  hornsGreen: 'Mwanga wa kijani unaopepesa: soko linapanda, unaongezeka na kuharakisha kwa kila asilimia',
   now: 'Sasa: {value}',
   data: 'Data: CoinMarketCap',
   language: 'Lugha',

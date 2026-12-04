@@ -12,6 +12,7 @@ export default {
   green: 'Grün: Gier, die Anleger sind zuversichtlich',
   horns: 'Hörner: TOTAL, TOTAL2 und TOTAL3 in der letzten Stunde',
   hornsHalo: 'Blinkender roter Schein: der Markt fällt, mit jedem Prozent heller und schneller',
+  hornsGreen: 'Blinkender grüner Schein: der Markt steigt, mit jedem Prozent heller und schneller',
   now: 'Jetzt: {value}',
   data: 'Daten: CoinMarketCap',
   language: 'Sprache',

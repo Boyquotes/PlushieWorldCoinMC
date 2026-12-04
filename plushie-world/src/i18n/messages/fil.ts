@@ -12,6 +12,7 @@ export default {
   green: 'Berde: kasakiman, may tiwala ang mga mamumuhunan',
   horns: 'Mga sungay: TOTAL, TOTAL2 at TOTAL3 sa huling oras',
   hornsHalo: 'Kumukurap na pulang liwanag: bumababa ang merkado, mas maliwanag at mas mabilis sa bawat porsiyento',
+  hornsGreen: 'Kumukurap na berdeng liwanag: tumataas ang merkado, mas maliwanag at mas mabilis sa bawat porsiyento',
   now: 'Ngayon: {value}',
   data: 'Datos: CoinMarketCap',
   language: 'Wika',
