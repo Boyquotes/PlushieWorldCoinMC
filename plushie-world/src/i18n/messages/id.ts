@@ -29,6 +29,7 @@ export default {
   connectionLost: 'Koneksi terputus: kini Anda main sendiri',
   room: 'Ruang {code} · Pemain: {count}',
   coinCount: 'Koin: {mine} · Sisa: {left}/{total}',
+  coinsLeft: 'Sisa',
   copyCode: 'Salin kode',
   copied: 'Tersalin!',
   copyFailed: 'Tidak bisa menyalin',

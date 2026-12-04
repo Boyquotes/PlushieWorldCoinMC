@@ -29,6 +29,7 @@ export default {
   connectionLost: 'Əlaqə kəsildi: indi tək oynayırsınız',
   room: 'Otaq {code} · Oyunçular: {count}',
   coinCount: 'Sikkələr: {mine} · Qalıb: {left}/{total}',
+  coinsLeft: 'Qalıb',
   copyCode: 'Kodu kopyala',
   copied: 'Kopyalandı!',
   copyFailed: 'Kopyalamaq olmadı',

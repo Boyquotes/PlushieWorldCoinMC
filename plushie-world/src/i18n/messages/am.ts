@@ -29,6 +29,7 @@ export default {
   connectionLost: 'ግንኙነት ተቋርጧል፦ አሁን ብቻዎን ነዎት',
   room: 'ክፍል {code} · ተጫዋቾች፦ {count}',
   coinCount: 'ሳንቲሞች፦ {mine} · የቀሩ፦ {left}/{total}',
+  coinsLeft: 'የቀሩ',
   copyCode: 'ኮዱን ቅዳ',
   copied: 'ተቀድቷል!',
   copyFailed: 'መቅዳት አልተቻለም',

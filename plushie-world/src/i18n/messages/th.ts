@@ -29,6 +29,7 @@ export default {
   connectionLost: 'การเชื่อมต่อขาด: ตอนนี้คุณเล่นคนเดียว',
   room: 'ห้อง {code} · ผู้เล่น: {count}',
   coinCount: 'เหรียญ: {mine} · เหลือ: {left}/{total}',
+  coinsLeft: 'เหลือ',
   copyCode: 'คัดลอกรหัส',
   copied: 'คัดลอกแล้ว!',
   copyFailed: 'คัดลอกไม่ได้',

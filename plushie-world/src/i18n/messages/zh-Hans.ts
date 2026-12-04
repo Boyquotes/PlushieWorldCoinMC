@@ -29,6 +29,7 @@ export default {
   connectionLost: '连接已断开：你现在是单人游戏',
   room: '房间 {code} · 玩家：{count}',
   coinCount: '金币：{mine} · 剩余：{left}/{total}',
+  coinsLeft: '剩余',
   copyCode: '复制代码',
   copied: '已复制！',
   copyFailed: '无法复制',

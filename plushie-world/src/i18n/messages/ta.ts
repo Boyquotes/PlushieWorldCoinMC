@@ -29,6 +29,7 @@ export default {
   connectionLost: 'இணைப்பு துண்டிப்பு: இப்போது தனியாக விளையாடுகிறீர்கள்',
   room: 'அறை {code} · வீரர்கள்: {count}',
   coinCount: 'நாணயங்கள்: {mine} · மீதம்: {left}/{total}',
+  coinsLeft: 'மீதம்',
   copyCode: 'குறியீட்டை நகலெடு',
   copied: 'நகலெடுக்கப்பட்டது!',
   copyFailed: 'நகலெடுக்க முடியவில்லை',

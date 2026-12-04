@@ -29,6 +29,7 @@ export default {
   connectionLost: 'Conexão perdida: agora você joga sozinho',
   room: 'Sala {code} · Jogadores: {count}',
   coinCount: 'Moedas: {mine} · Restam: {left}/{total}',
+  coinsLeft: 'Restam',
   copyCode: 'Copiar o código',
   copied: 'Copiado!',
   copyFailed: 'Não foi possível copiar',

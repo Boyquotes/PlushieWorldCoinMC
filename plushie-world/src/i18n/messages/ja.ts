@@ -29,6 +29,7 @@ export default {
   connectionLost: '接続が切れました：今はひとりでプレイ中です',
   room: 'ルーム {code} · プレイヤー：{count}',
   coinCount: 'コイン：{mine} · 残り：{left}/{total}',
+  coinsLeft: '残り',
   copyCode: 'コードをコピー',
   copied: 'コピーしました！',
   copyFailed: 'コピーできません',

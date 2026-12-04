@@ -29,6 +29,7 @@ export default {
   connectionLost: 'Haɗi ya yanke: yanzu kana wasa kai kaɗai',
   room: 'Ɗaki {code} · ’Yan wasa: {count}',
   coinCount: 'Tsabar kuɗi: {mine} · Saura: {left}/{total}',
+  coinsLeft: 'Saura',
   copyCode: 'Kwafi lambar',
   copied: 'An kwafa!',
   copyFailed: 'Ba a iya kwafa ba',

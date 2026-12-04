@@ -29,6 +29,7 @@ export default {
   connectionLost: 'Nawala ang koneksiyon: mag-isa ka na ngayon',
   room: 'Silid {code} · Manlalaro: {count}',
   coinCount: 'Barya: {mine} · Natitira: {left}/{total}',
+  coinsLeft: 'Natitira',
   copyCode: 'Kopyahin ang code',
   copied: 'Nakopya!',
   copyFailed: 'Hindi makopya',

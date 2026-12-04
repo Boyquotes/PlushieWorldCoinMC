@@ -29,6 +29,7 @@ export default {
   connectionLost: 'සම්බන්ධය බිඳිණි: දැන් ඔබ තනිවයි',
   room: 'කාමරය {code} · ක්‍රීඩකයෝ: {count}',
   coinCount: 'කාසි: {mine} · ඉතිරි: {left}/{total}',
+  coinsLeft: 'ඉතිරි',
   copyCode: 'කේතය පිටපත් කරන්න',
   copied: 'පිටපත් විය!',
   copyFailed: 'පිටපත් කළ නොහැක',

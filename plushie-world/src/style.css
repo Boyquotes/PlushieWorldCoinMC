@@ -163,12 +163,45 @@ body {
 }
 
 #hud-status,
-#hud-coins,
 #hud-hint {
   padding: 8px 16px;
   border-radius: 999px;
   background: rgb(255 255 255 / 80%);
   white-space: nowrap;
+}
+
+/* The player's name and coins, then those left: as the name tags over the plushies. */
+#hud-me {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: flex-end;
+  max-width: calc(100vw - 32px);
+}
+
+.hud-tag {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 6px 18px;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 85%);
+  color: #16324a;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.25;
+  white-space: nowrap;
+}
+
+.hud-coin {
+  width: 18px;
+  height: 18px;
+  margin-inline-start: 6px;
+  border-radius: 50%;
+  background: #f5b301;
 }
 
 /* Can be selected too, and copied like any text. */
@@ -484,6 +517,23 @@ body {
   translate: none;
 }
 
+/* Under the bar, which takes the whole width: on two lines on narrow screens. */
+.touch #hud-me {
+  top: calc(100px + env(safe-area-inset-top));
+  right: calc(8px + env(safe-area-inset-right));
+}
+
+@media (min-width: 700px) {
+  .touch #hud-me {
+    top: calc(56px + env(safe-area-inset-top));
+  }
+}
+
+.touch .hud-tag {
+  padding: 4px 12px;
+  font-size: 16px;
+}
+
 .touch #hud-debug {
   top: calc(60px + env(safe-area-inset-top));
   left: calc(8px + env(safe-area-inset-left));
@@ -500,8 +550,9 @@ body {
     bottom: calc(256px + env(safe-area-inset-bottom));
   }
 
+  /* Under the name tag and the coins left. */
   .touch #hud-debug {
-    top: calc(104px + env(safe-area-inset-top));
+    top: calc(150px + env(safe-area-inset-top));
   }
 
   .kiosk-panel {
@@ -744,8 +795,7 @@ body {
   gap: 6px;
 }
 
-.touch #hud-status,
-.touch #hud-coins {
+.touch #hud-status {
   padding: 6px 12px;
 }
 
@@ -757,7 +807,7 @@ body {
 }
 
 .touch #hud-debug {
-  top: calc(100px + env(safe-area-inset-top));
+  top: calc(150px + env(safe-area-inset-top));
 }
 
 @media (min-width: 700px) {
@@ -771,8 +821,7 @@ body {
     font-size: 12px;
   }
 
-  .touch #hud-status,
-  .touch #hud-coins {
+  .touch #hud-status {
     padding: 6px 9px;
   }
 }
@@ -861,7 +910,12 @@ body.night {
   color: #e3eef5;
 }
 
-.night :is(#hud-status, #hud-coins, #hud-hint) {
+.night .hud-tag {
+  background: rgb(16 38 58 / 85%);
+  color: #e3eef5;
+}
+
+.night :is(#hud-status, #hud-hint) {
   background: rgb(16 38 58 / 85%);
 }
 

@@ -29,6 +29,7 @@ export default {
   connectionLost: 'اړیکه پرې شوه: اوس یوازې لوبه کوئ',
   room: 'کوټه {code} · لوبغاړي: {count}',
   coinCount: 'سکې: {mine} · پاتې: {left}/{total}',
+  coinsLeft: 'پاتې',
   copyCode: 'کوډ کاپي کړئ',
   copied: 'کاپي شو!',
   copyFailed: 'کاپي نه شو',

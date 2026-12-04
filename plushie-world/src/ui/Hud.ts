@@ -15,12 +15,17 @@ export interface HudText {
   announcement: string;
 }
 
-/** The text over the game: who is here, the coins, the winner, the room's code to copy, and a hint, or the crosshair once the mouse is captured. */
+/** The text over the game: who is here, the player's name and coins and those left, as on the name tags, the winner, the room's code to copy, and a hint, or the crosshair once the mouse is captured. */
 export class Hud {
   private readonly root = byId('hud');
   private readonly status = byId('hud-status');
   private readonly copyButton = byId<HTMLButtonElement>('hud-copy');
-  private readonly coins = byId('hud-coins');
+  private readonly name = byId('hud-name');
+  private readonly mine = byId('hud-mine');
+  private readonly leftLabel = byId('hud-left-label');
+  private readonly left = byId('hud-left');
+  /** All in one line, for VR. */
+  private coins = '';
   private readonly announcement = byId('hud-announcement');
   private readonly hint = byId('hud-hint');
   private readonly crosshair = byId('hud-crosshair');
@@ -40,7 +45,7 @@ export class Hud {
   /** For those who cannot see the screen (in VR). */
   get text(): HudText {
     const textOf = (element: HTMLElement) => element.textContent ?? '';
-    return { status: textOf(this.status), coins: textOf(this.coins), announcement: textOf(this.announcement) };
+    return { status: textOf(this.status), coins: this.coins, announcement: textOf(this.announcement) };
   }
 
   show() {
@@ -61,10 +66,18 @@ export class Hud {
     this.status.textContent = text;
   }
 
+  setName(name: string) {
+    this.name.textContent = name;
+  }
+
   setCoins(mine: number, left: number, total: number) {
-    const number = (value: number) => value.toLocaleString(language.locales);
+    const { messages, locales } = language;
+    const number = (value: number) => value.toLocaleString(locales);
     const values = { mine: number(mine), left: number(left), total: number(total) };
-    this.coins.textContent = fill(language.messages.coinCount, values);
+    this.coins = fill(messages.coinCount, values);
+    this.mine.textContent = values.mine;
+    this.leftLabel.textContent = messages.coinsLeft;
+    this.left.textContent = `${values.left}/${values.total}`;
   }
 
   /** Whether a click would press something. */

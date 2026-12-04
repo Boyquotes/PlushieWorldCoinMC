@@ -29,6 +29,7 @@ export default {
   connectionLost: 'કનેક્શન તૂટ્યું: હવે તમે એકલા રમો છો',
   room: 'રૂમ {code} · ખેલાડીઓ: {count}',
   coinCount: 'સિક્કા: {mine} · બાકી: {left}/{total}',
+  coinsLeft: 'બાકી',
   copyCode: 'કોડ કૉપી કરો',
   copied: 'કૉપી થયું!',
   copyFailed: 'કૉપી ન થયું',

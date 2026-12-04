@@ -29,6 +29,7 @@ export default {
   connectionLost: 'ସଂଯୋଗ ଛିନ୍ନ: ଏବେ ଆପଣ ଏକା ଖେଳୁଛନ୍ତି',
   room: 'କୋଠରି {code} · ଖେଳାଳି: {count}',
   coinCount: 'ମୁଦ୍ରା: {mine} · ବାକି: {left}/{total}',
+  coinsLeft: 'ବାକି',
   copyCode: 'କୋଡ୍ କପି କରନ୍ତୁ',
   copied: 'କପି ହେଲା!',
   copyFailed: 'କପି ହେଲା ନାହିଁ',

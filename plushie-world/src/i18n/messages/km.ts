@@ -29,6 +29,7 @@ export default {
   connectionLost: 'ដាច់ការតភ្ជាប់៖ ឥឡូវអ្នកលេងម្នាក់ឯង',
   room: 'បន្ទប់ {code} · អ្នកលេង៖ {count}',
   coinCount: 'កាក់៖ {mine} · នៅសល់៖ {left}/{total}',
+  coinsLeft: 'នៅសល់',
   copyCode: 'ចម្លងកូដ',
   copied: 'បានចម្លង!',
   copyFailed: 'មិនអាចចម្លង',

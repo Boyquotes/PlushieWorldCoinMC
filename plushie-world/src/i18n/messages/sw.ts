@@ -29,6 +29,7 @@ export default {
   connectionLost: 'Muunganisho umepotea: sasa unacheza peke yako',
   room: 'Chumba {code} · Wachezaji: {count}',
   coinCount: 'Sarafu: {mine} · Zimebaki: {left}/{total}',
+  coinsLeft: 'Zimebaki',
   copyCode: 'Nakili msimbo',
   copied: 'Imenakiliwa!',
   copyFailed: 'Haikuweza kunakili',

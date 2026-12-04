@@ -29,6 +29,7 @@ export default {
   connectionLost: 'Mất kết nối: giờ bạn chơi một mình',
   room: 'Phòng {code} · Người chơi: {count}',
   coinCount: 'Xu: {mine} · Còn: {left}/{total}',
+  coinsLeft: 'Còn',
   copyCode: 'Sao chép mã',
   copied: 'Đã sao chép!',
   copyFailed: 'Không sao chép được',

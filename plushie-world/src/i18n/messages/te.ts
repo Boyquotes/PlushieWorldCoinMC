@@ -29,6 +29,7 @@ export default {
   connectionLost: 'కనెక్షన్ పోయింది: ఇప్పుడు ఒంటరిగా ఆడుతున్నారు',
   room: 'గది {code} · ఆటగాళ్లు: {count}',
   coinCount: 'నాణేలు: {mine} · మిగిలినవి: {left}/{total}',
+  coinsLeft: 'మిగిలినవి',
   copyCode: 'కోడ్ కాపీ చేయండి',
   copied: 'కాపీ అయింది!',
   copyFailed: 'కాపీ కాలేదు',

@@ -29,6 +29,7 @@ export default {
   connectionLost: 'Bağlantı koptu: artık tek oynuyorsunuz',
   room: 'Oda {code} · Oyuncular: {count}',
   coinCount: 'Jetonlar: {mine} · Kalan: {left}/{total}',
+  coinsLeft: 'Kalan',
   copyCode: 'Kodu kopyala',
   copied: 'Kopyalandı!',
   copyFailed: 'Kopyalanamadı',

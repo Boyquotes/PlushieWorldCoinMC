@@ -29,6 +29,7 @@ export default {
   connectionLost: 'رابطہ ٹوٹ گیا: اب آپ اکیلے کھیل رہے ہیں',
   room: 'کمرہ {code} · کھلاڑی: {count}',
   coinCount: 'سکے: {mine} · باقی: {left}/{total}',
+  coinsLeft: 'باقی',
   copyCode: 'کوڈ کاپی کریں',
   copied: 'کاپی ہو گیا!',
   copyFailed: 'کاپی نہیں ہو سکا',

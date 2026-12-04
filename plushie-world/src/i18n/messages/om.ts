@@ -29,6 +29,7 @@ export default {
   connectionLost: 'Walitti hidhamiin cite: amma kophaa taphatta',
   room: 'Kutaa {code} · Taphattoota: {count}',
   coinCount: 'Saantima: {mine} · Hafe: {left}/{total}',
+  coinsLeft: 'Hafe',
   copyCode: 'Koodii garagalchi',
   copied: 'Garagale!',
   copyFailed: 'Garagalchuu hin dandeenye',

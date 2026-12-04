@@ -25,7 +25,6 @@ import { followWeather } from './market/weather.ts';
 import type { NetworkManager } from './network/NetworkManager.ts';
 import { PoseSender } from './network/PoseSender.ts';
 import { PhysicsSystem } from './physics/PhysicsSystem.ts';
-import { NameTag } from './player/NameTag.ts';
 import { OrbitCamera } from './player/OrbitCamera.ts';
 import { PlayerController } from './player/PlayerController.ts';
 import { Plushie, loadPlushieModel, type PlushieModel } from './player/Plushie.ts';
@@ -97,7 +96,6 @@ export class Game {
   private readonly player: PlayerController;
   private readonly plushie: Plushie;
   /** None behind the menu. */
-  private nameTag: NameTag | null = null;
   private readonly coinStands: readonly CoinStand[];
   private readonly pressPicker: PressPicker;
   private readonly kiosk: Kiosk;
@@ -255,9 +253,6 @@ export class Game {
   start(network: NetworkManager | null, { name, coinCount, debug }: GameOptions) {
     // In a room, the name may have got a number: another player had it.
     const ownName = (name && network?.self.name) || name;
-    const nameTag = new NameTag(ownName || language.messages.you);
-    this.nameTag = nameTag;
-    this.plushie.object.add(this.nameTag.sprite);
     this.sounds.enable();
     this.debug = debug;
     if (debug) {
@@ -270,7 +265,7 @@ export class Game {
     else this.hunt.playAlone(ALONE_ID);
     this.hud.show();
     language.follow(({ messages }) => {
-      nameTag.setName(ownName || messages.you);
+      this.hud.setName(ownName || messages.you);
       this.showRoom();
       this.showCoins();
       if (this.hunt.round.isOver) this.announceWinner();
@@ -488,7 +483,6 @@ export class Game {
   private showCoins() {
     const { round } = this.hunt;
     const mine = round.countOf(this.selfId);
-    this.nameTag?.setCoins(mine);
     for (const [peerId, remote] of this.remotePlayers) remote.setCoins(round.countOf(peerId));
     this.hud.setCoins(mine, round.coinsLeft, round.coinCount);
   }

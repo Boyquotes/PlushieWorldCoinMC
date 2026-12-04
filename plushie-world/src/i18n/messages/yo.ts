@@ -29,6 +29,7 @@ export default {
   connectionLost: 'Ìsopọ̀ já: o ń dá ṣeré báyìí',
   room: 'Yàrá {code} · Àwọn òṣèré: {count}',
   coinCount: 'Owó ẹyọ: {mine} · Ó kù: {left}/{total}',
+  coinsLeft: 'Ó kù',
   copyCode: 'Da kóòdù kọ',
   copied: 'A ti dà á kọ!',
   copyFailed: 'Kò ṣeé dà kọ',

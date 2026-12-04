@@ -29,6 +29,7 @@ export default {
   connectionLost: 'اتصال قطع شد: اکنون تنها بازی می‌کنید',
   room: 'اتاق {code} · بازیکنان: {count}',
   coinCount: 'سکه‌ها: {mine} · مانده: {left}/{total}',
+  coinsLeft: 'مانده',
   copyCode: 'کپی کد',
   copied: 'کپی شد!',
   copyFailed: 'کپی نشد',

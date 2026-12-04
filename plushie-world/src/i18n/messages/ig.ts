@@ -29,6 +29,7 @@ export default {
   connectionLost: 'Njikọ kwụsịrị: ị na-egwu naanị gị ugbu a',
   room: 'Ọnụ ụlọ {code} · Ndị egwu: {count}',
   coinCount: 'Mkpụrụ ego: {mine} · Fọdụrụ: {left}/{total}',
+  coinsLeft: 'Fọdụrụ',
   copyCode: 'Detuo koodu',
   copied: 'Edetuola!',
   copyFailed: 'Enweghị ike idetu',

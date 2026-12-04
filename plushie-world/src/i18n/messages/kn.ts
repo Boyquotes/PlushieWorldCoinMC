@@ -29,6 +29,7 @@ export default {
   connectionLost: 'ಸಂಪರ್ಕ ಕಡಿದಿದೆ: ಈಗ ಒಬ್ಬರೇ ಆಡುತ್ತಿದ್ದೀರಿ',
   room: 'ಕೋಣೆ {code} · ಆಟಗಾರರು: {count}',
   coinCount: 'ನಾಣ್ಯಗಳು: {mine} · ಉಳಿದಿವೆ: {left}/{total}',
+  coinsLeft: 'ಉಳಿದಿವೆ',
   copyCode: 'ಕೋಡ್ ನಕಲಿಸಿ',
   copied: 'ನಕಲಾಯಿತು!',
   copyFailed: 'ನಕಲಿಸಲಾಗಲಿಲ್ಲ',

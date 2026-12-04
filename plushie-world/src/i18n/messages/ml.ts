@@ -29,6 +29,7 @@ export default {
   connectionLost: 'കണക്ഷൻ പോയി: ഇപ്പോൾ ഒറ്റയ്ക്ക് കളിക്കുന്നു',
   room: 'മുറി {code} · കളിക്കാർ: {count}',
   coinCount: 'നാണയങ്ങൾ: {mine} · ബാക്കി: {left}/{total}',
+  coinsLeft: 'ബാക്കി',
   copyCode: 'കോഡ് പകർത്തുക',
   copied: 'പകർത്തി!',
   copyFailed: 'പകർത്താനായില്ല',

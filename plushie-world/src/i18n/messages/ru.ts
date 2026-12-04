@@ -29,6 +29,7 @@ export default {
   connectionLost: 'Связь потеряна: теперь вы играете один',
   room: 'Комната {code} · Игроки: {count}',
   coinCount: 'Монеты: {mine} · Осталось: {left}/{total}',
+  coinsLeft: 'Осталось',
   copyCode: 'Скопировать код',
   copied: 'Скопировано!',
   copyFailed: 'Не удалось скопировать',

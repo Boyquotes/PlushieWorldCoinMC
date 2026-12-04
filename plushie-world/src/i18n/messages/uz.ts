@@ -29,6 +29,7 @@ export default {
   connectionLost: 'Aloqa uzildi: endi yolg‘iz o‘ynayapsiz',
   room: 'Xona {code} · O‘yinchilar: {count}',
   coinCount: 'Tangalar: {mine} · Qoldi: {left}/{total}',
+  coinsLeft: 'Qoldi',
   copyCode: 'Kodni nusxalash',
   copied: 'Nusxalandi!',
   copyFailed: 'Nusxalab bo‘lmadi',

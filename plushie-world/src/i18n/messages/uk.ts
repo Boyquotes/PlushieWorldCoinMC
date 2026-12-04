@@ -29,6 +29,7 @@ export default {
   connectionLost: 'Зв’язок втрачено: тепер ви граєте самі',
   room: 'Кімната {code} · Гравці: {count}',
   coinCount: 'Монети: {mine} · Лишилося: {left}/{total}',
+  coinsLeft: 'Лишилося',
   copyCode: 'Скопіювати код',
   copied: 'Скопійовано!',
   copyFailed: 'Не вдалося скопіювати',

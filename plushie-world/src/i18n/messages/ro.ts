@@ -29,6 +29,7 @@ export default {
   connectionLost: 'Conexiune pierdută: acum joci singur',
   room: 'Camera {code} · Jucători: {count}',
   coinCount: 'Monede: {mine} · Rămase: {left}/{total}',
+  coinsLeft: 'Rămase',
   copyCode: 'Copiază codul',
   copied: 'Copiat!',
   copyFailed: 'Nu s-a putut copia',

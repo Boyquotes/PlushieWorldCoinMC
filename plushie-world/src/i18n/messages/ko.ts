@@ -29,6 +29,7 @@ export default {
   connectionLost: '연결이 끊겼습니다: 이제 혼자 합니다',
   room: '방 {code} · 플레이어: {count}',
   coinCount: '코인: {mine} · 남음: {left}/{total}',
+  coinsLeft: '남음',
   copyCode: '코드 복사',
   copied: '복사됨!',
   copyFailed: '복사할 수 없음',

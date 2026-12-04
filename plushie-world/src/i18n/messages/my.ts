@@ -29,6 +29,7 @@ export default {
   connectionLost: 'ချိတ်ဆက်မှု ပြတ်သွားသည်- ယခု တစ်ယောက်တည်း ကစားနေသည်',
   room: 'အခန်း {code} · ကစားသူ- {count}',
   coinCount: 'ဒင်္ဂါး- {mine} · ကျန်- {left}/{total}',
+  coinsLeft: 'ကျန်',
   copyCode: 'ကုဒ်ကူးယူ',
   copied: 'ကူးယူပြီး!',
   copyFailed: 'ကူးယူ၍မရပါ',

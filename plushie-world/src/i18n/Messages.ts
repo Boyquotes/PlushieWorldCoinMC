@@ -33,6 +33,8 @@ export interface Messages {
   connectionLost: string;
   room: string;
   coinCount: string;
+  /** Beside the coins left: one word, as short as can be. */
+  coinsLeft: string;
   copyCode: string;
   copied: string;
   copyFailed: string;

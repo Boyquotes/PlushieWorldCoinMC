@@ -29,6 +29,7 @@ export default {
   connectionLost: 'انقطع الاتصال: أنت تلعب وحدك الآن',
   room: 'الغرفة {code} · اللاعبون: {count}',
   coinCount: 'العملات: {mine} · الباقي: {left}/{total}',
+  coinsLeft: 'الباقي',
   copyCode: 'انسخ الرمز',
   copied: 'تم النسخ!',
   copyFailed: 'تعذّر النسخ',

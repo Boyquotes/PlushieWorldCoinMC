@@ -29,6 +29,7 @@ export default {
   connectionLost: 'Sambungan pedhot: saiki dolan dhewe',
   room: 'Kamar {code} · Pemain: {count}',
   coinCount: 'Koin: {mine} · Turahan: {left}/{total}',
+  coinsLeft: 'Turahan',
   copyCode: 'Salin kode',
   copied: 'Wis disalin!',
   copyFailed: 'Ora bisa nyalin',
