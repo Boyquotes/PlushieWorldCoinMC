@@ -171,6 +171,9 @@ export interface Messages {
   trending: string;
   gainers: string;
   losers: string;
+  mostVisited: string;
+  recentlyAdded: string;
+  rwa: string;
   hourlyCandles: string;
   dexTrending: string;
   dexGainers: string;

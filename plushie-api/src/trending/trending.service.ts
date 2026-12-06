@@ -25,6 +25,11 @@ export interface ListedCoin {
   change24h: number | null;
 }
 
+export interface NewCoin extends ListedCoin {
+  /** ISO 8601 timestamp when CoinMarketCap added it; null if not known. */
+  addedAt: string | null;
+}
+
 export interface Movers {
   /** The one that rose the most first. */
   gainers: ListedCoin[];
@@ -32,14 +37,21 @@ export interface Movers {
   losers: ListedCoin[];
 }
 
-/** The coins most searched for on CoinMarketCap, and those that rose and fell the most over 24 hours: plans above basic. */
+/** The coins most searched for, most visited, recently added, and biggest movers on CoinMarketCap: plans above basic. */
 @Injectable()
 export class TrendingService {
   private readonly trending: KeptValue<ListedCoin[]> | null = null;
   private readonly movers: KeptValue<Movers> | null = null;
+  private readonly mostVisited: KeptValue<ListedCoin[]> | null = null;
+  private readonly recentlyAdded: KeptValue<NewCoin[]> | null = null;
 
   constructor(coinMarketCap: CoinMarketCapClient, @Inject(CONFIG) { plan }: Config) {
-    const { trending, 'gainers-losers': moversAge } = plan.refresh;
+    const {
+      trending,
+      'gainers-losers': moversAge,
+      'most-visited': visitedAge,
+      'recently-added': addedAge,
+    } = plan.refresh;
     // One credit each time.
     if (trending) {
       this.trending = new KeptValue('Trending', trending, async () => toCoins(await coinMarketCap.trending(COUNT)));
@@ -54,6 +66,18 @@ export class TrendingService {
         return { gainers: bestMoves(rising, 1), losers: bestMoves(falling, -1) };
       });
     }
+    // One credit each time.
+    if (visitedAge) {
+      this.mostVisited = new KeptValue('Most visited', visitedAge, async () =>
+        toCoins(await coinMarketCap.mostVisited(COUNT))
+      );
+    }
+    // One credit each time: ask for more so 10 with prices remain.
+    if (addedAge) {
+      this.recentlyAdded = new KeptValue('Recently added', addedAge, async () =>
+        toNewCoins(await coinMarketCap.recentlyAdded(COUNT * 3)).slice(0, COUNT)
+      );
+    }
   }
 
   async getTrending(): Promise<ListedCoin[]> {
@@ -62,6 +86,14 @@ export class TrendingService {
 
   async getMovers(): Promise<Movers> {
     return available(this.movers, 'gainers and losers');
+  }
+
+  async getMostVisited(): Promise<ListedCoin[]> {
+    return available(this.mostVisited, 'most visited coins');
+  }
+
+  async getRecentlyAdded(): Promise<NewCoin[]> {
+    return available(this.recentlyAdded, 'recently added coins');
   }
 }
 
@@ -78,6 +110,15 @@ function toCoins(coins: readonly CmcTrendingCoin[]): ListedCoin[] {
     const usd = quote.USD?.price;
     if (typeof usd !== 'number') return [];
     return [{ symbol, name, rank: cmc_rank, usd, change24h: quote.USD?.percent_change_24h ?? null }];
+  });
+}
+
+function toNewCoins(coins: readonly CmcTrendingCoin[]): NewCoin[] {
+  return coins.flatMap(({ symbol, name, cmc_rank, date_added, quote }) => {
+    const usd = quote.USD?.price;
+    if (typeof usd !== 'number') return [];
+    const addedAt = typeof date_added === 'string' && Number.isFinite(Date.parse(date_added)) ? date_added : null;
+    return [{ symbol, name, rank: cmc_rank, usd, change24h: quote.USD?.percent_change_24h ?? null, addedAt }];
   });
 }
 

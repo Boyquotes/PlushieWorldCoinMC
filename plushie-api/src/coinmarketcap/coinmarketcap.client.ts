@@ -21,6 +21,8 @@ import type {
   CmcPastQuote,
   CmcQuotedCoin,
   CmcResponse,
+  CmcRwaAsset,
+  CmcRwaListResponse,
   CmcTrendingCoin,
 } from './coinmarketcap.types.js';
 import { PlanBudget } from './plan-budget.js';
@@ -166,6 +168,26 @@ export class CoinMarketCapClient {
   gainersLosers(count: number, direction: 'asc' | 'desc'): Promise<CmcTrendingCoin[]> {
     const params = { limit: String(count), time_period: '24h', sort_dir: direction, convert: 'USD' };
     return this.getWithCredits('/v1/cryptocurrency/trending/gainers-losers', params);
+  }
+
+  /** The coins with the most page views on CoinMarketCap over 24 hours, the first first: one credit for up to 250. */
+  mostVisited(count: number): Promise<CmcTrendingCoin[]> {
+    const params = { limit: String(count), time_period: '24h', convert: 'USD' };
+    return this.getWithCredits('/v1/cryptocurrency/trending/most-visited', params);
+  }
+
+  /** The coins most recently added to CoinMarketCap, the newest first: one credit for up to 250. */
+  recentlyAdded(count: number): Promise<CmcTrendingCoin[]> {
+    const params = { limit: String(count), convert: 'USD' };
+    return this.getWithCredits('/v1/cryptocurrency/listings/new', params);
+  }
+
+  /** The tracked tokenized Real-World Assets, ranked by RWA rank: one credit for up to 250. */
+  async rwaAssets(count: number): Promise<CmcRwaAsset[]> {
+    const params = { limit: String(count), convert: 'USD' };
+    const data = await this.getWithCredits<CmcRwaListResponse>('/v5/real-world-assets/assets/list', params);
+    if (Array.isArray(data)) return data;
+    return data.rwa_assets ?? data.assets ?? data.list ?? [];
   }
 
   /** A coin's last closed candles in US dollars, the oldest first: one credit for each 100. */

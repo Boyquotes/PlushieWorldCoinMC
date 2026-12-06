@@ -13,6 +13,7 @@ import { LiquidationsModule } from './liquidations/liquidations.module.js';
 import { LogosModule } from './logos/logos.module.js';
 import { MarketModule } from './market/market.module.js';
 import { PricesModule } from './prices/prices.module.js';
+import { RwaModule } from './rwa/rwa.module.js';
 import { StatusModule } from './status/status.module.js';
 import { TrendingModule } from './trending/trending.module.js';
 
@@ -33,6 +34,7 @@ import { TrendingModule } from './trending/trending.module.js';
     TrendingModule,
     CandlesModule,
     DexModule,
+    RwaModule,
     StatusModule,
   ],
 })

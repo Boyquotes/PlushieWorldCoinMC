@@ -2,11 +2,11 @@
 import type { Vector3Tuple } from 'three';
 
 /** The ground is a square this wide, its middle at the origin. */
-export const WORLD_SIZE = 80;
+export const WORLD_SIZE = 120;
 /** Before the world, on its +Z side: a lawn where players start, and the gate in the hedge that leads in. */
 export const FORECOURT = { width: 32, depth: 34 };
 export const GATE_WIDTH = 9;
-export const SPAWN: Vector3Tuple = [0, 0, 62];
+export const SPAWN: Vector3Tuple = [0, 0, WORLD_SIZE / 2 + 22];
 
 export interface Block {
   /** The middle of the block. */
@@ -173,8 +173,8 @@ export interface IndicatorBoardPlace extends PanelPlace {
 
 const MARKET_PANEL_SIZE: Vector3Tuple = [5.2, 4.4, 0.25];
 /** The panels stand in two arcs around the place where players come in, facing it; angles from straight ahead. */
-const RIGHT_ARC = { side: 1, z: 38, radius: 14, first: Math.PI / 6, step: (24 * Math.PI) / 180 };
-const LEFT_ARC = { side: -1, z: 38, radius: 20, first: Math.PI / 9, step: (16.3 * Math.PI) / 180 };
+const RIGHT_ARC = { side: 1, z: WORLD_SIZE / 2 - 2, radius: 14, first: Math.PI / 6, step: (24 * Math.PI) / 180 };
+const LEFT_ARC = { side: -1, z: WORLD_SIZE / 2 - 2, radius: 20, first: Math.PI / 9, step: (16.3 * Math.PI) / 180 };
 
 function arcPlace({ side, z, radius, first, step }: typeof RIGHT_ARC, index: number): PanelPlace {
   const angle = first + index * step;
@@ -200,19 +200,29 @@ export const INDICATOR_BOARDS: readonly IndicatorBoardPlace[] = [
 /** Beyond the circle, turned to it: the categories, and the main coins of the one pressed. */
 export const CATEGORY_BOARD: PanelPlace = { position: [11.5, 2.2, -27], size: [7.2, 4.4, 0.25], yaw: -0.4 };
 
-/** At the far end of the world, in a row along its hedge, each turned to the middle: the lists of the plans above basic. */
+/** At the far end of the world, in a row along its hedge, each turned to the middle: the lists of the plans above basic and RWA. */
 const FAR_PANEL_SIZE: Vector3Tuple = [6.4, 4.8, 0.25];
-const FAR_ROW_Z = -36.5;
+const FAR_ROW_Z = -55;
 
 function farPlace(x: number): PanelPlace {
   return { position: [x, FAR_PANEL_SIZE[1] / 2, FAR_ROW_Z], size: FAR_PANEL_SIZE, yaw: Math.atan2(-x, -FAR_ROW_Z) };
 }
 
 /** From the left to the right, seen from the circle. */
-export const TRENDING_BOARD = farPlace(-15);
-export const MOVERS_BOARD = farPlace(0);
-export const DEX_BOARD = farPlace(15);
-export const FAR_BOARDS: readonly PanelPlace[] = [TRENDING_BOARD, MOVERS_BOARD, DEX_BOARD];
+export const MOST_VISITED_BOARD = farPlace(-37.5);
+export const TRENDING_BOARD = farPlace(-22.5);
+export const MOVERS_BOARD = farPlace(-7.5);
+export const RECENTLY_ADDED_BOARD = farPlace(7.5);
+export const DEX_BOARD = farPlace(22.5);
+export const RWA_BOARD = farPlace(37.5);
+export const FAR_BOARDS: readonly PanelPlace[] = [
+  MOST_VISITED_BOARD,
+  TRENDING_BOARD,
+  MOVERS_BOARD,
+  RECENTLY_ADDED_BOARD,
+  DEX_BOARD,
+  RWA_BOARD,
+];
 
 /**
  * Bitcoin's candles: beside its box, on the side of its rank (its chart is on the other), a little beyond the boxes, turned
@@ -242,7 +252,7 @@ export const MARKET_PANELS: readonly PanelPlace[] = [
 
 /** The panel that says what the sky and the ground show: on the left when players start, turned to them, beside the way to the gate. */
 export const GUIDE_BOARD: PanelPlace = {
-  position: [-6.5, 2.975, 56],
+  position: [-6.5, 2.975, WORLD_SIZE / 2 + 16],
   size: [6, 5.95, 0.25],
   yaw: 0.5,
 };
@@ -276,16 +286,22 @@ export const COINS: readonly Vector3Tuple[] = [
   [24, 0, -6],
   [22, 0, -17],
   // In the corners.
-  [-33, 0, -33],
-  [33, 0, -33],
-  [33, 0, 33],
-  [-33, 0, 33],
+  [-48, 0, -48],
+  [48, 0, -48],
+  [48, 0, 48],
+  [-48, 0, 48],
 ];
 
 /** Each tree's place (x, z) and size. */
 export const TREES: readonly { x: number; z: number; scale: number }[] = [
-  // Between the panels at the far end, and beside them.
-  { x: -7.5, z: -37.5, scale: 1.3 },
+  // Between and beside the panels at the far end (keeping the middle sightline open).
+  { x: -45, z: -55, scale: 1.2 },
+  { x: -30, z: -56, scale: 1.2 },
+  { x: -15, z: -56, scale: 1.3 },
+  { x: 15, z: -56, scale: 1.2 },
+  { x: 30, z: -56, scale: 1.0 },
+  { x: 45, z: -55, scale: 1.2 },
+  // Around the inner park.
   { x: -30, z: -6, scale: 1 },
   { x: -27, z: 24, scale: 1.2 },
   { x: -31, z: 17, scale: 0.9 },
@@ -293,6 +309,14 @@ export const TREES: readonly { x: number; z: number; scale: number }[] = [
   { x: 29, z: 25, scale: 1.3 },
   { x: 32, z: 2, scale: 1 },
   { x: 31, z: -30, scale: 1.2 },
-  { x: 7.5, z: -37.5, scale: 1 },
   { x: -31, z: -30, scale: 1.1 },
+  // Along the expanded outer edges.
+  { x: -50, z: -42, scale: 1.3 },
+  { x: -52, z: -12, scale: 1.1 },
+  { x: -50, z: 22, scale: 1.2 },
+  { x: -52, z: 42, scale: 1.1 },
+  { x: 50, z: -42, scale: 1.2 },
+  { x: 52, z: -10, scale: 1.3 },
+  { x: 50, z: 22, scale: 1.0 },
+  { x: 52, z: 42, scale: 1.2 },
 ];

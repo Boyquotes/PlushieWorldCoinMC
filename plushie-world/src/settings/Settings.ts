@@ -33,7 +33,7 @@ export const RANGES: Readonly<Record<NumberSetting, { min: number; max: number; 
   musicVolume: { min: 0, max: 100, step: 5 },
   sharpness: { min: 40, max: 100, step: 5 },
   fieldOfView: { min: 45, max: 90, step: 1 },
-  viewDistance: { min: 40, max: 200, step: 5 },
+  viewDistance: { min: 40, max: 240, step: 5 },
   lookSpeed: { min: 25, max: 300, step: 5 },
 };
 
@@ -46,7 +46,7 @@ export const DEFAULT_SETTINGS: Readonly<SettingValues> = {
   sharpness: 100,
   shadows: IS_TOUCH ? 'low' : 'high',
   fieldOfView: 60,
-  viewDistance: 130,
+  viewDistance: 150,
   lookSpeed: 100,
   showFps: false,
 };

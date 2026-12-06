@@ -50,7 +50,7 @@ export class Sky {
     this.light.position.copy(LIGHT_POSITION).add(this.light.target.position);
     this.light.shadow.normalBias = 0.05;
     const reach = (WORLD_SIZE + FORECOURT.depth) * 0.55;
-    const bounds = { left: -reach, right: reach, top: reach, bottom: -reach, near: 1, far: 150 };
+    const bounds = { left: -reach, right: reach, top: reach, bottom: -reach, near: 1, far: 220 };
     Object.assign(this.light.shadow.camera, bounds);
     scene.add(this.ambient, this.light, this.light.target, this.stars, this.moon, this.sun.object, this.clouds.object);
   }

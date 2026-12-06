@@ -16,9 +16,10 @@ import { searchBoxes } from '../src/kiosk/search.ts';
 import { parseLiquidations } from '../src/market/liquidations.ts';
 import { parseLinks } from '../src/market/links.ts';
 import { parsePrice } from '../src/market/prices.ts';
-import { parseCoins, parseMovers } from '../src/market/trending.ts';
+import { parseRwa } from '../src/market/rwa.ts';
+import { parseCoins, parseMovers, parseNewCoins } from '../src/market/trending.ts';
 import { parseMarketChange, weatherOf } from '../src/market/weather.ts';
-import { CANDLE_BOARD, FAR_BOARDS, PRICE_BOXES, chartBoardOf } from '../src/world/layout.ts';
+import { CANDLE_BOARD, FAR_BOARDS, PRICE_BOXES, WORLD_SIZE, chartBoardOf } from '../src/world/layout.ts';
 
 // English.
 language.choose(LANGUAGES[0]);
@@ -143,13 +144,36 @@ test('only valid weights, volumes, and categories are read', () => {
   assert.equal(parseCategories([]), null);
 });
 
-test('only valid trending coins, gainers, and losers are read', () => {
+test('only valid trending coins, gainers, losers, and recently added coins are read', () => {
   const coin = { symbol: 'PEPE', name: 'Pepe', rank: 30, usd: 0.001, change24h: 4 };
   assert.deepEqual(parseCoins([coin, { symbol: 'X' }, null]), [coin]);
   assert.deepEqual(parseCoins([{ ...coin, rank: null, change24h: 'up' }]), [{ ...coin, rank: null, change24h: null }]);
   assert.equal(parseCoins([]), null);
   assert.deepEqual(parseMovers({ gainers: [coin], losers: 'none' }), { gainers: [coin], losers: [] });
   assert.equal(parseMovers({}), null);
+  const added = { ...coin, addedAt: '2026-12-06T12:00:00.000Z' };
+  assert.deepEqual(parseNewCoins([added, { ...coin, addedAt: 'bad' }, { symbol: 'X' }]), [
+    added,
+    { ...coin, addedAt: null },
+  ]);
+  assert.equal(parseNewCoins([]), null);
+});
+
+test('only valid RWA assets are read', () => {
+  const asset = {
+    symbol: 'XAUT',
+    name: 'Tether Gold',
+    rank: 1,
+    assetType: 'commodity',
+    usd: 2700,
+    marketCap: 1_500_000_000,
+    change24h: 1.2,
+  };
+  assert.deepEqual(parseRwa([asset, { symbol: 'BAD' }, null]), [asset]);
+  assert.deepEqual(parseRwa([{ ...asset, rank: null, assetType: '', marketCap: 'x', change24h: null }]), [
+    { ...asset, rank: null, assetType: null, marketCap: null, change24h: null },
+  ]);
+  assert.equal(parseRwa([]), null);
 });
 
 test('candles are read with two valid ones at least', () => {
@@ -167,7 +191,8 @@ test('only valid DEX tokens are read', () => {
 });
 
 test('the panels at the far end stand inside the hedge, and they and the candles are turned to the middle', () => {
-  for (const { position: [x, , z] } of FAR_BOARDS) assert.ok(z < -30 && z > -39 && Math.abs(x) < 30);
+  const half = WORLD_SIZE / 2;
+  for (const { position: [x, , z] } of FAR_BOARDS) assert.ok(z < -30 && z > -(half - 2) && Math.abs(x) < half - 4);
   for (const { position: [x, , z], yaw } of [...FAR_BOARDS, CANDLE_BOARD]) {
     // Their front (+Z) points to the middle of the world.
     assert.ok(Math.sin(yaw) * -x + Math.cos(yaw) * -z > 0.99 * Math.hypot(x, z));

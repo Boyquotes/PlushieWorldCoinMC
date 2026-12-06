@@ -18,6 +18,7 @@ export const DEFAULT_REFRESH = {
   /** The 250 best ranked coins: CEX and DEX volumes, and the categories' coins. */
   listings: HOUR_MS,
   categories: 12 * HOUR_MS,
+  rwa: HOUR_MS,
   'chart-24h': 30 * MINUTE_MS,
   'chart-7d': 3 * HOUR_MS,
   'chart-30d': 6 * HOUR_MS,
@@ -26,7 +27,7 @@ export const DEFAULT_REFRESH = {
 } as const;
 
 /** Not in the basic plan: there only if the plan's CMC_<PLAN>_REFRESH gives them a time. */
-export const PLAN_ONLY_REFRESH = ['trending', 'gainers-losers', 'candles', 'dex'] as const;
+export const PLAN_ONLY_REFRESH = ['trending', 'gainers-losers', 'most-visited', 'recently-added', 'candles', 'dex'] as const;
 
 export type Refresh = Record<keyof typeof DEFAULT_REFRESH, number> &
   Partial<Record<(typeof PLAN_ONLY_REFRESH)[number], number>>;

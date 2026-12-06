@@ -160,14 +160,42 @@ export interface CmcKeyInfo {
   usage: { current_month: { credits_used: number } };
 }
 
-/** GET /v1/cryptocurrency/trending/latest and /v1/cryptocurrency/trending/gainers-losers, for each coin */
+/** GET /v1/cryptocurrency/trending/latest, /trending/gainers-losers, /trending/most-visited, and /listings/new, for each coin */
 export interface CmcTrendingCoin {
   id: number;
   name: string;
   symbol: string;
   cmc_rank: number | null;
+  date_added?: string;
   quote: { USD?: { price: number | null; percent_change_24h: number | null } };
 }
+
+/** GET /v5/real-world-assets/assets/list, for each tokenized real-world asset. */
+export interface CmcRwaQuote {
+  symbol?: string;
+  convert_symbol?: string;
+  price?: number | null;
+  market_cap?: number | null;
+  tokenized_market_cap?: number | null;
+  volume_24h?: number | null;
+  percent_change_24h?: number | null;
+}
+
+export interface CmcRwaAsset {
+  rwa_id?: number;
+  id?: number;
+  name: string;
+  symbol: string;
+  asset_type?: string | null;
+  rwa_rank?: number | null;
+  rank?: number | null;
+  quote?: { USD?: CmcRwaQuote } | CmcRwaQuote[];
+  quotes?: CmcRwaQuote[];
+}
+
+export type CmcRwaListResponse =
+  | CmcRwaAsset[]
+  | { rwa_assets?: CmcRwaAsset[]; assets?: CmcRwaAsset[]; list?: CmcRwaAsset[] };
 
 /**
  * GET /v5/cryptocurrency/ohlcv/historical, for each candle, the oldest first: open, high, low, close, volume, market cap,
