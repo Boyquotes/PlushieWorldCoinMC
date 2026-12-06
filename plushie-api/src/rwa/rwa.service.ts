@@ -19,6 +19,7 @@ export interface RwaAsset {
   assetType: string | null;
   usd: number;
   marketCap: number | null;
+  volume24h: number | null;
   /** Percent over 24 hours; null if not known. */
   change24h: number | null;
 }
@@ -47,10 +48,11 @@ export class RwaService {
 export function toRwaAssets(assets: readonly CmcRwaAsset[]): RwaAsset[] {
   return assets.flatMap((asset) => {
     const quote = usdQuoteOf(asset);
-    const usd = quote?.price;
+    const usd = quote?.average_tokenized_price ?? quote?.price ?? asset.average_tokenized_price;
     if (typeof usd !== 'number' || !Number.isFinite(usd)) return [];
     const rank = asset.rwa_rank ?? asset.rank ?? null;
-    const marketCap = quote?.market_cap ?? quote?.tokenized_market_cap ?? null;
+    const marketCap = quote?.tokenized_market_cap ?? quote?.market_cap ?? asset.tokenized_market_cap ?? null;
+    const volume24h = quote?.tokenized_volume_24h ?? quote?.volume_24h ?? asset.tokenized_volume_24h ?? null;
     const change24h = quote?.percent_change_24h ?? null;
     return [
       {
@@ -60,6 +62,7 @@ export function toRwaAssets(assets: readonly CmcRwaAsset[]): RwaAsset[] {
         assetType: typeof asset.asset_type === 'string' && asset.asset_type.trim() ? asset.asset_type.trim() : null,
         usd,
         marketCap: typeof marketCap === 'number' && Number.isFinite(marketCap) ? marketCap : null,
+        volume24h: typeof volume24h === 'number' && Number.isFinite(volume24h) ? volume24h : null,
         change24h: typeof change24h === 'number' && Number.isFinite(change24h) ? change24h : null,
       },
     ];

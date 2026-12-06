@@ -8,6 +8,7 @@ export interface RwaAsset {
   assetType: string | null;
   usd: number;
   marketCap: number | null;
+  volume24h: number | null;
   change24h: number | null;
 }
 
@@ -26,7 +27,7 @@ export function parseRwa(value: unknown): RwaAsset[] | null {
 }
 
 function parseAsset(value: unknown): RwaAsset | null {
-  const { symbol, name, rank, assetType, usd, marketCap, change24h } = (value ?? {}) as Partial<RwaAsset>;
+  const { symbol, name, rank, assetType, usd, marketCap, volume24h, change24h } = (value ?? {}) as Partial<RwaAsset>;
   if (typeof symbol !== 'string' || typeof name !== 'string' || !Number.isFinite(usd)) return null;
   return {
     symbol,
@@ -35,6 +36,7 @@ function parseAsset(value: unknown): RwaAsset | null {
     assetType: typeof assetType === 'string' && assetType.trim() ? assetType.trim() : null,
     usd: usd!,
     marketCap: Number.isFinite(marketCap) ? marketCap! : null,
+    volume24h: Number.isFinite(volume24h) ? volume24h! : null,
     change24h: Number.isFinite(change24h) ? change24h! : null,
   };
 }

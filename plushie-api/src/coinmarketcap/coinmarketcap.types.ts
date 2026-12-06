@@ -174,9 +174,11 @@ export interface CmcTrendingCoin {
 export interface CmcRwaQuote {
   symbol?: string;
   convert_symbol?: string;
+  average_tokenized_price?: number | null;
   price?: number | null;
-  market_cap?: number | null;
   tokenized_market_cap?: number | null;
+  market_cap?: number | null;
+  tokenized_volume_24h?: number | null;
   volume_24h?: number | null;
   percent_change_24h?: number | null;
 }
@@ -189,6 +191,9 @@ export interface CmcRwaAsset {
   asset_type?: string | null;
   rwa_rank?: number | null;
   rank?: number | null;
+  average_tokenized_price?: number | null;
+  tokenized_market_cap?: number | null;
+  tokenized_volume_24h?: number | null;
   quote?: { USD?: CmcRwaQuote } | CmcRwaQuote[];
   quotes?: CmcRwaQuote[];
 }

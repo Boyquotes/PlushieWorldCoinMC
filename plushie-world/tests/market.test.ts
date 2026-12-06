@@ -162,17 +162,18 @@ test('only valid trending coins, gainers, losers, and recently added coins are r
 
 test('only valid RWA assets are read', () => {
   const asset = {
-    symbol: 'XAUT',
-    name: 'Tether Gold',
+    symbol: 'GOLD',
+    name: 'Gold',
     rank: 1,
     assetType: 'commodity',
-    usd: 2700,
-    marketCap: 1_500_000_000,
-    change24h: 1.2,
+    usd: 3760.73,
+    marketCap: 4_604_214_604,
+    volume24h: 240_639_157,
+    change24h: null,
   };
   assert.deepEqual(parseRwa([asset, { symbol: 'BAD' }, null]), [asset]);
-  assert.deepEqual(parseRwa([{ ...asset, rank: null, assetType: '', marketCap: 'x', change24h: null }]), [
-    { ...asset, rank: null, assetType: null, marketCap: null, change24h: null },
+  assert.deepEqual(parseRwa([{ ...asset, rank: null, assetType: '', marketCap: 'x', volume24h: undefined, change24h: 1.2 }]), [
+    { ...asset, rank: null, assetType: null, marketCap: null, volume24h: null, change24h: 1.2 },
   ]);
   assert.equal(parseRwa([]), null);
 });

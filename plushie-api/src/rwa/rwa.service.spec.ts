@@ -4,51 +4,60 @@ import type { CoinMarketCapClient } from '../coinmarketcap/coinmarketcap.client.
 import { DEFAULT_REFRESH, type Config } from '../config/config.js';
 import { RwaService, toRwaAssets } from './rwa.service.js';
 
-test('RWA assets are read from either quote object or quotes array, keeping only those with a price', () => {
+test('RWA assets are read from live v5 quotes (average_tokenized_price) or legacy quote objects, keeping only those with a price', () => {
   const parsed = toRwaAssets([
     {
       rwa_id: 1,
-      symbol: 'XAUT',
-      name: 'Tether Gold',
+      symbol: 'GOLD',
+      name: 'Gold',
       rwa_rank: 1,
       asset_type: 'commodity',
-      quote: { USD: { price: 2700.5, market_cap: 1_500_000_000, percent_change_24h: 1.25 } },
+      quotes: [
+        {
+          symbol: 'USD',
+          average_tokenized_price: 3760.73,
+          tokenized_market_cap: 4_604_214_604,
+          tokenized_volume_24h: 240_639_157,
+        },
+      ],
     },
     {
       rwa_id: 2,
-      symbol: 'OUSG',
-      name: 'Ondo Short-Term US Gov',
-      rank: 2,
-      asset_type: 'government_security',
-      quotes: [{ convert_symbol: 'USD', price: 108.2, tokenized_market_cap: 700_000_000, percent_change_24h: 0.02 }],
+      symbol: 'XAUT',
+      name: 'Tether Gold',
+      rwa_rank: 2,
+      asset_type: 'commodity',
+      quote: { USD: { price: 2700.5, market_cap: 1_500_000_000, volume_24h: 50_000_000, percent_change_24h: 1.25 } },
     },
     {
       rwa_id: 3,
       symbol: 'NOPRICE',
       name: 'Missing Price',
       rwa_rank: 3,
-      quote: { USD: { price: null } },
+      quotes: [{ symbol: 'USD', average_tokenized_price: null }],
     },
   ]);
 
   assert.deepEqual(parsed, [
     {
+      symbol: 'GOLD',
+      name: 'Gold',
+      rank: 1,
+      assetType: 'commodity',
+      usd: 3760.73,
+      marketCap: 4_604_214_604,
+      volume24h: 240_639_157,
+      change24h: null,
+    },
+    {
       symbol: 'XAUT',
       name: 'Tether Gold',
-      rank: 1,
+      rank: 2,
       assetType: 'commodity',
       usd: 2700.5,
       marketCap: 1_500_000_000,
+      volume24h: 50_000_000,
       change24h: 1.25,
-    },
-    {
-      symbol: 'OUSG',
-      name: 'Ondo Short-Term US Gov',
-      rank: 2,
-      assetType: 'government_security',
-      usd: 108.2,
-      marketCap: 700_000_000,
-      change24h: 0.02,
     },
   ]);
 });
