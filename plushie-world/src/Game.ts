@@ -281,6 +281,7 @@ export class Game {
 
     this.confetti = new Confetti(this.scene);
     this.coinField = new CoinField(this.scene);
+    this.coinField.loadLogos();
     this.hunt = new CoinHunt(this.coinField, {
       onTaken: (coin) => this.sounds.coin(volumeAt(coinCenter(coin).distanceTo(this.player.feet))),
       onDropTaken: (position) =>
