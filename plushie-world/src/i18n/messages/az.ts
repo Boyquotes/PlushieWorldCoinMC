@@ -103,6 +103,7 @@ export default {
   pressHere: 'Bura basın',
   typeName: 'Ad və ya simvol yazın',
   notFound: 'Bu adda kripto yoxdur',
+  searchPaused: 'Az kredit qalıb: gələn aya qədər yalnız qutuların kriptoları',
   close: 'Bağla',
   removeBox: 'Qutunu götür',
   keyboard: 'Klaviatura',

@@ -103,6 +103,7 @@ export default {
   pressHere: 'دلته کېکاږئ',
   typeName: 'نوم یا نښه ولیکئ',
   notFound: 'په دې نوم کریپټو نشته',
+  searchPaused: 'لږ کریډیټ پاتې دی: تر راتلونکې میاشتې یوازې د بکسونو کریپټو',
   close: 'بندول',
   removeBox: 'بکس لرې کړئ',
   keyboard: 'کیبورډ',

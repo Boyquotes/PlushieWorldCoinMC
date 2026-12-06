@@ -1,5 +1,6 @@
 import { language } from '../i18n/language.ts';
 import { findCoins, type CoinSummary } from '../market/coins.ts';
+import { followReserve } from '../market/credits.ts';
 import { loadPreference, savePreference } from '../preferences.ts';
 import { PRICE_BOXES } from '../world/layout.ts';
 import { layoutById, type KeyboardLayout } from './layouts.ts';
@@ -29,10 +30,13 @@ export class KioskSearch {
 
   private readonly onResults: () => void;
   private timer = 0;
+  /** Few credits are left this month: only the boxes of the world can be found. */
+  private inReserve = false;
 
   constructor(onResults: () => void) {
     this.onResults = onResults;
     this.clear();
+    followReserve((inReserve) => (this.inReserve = inReserve));
   }
 
   /** Back to nothing typed: the boxes of the world. */
@@ -59,12 +63,14 @@ export class KioskSearch {
 
   /** What to say when there is nothing to choose. */
   get message(): string {
-    return this.isSearching ? language.messages.loading : language.messages.notFound;
+    const { messages } = language;
+    return this.isSearching ? messages.loading : this.inReserve ? messages.searchPaused : messages.notFound;
   }
 
   private async search() {
     const { text } = this;
-    const found = await findCoins(text);
+    // plushie-api would refuse the others.
+    const found = this.inReserve ? null : await findCoins(text);
     // Something else was typed meanwhile.
     if (text !== this.text) return;
     this.isSearching = false;

@@ -103,6 +103,7 @@ export default {
   pressHere: 'Hier drücken',
   typeName: 'Name oder Symbol eingeben',
   notFound: 'Keine Krypto mit diesem Namen',
+  searchPaused: 'Wenige Credits übrig: nur die Kryptos der Boxen bis zum nächsten Monat',
   close: 'Schließen',
   removeBox: 'Box entfernen',
   keyboard: 'Tastatur',

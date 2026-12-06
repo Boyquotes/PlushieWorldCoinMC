@@ -10,7 +10,8 @@ export class StatusController {
   async getStatus() {
     // Else it would say that nothing was spent, just after a start.
     await this.coinMarketCap.syncUsage();
-    const { plan, requestsLeftThisMinute, creditsLeftThisMonth, creditsResetAt } = this.coinMarketCap.budget;
-    return { plan, requestsLeftThisMinute, creditsLeftThisMonth, creditsResetAt };
+    const { plan, requestsLeftThisMinute, creditsLeftThisMonth, creditsResetAt, inReserve } = this.coinMarketCap.budget;
+    // In its reserve, other coins cannot be searched for.
+    return { plan, requestsLeftThisMinute, creditsLeftThisMonth, creditsResetAt, inReserve };
   }
 }

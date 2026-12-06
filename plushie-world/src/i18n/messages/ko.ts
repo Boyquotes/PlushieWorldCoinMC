@@ -103,6 +103,7 @@ export default {
   pressHere: '여기를 누르세요',
   typeName: '이름이나 기호 입력',
   notFound: '이 이름의 암호화폐 없음',
+  searchPaused: '크레딧이 얼마 남지 않음: 다음 달까지 상자의 암호화폐만',
   close: '닫기',
   removeBox: '상자 치우기',
   keyboard: '키보드',

@@ -103,6 +103,7 @@ export default {
   pressHere: 'Pịa ebe a',
   typeName: 'Dee aha ma ọ bụ akara',
   notFound: 'Enweghị kripto nwere aha a',
+  searchPaused: 'Kredit fọdụrụ ntakịrị: naanị crypto nke igbe ruo ọnwa ọzọ',
   close: 'Mechie',
   removeBox: 'Wepụ igbe',
   keyboard: 'Ahụigodo',

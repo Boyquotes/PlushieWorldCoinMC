@@ -120,6 +120,8 @@ export interface Messages {
   pressHere: string;
   typeName: string;
   notFound: string;
+  /** At the kiosk, once the month's last tenth of credits is reached. */
+  searchPaused: string;
   close: string;
   removeBox: string;
   keyboard: string;

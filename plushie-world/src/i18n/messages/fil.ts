@@ -103,6 +103,7 @@ export default {
   pressHere: 'Pindutin dito',
   typeName: 'Mag-type ng pangalan o simbolo',
   notFound: 'Walang crypto na ganito ang pangalan',
+  searchPaused: 'Kaunti na lang ang credit: mga crypto lang ng mga kahon hanggang sa susunod na buwan',
   close: 'Isara',
   removeBox: 'Alisin ang kahon',
   keyboard: 'Keyboard',

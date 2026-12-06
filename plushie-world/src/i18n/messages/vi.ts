@@ -103,6 +103,7 @@ export default {
   pressHere: 'Nhấn vào đây',
   typeName: 'Nhập tên hoặc ký hiệu',
   notFound: 'Không có tiền mã hóa tên này',
+  searchPaused: 'Còn ít tín dụng: chỉ có tiền mã hóa của các hộp đến tháng sau',
   close: 'Đóng',
   removeBox: 'Bỏ hộp',
   keyboard: 'Bàn phím',

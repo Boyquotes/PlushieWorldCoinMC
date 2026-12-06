@@ -103,6 +103,7 @@ export default {
   pressHere: 'Naciśnij tutaj',
   typeName: 'Wpisz nazwę lub symbol',
   notFound: 'Brak krypto o tej nazwie',
+  searchPaused: 'Zostało mało kredytów: tylko kryptowaluty z pudełek do przyszłego miesiąca',
   close: 'Zamknij',
   removeBox: 'Usuń skrzynkę',
   keyboard: 'Klawiatura',

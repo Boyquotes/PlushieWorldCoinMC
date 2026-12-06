@@ -103,6 +103,7 @@ export default {
   pressHere: '按这里',
   typeName: '输入名称或代号',
   notFound: '没有这个名称的加密货币',
+  searchPaused: '剩余额度不多：下个月前只有盒子里的加密货币',
   close: '关闭',
   removeBox: '移除方块',
   keyboard: '键盘',

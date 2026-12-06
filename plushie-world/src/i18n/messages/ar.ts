@@ -103,6 +103,7 @@ export default {
   pressHere: 'اضغط هنا',
   typeName: 'اكتب اسمًا أو رمزًا',
   notFound: 'لا توجد عملة بهذا الاسم',
+  searchPaused: 'بقي القليل من الأرصدة: عملات الصناديق فقط حتى الشهر القادم',
   close: 'إغلاق',
   removeBox: 'إزالة الصندوق',
   keyboard: 'لوحة المفاتيح',

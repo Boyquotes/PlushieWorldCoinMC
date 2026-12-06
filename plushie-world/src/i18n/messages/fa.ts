@@ -103,6 +103,7 @@ export default {
   pressHere: 'اینجا بزنید',
   typeName: 'نام یا نماد را بنویسید',
   notFound: 'رمزارزی با این نام نیست',
+  searchPaused: 'اعتبار کمی مانده: تا ماه بعد فقط رمزارزهای جعبه‌ها',
   close: 'بستن',
   removeBox: 'برداشتن جعبه',
   keyboard: 'صفحه‌کلید',

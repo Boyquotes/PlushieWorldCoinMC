@@ -103,6 +103,7 @@ export default {
   pressHere: 'અહીં દબાવો',
   typeName: 'નામ કે ચિહ્ન લખો',
   notFound: 'આ નામનો ક્રિપ્ટો નથી',
+  searchPaused: 'ઓછી ક્રેડિટ બાકી: આવતા મહિના સુધી ફક્ત બોક્સની ક્રિપ્ટો',
   close: 'બંધ કરો',
   removeBox: 'બૉક્સ હટાવો',
   keyboard: 'કીબોર્ડ',

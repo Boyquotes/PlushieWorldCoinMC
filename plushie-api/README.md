@@ -36,7 +36,7 @@ npm run dev          # http://127.0.0.1:3090
 | `GET /gainers-losers` | The 10 coins that rose the most over 24 hours, and the 10 that fell the most, among the 500 best ranked (Startup and above) |
 | `GET /candles` | Bitcoin's last 48 hourly candles, and its price of now (Startup and above) |
 | `GET /dex` | The 10 DEX tokens trending, and the 10 that rose the most over 24 hours (Startup and above) |
-| `GET /status`     | The plan in use, what is left of it, and when its credits start again |
+| `GET /status`     | The plan in use, what is left of it, when its credits start again, and whether searching stopped (`inReserve`) |
 
 Any coin of the list is also known by its CoinMarketCap id: `/prices/24478`. Searching is free: the list is read once a day.
 
@@ -124,7 +124,12 @@ left out keeps the basic plan's time; the four lists of the plans above basic ar
 
 With Startup's times and BTC and ETH streamed, a month of play without a pause costs about 405,000 of its 450,000 credits,
 if all 10 charts are looked at all the time and 500 coins are searched for each day: `CMC_STARTUP_SEARCHED_COINS_PER_DAY` at
-2,000 could add up to 93,000 more. The API never goes past the plan's limits: past them, figures stay as they were.
+2,000 could add up to 93,000 more.
+
+When only a tenth of the month's credits is left (by what this API spent, and other programs with the same key, as
+`/v1/key/info` says each hour), searching stops: `/coins` finds only the boxes' coins, any other is refused (429), and
+`/status` says `inReserve`. The boxes, the panels, and the coins already searched for that day go on. The API never goes
+past the plan's limits.
 
 Another plan (`growth`, for example) only needs its variables. The API never goes past the limits. Once an hour it
 reads the key's real usage (free), so what other programs spend with the same key counts too, and it warns if the key's

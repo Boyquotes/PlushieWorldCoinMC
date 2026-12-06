@@ -103,6 +103,7 @@ export default {
   pressHere: 'ここを押す',
   typeName: '名前か記号を入力',
   notFound: 'この名前の暗号資産はありません',
+  searchPaused: 'クレジット残りわずか：来月まではボックスの暗号資産のみ',
   close: '閉じる',
   removeBox: '箱を消す',
   keyboard: 'キーボード',

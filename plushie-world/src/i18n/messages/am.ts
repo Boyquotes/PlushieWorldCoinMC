@@ -103,6 +103,7 @@ export default {
   pressHere: 'እዚህ ይጫኑ',
   typeName: 'ስም ወይም ምልክት ይጻፉ',
   notFound: 'በዚህ ስም ክሪፕቶ የለም',
+  searchPaused: 'ጥቂት ክሬዲቶች ቀርተዋል፦ እስከሚቀጥለው ወር የሳጥኖቹ ክሪፕቶዎች ብቻ',
   close: 'ዝጋ',
   removeBox: 'ሳጥኑን አስወግድ',
   keyboard: 'ቁልፍ ሰሌዳ',

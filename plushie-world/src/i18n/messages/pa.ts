@@ -103,6 +103,7 @@ export default {
   pressHere: 'ਇੱਥੇ ਦਬਾਓ',
   typeName: 'ਨਾਮ ਜਾਂ ਚਿੰਨ੍ਹ ਲਿਖੋ',
   notFound: 'ਇਸ ਨਾਮ ਦਾ ਕੋਈ ਕ੍ਰਿਪਟੋ ਨਹੀਂ',
+  searchPaused: 'ਥੋੜ੍ਹੇ ਕ੍ਰੈਡਿਟ ਬਾਕੀ: ਅਗਲੇ ਮਹੀਨੇ ਤੱਕ ਸਿਰਫ਼ ਡੱਬਿਆਂ ਦੀਆਂ ਕ੍ਰਿਪਟੋ',
   close: 'ਬੰਦ ਕਰੋ',
   removeBox: 'ਡੱਬਾ ਹਟਾਓ',
   keyboard: 'ਕੀਬੋਰਡ',

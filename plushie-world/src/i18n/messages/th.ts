@@ -103,6 +103,7 @@ export default {
   pressHere: 'กดที่นี่',
   typeName: 'พิมพ์ชื่อหรือสัญลักษณ์',
   notFound: 'ไม่มีคริปโตชื่อนี้',
+  searchPaused: 'เครดิตเหลือน้อย: มีแค่คริปโตในกล่องจนถึงเดือนหน้า',
   close: 'ปิด',
   removeBox: 'เอากล่องออก',
   keyboard: 'คีย์บอร์ด',

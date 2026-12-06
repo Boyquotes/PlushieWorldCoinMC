@@ -20,7 +20,7 @@ export class CoinsService {
   private dayStart = -Infinity;
 
   constructor(
-    coinMarketCap: CoinMarketCapClient,
+    private readonly coinMarketCap: CoinMarketCapClient,
     @Inject(CONFIG) private readonly config: Config
   ) {
     this.list = new KeptValue('Coin list', LIST_MAX_AGE_MS, async () => {
@@ -29,8 +29,12 @@ export class CoinsService {
     });
   }
 
+  /** Only the boxes' coins once the plan is in its reserve: the others could not be asked for. */
   async find(text: string): Promise<CoinSummary[]> {
-    return (await this.getList()).find(text.slice(0, MAX_TEXT_LENGTH), MAX_RESULTS);
+    const list = await this.getList();
+    const words = text.slice(0, MAX_TEXT_LENGTH);
+    if (!this.coinMarketCap.budget.inReserve) return list.find(words, MAX_RESULTS);
+    return list.find(words, Infinity).filter(({ id }) => COIN_IDS.includes(id)).slice(0, MAX_RESULTS);
   }
 
   /** The CoinMarketCap id of a coin: one of the game's boxes by its symbol, or any coin by its id. */
@@ -51,6 +55,9 @@ export class CoinsService {
       this.searched.clear();
     }
     if (this.searched.has(id)) return;
+    if (this.coinMarketCap.budget.inReserve) {
+      throw new HttpException('Few credits are left this month: other coins come back when they start again.', HttpStatus.TOO_MANY_REQUESTS);
+    }
     if (this.searched.size >= this.config.plan.searchedCoinsPerDay) {
       throw new HttpException('No other coin can be asked for today.', HttpStatus.TOO_MANY_REQUESTS);
     }

@@ -103,6 +103,7 @@ export default {
   pressHere: 'Shu yerni bosing',
   typeName: 'Nom yoki belgi yozing',
   notFound: 'Bunday nomli kripto yo‘q',
+  searchPaused: 'Kreditlar kam qoldi: keyingi oygacha faqat qutilardagi kriptolar',
   close: 'Yopish',
   removeBox: 'Qutini olib tashlash',
   keyboard: 'Klaviatura',

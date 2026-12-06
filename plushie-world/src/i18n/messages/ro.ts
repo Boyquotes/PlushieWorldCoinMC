@@ -103,6 +103,7 @@ export default {
   pressHere: 'Apasă aici',
   typeName: 'Scrie un nume sau un simbol',
   notFound: 'Nicio cripto cu acest nume',
+  searchPaused: 'Au rămas puține credite: doar criptomonedele din cutii până luna viitoare',
   close: 'Închide',
   removeBox: 'Scoate cutia',
   keyboard: 'Tastatură',

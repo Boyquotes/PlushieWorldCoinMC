@@ -103,6 +103,7 @@ export default {
   pressHere: 'Danna nan',
   typeName: 'Rubuta suna ko alama',
   notFound: 'Babu kirifto mai wannan suna',
+  searchPaused: 'Kiredit kaɗan ya rage: kirifto na akwatuna kaɗai har zuwa wata mai zuwa',
   close: 'Rufe',
   removeBox: 'Cire akwati',
   keyboard: 'Madannai',

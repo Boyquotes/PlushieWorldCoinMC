@@ -103,6 +103,7 @@ export default {
   pressHere: 'Bonyeza hapa',
   typeName: 'Andika jina au alama',
   notFound: 'Hakuna kripto yenye jina hili',
+  searchPaused: 'Krediti chache zimebaki: sarafu za kripto za masanduku tu hadi mwezi ujao',
   close: 'Funga',
   removeBox: 'Ondoa sanduku',
   keyboard: 'Kibodi',

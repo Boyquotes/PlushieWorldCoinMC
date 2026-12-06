@@ -16,6 +16,19 @@ export function followCredits(onCredits: (credits: Credits) => void) {
   followApi('/status', parseCredits, onCredits, POLL_MS);
 }
 
+/**
+ * Calls `onReserve` with whether the plan is in its month's last tenth of credits, then each time it is asked again: in it,
+ * no other crypto than the boxes' can be searched for.
+ */
+export function followReserve(onReserve: (inReserve: boolean) => void) {
+  followApi('/status', parseReserve, onReserve, POLL_MS);
+}
+
+export function parseReserve(value: unknown): boolean | null {
+  const inReserve = (value as { inReserve?: unknown } | null)?.inReserve;
+  return typeof inReserve === 'boolean' ? inReserve : null;
+}
+
 /** The credits in a status received, or null if it is not a valid one. */
 export function parseCredits(value: unknown): Credits | null {
   const status = value as { creditsLeftThisMonth?: unknown; creditsResetAt?: unknown; plan?: { creditsPerMonth?: unknown } } | null;

@@ -31,7 +31,8 @@ export const BLOCKS: readonly Block[] = [
   { position: [26, 1.3, -14], size: [4, 0.4, 10], color: SAND, tilt: Math.asin(0.3) },
   { position: [26, 1.48, -22], size: [8, 2.96, 6.5], color: BLUE },
   // Lone blocks.
-  { position: [0, 1, -25], size: [6, 2, 2], color: YELLOW },
+  // Out of the way to the panels at the far end.
+  { position: [-24, 1, -8], size: [2, 2, 6], color: YELLOW },
   { position: [-20, 0.75, 12], size: [3, 1.5, 3], color: BLUE },
   { position: [20, 0.75, 14], size: [3, 1.5, 3], color: CORAL },
 ];
@@ -109,19 +110,48 @@ const CHART_SIZE: Vector3Tuple = [5.2, 3.4, 0.25];
 const CHART_BOTTOM = 3.4;
 const CHART_POLE_WIDTH = 0.35;
 const CHART_POLE_GAP = 2.8;
+/**
+ * Charts that share the way between two boxes: side by side above it, in line with the backs of the boxes, above their
+ * logos even seen from the circle, on poles against the boxes' back corners, so that the way stays open.
+ */
+const SHARED_CHART_BOTTOM = 6.8;
+const SHARED_CHART_GAP = 0.1;
+const SHARED_POLE_GAP = 0.05;
 
-/** Across the box from the rank's pole: one walks under it to the links. */
-export function chartBoardOf({ position: [x, , z], size, linksFacing, color }: PriceBoxBlock): Record<'board' | 'pole', Block> {
-  const chartX = x + linksFacing * (size[0] / 2 + CHART_POLE_GAP);
+/**
+ * Across the box from the rank's pole: one walks under it to the links. Two boxes across the way from each other at the
+ * back would have their charts in the same place, one through the other: those stand side by side, higher.
+ */
+export function chartBoardOf(block: PriceBoxBlock): Record<'board' | 'pole', Block> {
+  const beside = chartBeside(block);
+  const other = PRICE_BOXES.find((box) => box.id !== block.id && chartsMeet(beside, chartBeside(box)));
+  const { color, size, position: [x, , z] } = block;
+  let [boardX, poleX, chartZ, bottom] = [beside[0], beside[0], z, CHART_BOTTOM];
+  if (other) {
+    const middle = (x + other.position[0]) / 2;
+    const side = Math.sign(x - middle);
+    boardX = middle + side * (CHART_SIZE[0] / 2 + SHARED_CHART_GAP);
+    poleX = x - side * (size[0] / 2 + CHART_POLE_WIDTH / 2 + SHARED_POLE_GAP);
+    chartZ = z + Math.sign(z) * (size[2] / 2);
+    bottom = SHARED_CHART_BOTTOM;
+  }
   return {
-    board: { position: [chartX, CHART_BOTTOM + CHART_SIZE[1] / 2, z], size: CHART_SIZE, color },
-    pole: {
-      position: [chartX, CHART_BOTTOM / 2, z],
-      size: [CHART_POLE_WIDTH, CHART_BOTTOM, CHART_POLE_WIDTH],
-      color,
-    },
+    board: { position: [boardX, bottom + CHART_SIZE[1] / 2, chartZ], size: CHART_SIZE, color },
+    pole: { position: [poleX, bottom / 2, chartZ], size: [CHART_POLE_WIDTH, bottom, CHART_POLE_WIDTH], color },
   };
 }
+
+/** Its place on the side of the links, (x, z). */
+function chartBeside({ position: [x, , z], size, linksFacing }: PriceBoxBlock): [number, number] {
+  return [x + linksFacing * (size[0] / 2 + CHART_POLE_GAP), z];
+}
+
+/** Charts face ±Z: they meet if they are in about the same plane, closer than their width. */
+function chartsMeet([x1, z1]: [number, number], [x2, z2]: [number, number]): boolean {
+  return Math.abs(z1 - z2) < 1 && Math.abs(x1 - x2) < CHART_SIZE[0];
+}
+
+
 
 /** Of all the boxes, though not all have a chart: coins are the same for all players. */
 export const CHART_POLES: readonly Block[] = PRICE_BOXES.map((block) => chartBoardOf(block).pole);
@@ -179,10 +209,25 @@ function farPlace(x: number): PanelPlace {
 }
 
 /** From the left to the right, seen from the circle. */
-export const CANDLE_BOARD = farPlace(-22.5);
-export const TRENDING_BOARD = farPlace(-7.5);
-export const MOVERS_BOARD = farPlace(7.5);
-export const DEX_BOARD = farPlace(22.5);
+export const TRENDING_BOARD = farPlace(-15);
+export const MOVERS_BOARD = farPlace(0);
+export const DEX_BOARD = farPlace(15);
+export const FAR_BOARDS: readonly PanelPlace[] = [TRENDING_BOARD, MOVERS_BOARD, DEX_BOARD];
+
+/**
+ * Bitcoin's candles: beside its box, on the side of its rank (its chart is on the other), a little beyond the boxes, turned
+ * to the middle; seen from there, under the next box's chart. Angles from straight ahead of the start, to the left.
+ */
+const CANDLE_SIZE: Vector3Tuple = [6, 4, 0.25];
+const CANDLE_RADIUS = 19.5;
+const CANDLE_ANGLE = (51 * Math.PI) / 180;
+const candleX = -CANDLE_RADIUS * Math.sin(CANDLE_ANGLE);
+const candleZ = CANDLE_RADIUS * Math.cos(CANDLE_ANGLE);
+export const CANDLE_BOARD: PanelPlace = {
+  position: [candleX, CANDLE_SIZE[1] / 2, candleZ],
+  size: CANDLE_SIZE,
+  yaw: Math.atan2(-candleX, -candleZ),
+};
 
 /** All those where coins to take could be. */
 export const MARKET_PANELS: readonly PanelPlace[] = [
@@ -192,9 +237,7 @@ export const MARKET_PANELS: readonly PanelPlace[] = [
   CEX_DEX_BOARD,
   CATEGORY_BOARD,
   CANDLE_BOARD,
-  TRENDING_BOARD,
-  MOVERS_BOARD,
-  DEX_BOARD,
+  ...FAR_BOARDS,
 ];
 
 /** The panel that says what the sky and the ground show: on the left when players start, turned to them, beside the way to the gate. */
@@ -214,7 +257,7 @@ export const KIOSK: Block = { position: [0, 1.15, 8.5], size: [1.8, 2.3, 0.8], c
 export const COINS: readonly Vector3Tuple[] = [
   // Around the price boxes.
   [0, 0, 14],
-  [5, 0, -19],
+  [9, 0, -20],
   [0, 0, -20],
   // Up the steps, up the ramp, and on the platform.
   [-26, 1, -14],
@@ -242,7 +285,7 @@ export const COINS: readonly Vector3Tuple[] = [
 /** Each tree's place (x, z) and size. */
 export const TREES: readonly { x: number; z: number; scale: number }[] = [
   // Between the panels at the far end, and beside them.
-  { x: -15, z: -37, scale: 1.3 },
+  { x: -7.5, z: -37.5, scale: 1.3 },
   { x: -30, z: -6, scale: 1 },
   { x: -27, z: 24, scale: 1.2 },
   { x: -31, z: 17, scale: 0.9 },
@@ -250,6 +293,6 @@ export const TREES: readonly { x: number; z: number; scale: number }[] = [
   { x: 29, z: 25, scale: 1.3 },
   { x: 32, z: 2, scale: 1 },
   { x: 31, z: -30, scale: 1.2 },
-  { x: 15, z: -37, scale: 1 },
-  { x: 0, z: -37, scale: 1.1 },
+  { x: 7.5, z: -37.5, scale: 1 },
+  { x: -31, z: -30, scale: 1.1 },
 ];

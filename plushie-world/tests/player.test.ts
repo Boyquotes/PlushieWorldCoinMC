@@ -142,8 +142,8 @@ test('the camera sees the world through other players', async () => {
   physics.step(STEP);
   const eye = new THREE.Vector3(0, 1, 12);
   assertNear(physics.raycast(eye, NORTH, 50)?.distance ?? 0, 0, 5);
-  // The yellow block's near side.
-  assertNear(physics.raycastWorld(eye, NORTH, 50)?.distance ?? 0, 12 + 24, 0.1);
+  // The hedge at the far end, inside.
+  assertNear(physics.raycastWorld(eye, NORTH, 60)?.distance ?? 0, 12 + 39, 0.1);
 });
 
 test('is in the air while jumping, and counts jumps', async () => {

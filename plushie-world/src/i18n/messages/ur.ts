@@ -103,6 +103,7 @@ export default {
   pressHere: 'یہاں دبائیں',
   typeName: 'نام یا علامت لکھیں',
   notFound: 'اس نام کا کوئی کرپٹو نہیں',
+  searchPaused: 'کم کریڈٹ باقی ہیں: اگلے مہینے تک صرف ڈبوں کی کرپٹو',
   close: 'بند کریں',
   removeBox: 'باکس ہٹائیں',
   keyboard: 'کی بورڈ',

@@ -103,6 +103,7 @@ export default {
   pressHere: 'Tẹ ibí',
   typeName: 'Tẹ orúkọ tàbí àmì',
   notFound: 'Kò sí kírípítò pẹ̀lú orúkọ yìí',
+  searchPaused: 'Kírẹ́dìtì díẹ̀ ló kù: kìkì crypto inú àwọn àpótí títí di oṣù tó ń bọ̀',
   close: 'Pa á dé',
   removeBox: 'Yọ àpótí',
   keyboard: 'Bọ́tìnnì',

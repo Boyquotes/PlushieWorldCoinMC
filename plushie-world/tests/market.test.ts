@@ -18,7 +18,7 @@ import { parseLinks } from '../src/market/links.ts';
 import { parsePrice } from '../src/market/prices.ts';
 import { parseCoins, parseMovers } from '../src/market/trending.ts';
 import { parseMarketChange, weatherOf } from '../src/market/weather.ts';
-import { MARKET_PANELS, PRICE_BOXES } from '../src/world/layout.ts';
+import { CANDLE_BOARD, FAR_BOARDS, PRICE_BOXES, chartBoardOf } from '../src/world/layout.ts';
 
 // English.
 language.choose(LANGUAGES[0]);
@@ -166,11 +166,17 @@ test('only valid DEX tokens are read', () => {
   assert.equal(parseDexLists({ trending: [], gainers: 'none' }), null);
 });
 
-test('the panels at the far end stand inside the hedge, turned to the middle', () => {
-  const far = MARKET_PANELS.slice(-4);
-  for (const { position: [x, , z], yaw } of far) {
-    assert.ok(z < -30 && z > -39 && Math.abs(x) < 30);
+test('the panels at the far end stand inside the hedge, and they and the candles are turned to the middle', () => {
+  for (const { position: [x, , z] } of FAR_BOARDS) assert.ok(z < -30 && z > -39 && Math.abs(x) < 30);
+  for (const { position: [x, , z], yaw } of [...FAR_BOARDS, CANDLE_BOARD]) {
     // Their front (+Z) points to the middle of the world.
     assert.ok(Math.sin(yaw) * -x + Math.cos(yaw) * -z > 0.99 * Math.hypot(x, z));
   }
+});
+
+test('no two charts stand in the same place', () => {
+  const boards = PRICE_BOXES.map((block) => chartBoardOf(block).board.position);
+  boards.forEach(([x1, , z1], i) =>
+    boards.slice(i + 1).forEach(([x2, , z2]) => assert.ok(Math.abs(z1 - z2) >= 1 || Math.abs(x1 - x2) >= 5.2))
+  );
 });

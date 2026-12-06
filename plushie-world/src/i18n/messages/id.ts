@@ -103,6 +103,7 @@ export default {
   pressHere: 'Tekan di sini',
   typeName: 'Ketik nama atau simbol',
   notFound: 'Tidak ada kripto bernama ini',
+  searchPaused: 'Kredit tinggal sedikit: hanya kripto di kotak sampai bulan depan',
   close: 'Tutup',
   removeBox: 'Hapus kotak',
   keyboard: 'Papan ketik',

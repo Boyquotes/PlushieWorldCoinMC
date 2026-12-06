@@ -103,6 +103,7 @@ export default {
   pressHere: 'Pencet kene',
   typeName: 'Ketik jeneng utawa simbol',
   notFound: 'Ora ana kripto jeneng iki',
+  searchPaused: 'Kredit kari sithik: mung kripto ing kothak nganti sasi ngarep',
   close: 'Tutup',
   removeBox: 'Buwang kothak',
   keyboard: 'Papan ketik',

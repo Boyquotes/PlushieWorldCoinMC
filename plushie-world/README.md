@@ -67,10 +67,16 @@ and the part of CEXs and DEXs in what is traded. plushie-api's README says where
 Beyond the circle, a panel has categories (AI, memes, DeFi, and others): pressing one shows its 10 best ranked cryptos, only
 to the player who pressed it. Their names are CoinMarketCap's, in English.
 
-At the far end of the world, along the hedge, four panels need a CoinMarketCap plan above basic (Startup or more): Bitcoin's
-candles, hour by hour over two days, with the one still open following the price; the 10 cryptos most searched for on
-CoinMarketCap; the 10 that rose the most over 24 hours and the 10 that fell the most; and two DEX lists, the tokens trending
-and those that rose the most. With the basic plan, they say there is nothing to show.
+Four panels need a CoinMarketCap plan above basic (Startup or more); with the basic plan, they say there is nothing to show.
+Beside the BTC box, on the side of its rank: Bitcoin's candles, hour by hour over two days, with the one still open following
+the price. At the far end of the world, along the hedge: the 10 cryptos most searched for on CoinMarketCap; the 10 that rose
+the most over 24 hours and the 10 that fell the most; and two DEX lists, the tokens trending and those that rose the most.
+
+The LINK and HYPE boxes face each other across the way at the back: their charts are side by side above it, higher than the
+others, so that neither stands in the other.
+
+When only a tenth of the month's CoinMarketCap credits is left, the kiosk finds only the boxes' cryptos, and says why, until
+the credits start again.
 
 The prices of the boxes are asked for every 5 seconds: those plushie-api streams (BTC and ETH with Startup) change that often,
 the others every 15 seconds.

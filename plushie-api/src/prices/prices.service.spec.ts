@@ -181,6 +181,14 @@ test('a coin nobody asks for any more is no longer renewed', async () => {
   assert.ok(!cmc.asked.at(-1)?.searchParams.get('id')?.includes('5001'));
 });
 
+test("in the month's last tenth of credits, other coins are no longer searched for, and the boxes keep their price", async () => {
+  // 13,500 of the 15,000 credits spent, by this API or other programs.
+  cmc.creditsUsed = 13_500;
+  const service = createService();
+  assert.equal((await service.getPrice('BTC')).symbol, 'BTC');
+  await assert.rejects(service.getPrice('5001'), { status: 429 });
+});
+
 test('coins that do not exist cost nothing, those without a price only once, and others have a limit each day', async () => {
   const service = createService();
   await assert.rejects(service.getPrice('777777'), { status: 404 });

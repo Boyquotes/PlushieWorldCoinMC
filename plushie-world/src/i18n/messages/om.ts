@@ -103,6 +103,7 @@ export default {
   pressHere: 'As tuqi',
   typeName: 'Maqaa yookaan mallattoo barreessi',
   notFound: 'Kiriiptoon maqaa kanaa hin jiru',
+  searchPaused: 'Kireediitiin muraasni hafe: hanga ji’a dhufutti kiriptoo saanduqaalee qofa',
   close: 'Cufi',
   removeBox: 'Saanduqa kaasi',
   keyboard: 'Kiiboordii',

@@ -103,6 +103,7 @@ export default {
   pressHere: 'Pressione aqui',
   typeName: 'Digite um nome ou símbolo',
   notFound: 'Nenhuma cripto com este nome',
+  searchPaused: 'Restam poucos créditos: só as criptos das caixas até o próximo mês',
   close: 'Fechar',
   removeBox: 'Remover a caixa',
   keyboard: 'Teclado',

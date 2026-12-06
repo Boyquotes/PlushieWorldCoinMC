@@ -103,6 +103,7 @@ export default {
   pressHere: 'Buraya basın',
   typeName: 'Ad veya sembol yazın',
   notFound: 'Bu adda kripto yok',
+  searchPaused: 'Az kredi kaldı: gelecek aya kadar yalnızca kutuların kriptoları',
   close: 'Kapat',
   removeBox: 'Kutuyu kaldır',
   keyboard: 'Klavye',

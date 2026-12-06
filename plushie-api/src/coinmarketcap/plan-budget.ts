@@ -1,6 +1,11 @@
 import type { Plan } from '../config/config.js';
 
 const MINUTE_MS = 60_000;
+/**
+ * The last part of the month's credits, kept for the boxes and the panels: below it, no other coin can be searched for
+ * until the credits start again.
+ */
+export const RESERVE_SHARE = 0.1;
 
 /** The plan has nothing left for now. */
 export class BudgetExceededError extends Error {}
@@ -23,6 +28,11 @@ export class PlanBudget {
   /** Whole: a streamed price costs a part of one. */
   get creditsLeftThisMonth(): number {
     return Math.max(0, Math.floor(this.plan.creditsPerMonth - this.creditsUsed));
+  }
+
+  /** Only this month's last tenth of the credits is left. */
+  get inReserve(): boolean {
+    return this.creditsLeftThisMonth <= this.plan.creditsPerMonth * RESERVE_SHARE;
   }
 
   /** Takes one request from this minute's, or throws. */
