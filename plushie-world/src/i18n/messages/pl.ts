@@ -37,6 +37,7 @@ export default {
   lookHint: 'Kliknij, aby rozglądać się myszą',
   soundOn: 'Dźwięk wł.',
   soundOff: 'Dźwięk wył.',
+  flashlight: 'Latarka',
   fullScreen: 'Pełny ekran',
   leaveFullScreen: 'Wyjdź z pełnego ekranu',
   findCrypto: 'Znajdź krypto',

@@ -37,6 +37,7 @@ export default {
   lookHint: 'برای نگاه کردن با ماوس کلیک کنید',
   soundOn: 'صدا روشن',
   soundOff: 'صدا خاموش',
+  flashlight: 'چراغ قوه',
   fullScreen: 'تمام‌صفحه',
   leaveFullScreen: 'خروج از تمام‌صفحه',
   findCrypto: 'یافتن رمزارز',

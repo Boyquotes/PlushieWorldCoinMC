@@ -37,6 +37,7 @@ export default {
   lookHint: 'Haz clic para mirar con el ratón',
   soundOn: 'Sonido activado',
   soundOff: 'Sonido desactivado',
+  flashlight: 'Linterna',
   fullScreen: 'Pantalla completa',
   leaveFullScreen: 'Salir de pantalla completa',
   findCrypto: 'Buscar una cripto',

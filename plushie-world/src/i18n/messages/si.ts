@@ -37,6 +37,7 @@ export default {
   lookHint: 'මූසිකයෙන් බැලීමට ක්ලික් කරන්න',
   soundOn: 'හඬ ක්‍රියාත්මකයි',
   soundOff: 'හඬ නිහඬයි',
+  flashlight: 'විදුලි පන්දම',
   fullScreen: 'පූර්ණ තිරය',
   leaveFullScreen: 'පූර්ණ තිරයෙන් ඉවත් වන්න',
   findCrypto: 'ක්‍රිප්ටෝ සොයන්න',

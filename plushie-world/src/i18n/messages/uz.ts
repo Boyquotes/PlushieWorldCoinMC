@@ -37,6 +37,7 @@ export default {
   lookHint: 'Sichqoncha bilan qarash uchun bosing',
   soundOn: 'Ovoz yoqilgan',
   soundOff: 'Ovoz o‘chirilgan',
+  flashlight: 'Fonar',
   fullScreen: 'To‘liq ekran',
   leaveFullScreen: 'To‘liq ekrandan chiqish',
   findCrypto: 'Kripto topish',

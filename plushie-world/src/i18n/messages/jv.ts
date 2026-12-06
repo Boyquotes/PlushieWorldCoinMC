@@ -37,6 +37,7 @@ export default {
   lookHint: 'Klik kanggo ndeleng nganggo tetikus',
   soundOn: 'Swara urip',
   soundOff: 'Swara mati',
+  flashlight: 'Senter',
   fullScreen: 'Layar kebak',
   leaveFullScreen: 'Metu saka layar kebak',
   findCrypto: 'Golek kripto',

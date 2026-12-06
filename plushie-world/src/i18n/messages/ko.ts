@@ -37,6 +37,7 @@ export default {
   lookHint: '클릭하면 마우스로 둘러볼 수 있습니다',
   soundOn: '소리 켜짐',
   soundOff: '소리 꺼짐',
+  flashlight: '손전등',
   fullScreen: '전체 화면',
   leaveFullScreen: '전체 화면 나가기',
   findCrypto: '암호화폐 찾기',

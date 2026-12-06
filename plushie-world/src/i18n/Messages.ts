@@ -42,6 +42,7 @@ export interface Messages {
   lookHint: string;
   soundOn: string;
   soundOff: string;
+  flashlight: string;
   fullScreen: string;
   leaveFullScreen: string;
 

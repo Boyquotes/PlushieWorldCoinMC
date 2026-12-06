@@ -37,6 +37,7 @@ export default {
   lookHint: 'Fareyle bakmak için tıklayın',
   soundOn: 'Ses açık',
   soundOff: 'Ses kapalı',
+  flashlight: 'El feneri',
   fullScreen: 'Tam ekran',
   leaveFullScreen: 'Tam ekrandan çık',
   findCrypto: 'Kripto bul',

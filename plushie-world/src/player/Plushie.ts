@@ -3,6 +3,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { clone as cloneSkinned } from 'three/addons/utils/SkeletonUtils.js';
 import { volumeAt, type Sounds } from '../audio/Sounds.ts';
 import { addEyes, Blinking } from './eyes.ts';
+import { addHeadlamp, Headlamp } from './headlamp.ts';
 import { addHornHalos, HornHalos, HornLight } from './hornHalo.ts';
 import type { Gait } from './gait.ts';
 import { PLAYER_HEIGHT } from './PlayerController.ts';
@@ -44,7 +45,9 @@ export async function loadPlushieModel(): Promise<PlushieModel> {
   });
   const height = new THREE.Box3().setFromObject(scene).getSize(new THREE.Vector3()).y;
   scene.scale.setScalar(PLAYER_HEIGHT / height);
-  addEyes(scene, boneOf(scene));
+  const faceBone = boneOf(scene);
+  addEyes(scene, faceBone);
+  addHeadlamp(scene, faceBone);
   const hornLight = new HornLight();
   addHornHalos(scene, hornLight);
   return { scene, animations, hornLight };
@@ -62,6 +65,7 @@ export class Plushie {
   readonly object = new THREE.Group();
   private readonly sounds: Sounds;
   private readonly blinking: Blinking;
+  private readonly headlamp: Headlamp;
   private readonly hornHalos: HornHalos;
   private readonly mixer: THREE.AnimationMixer;
   private readonly animations: THREE.AnimationClip[];
@@ -77,6 +81,7 @@ export class Plushie {
     const body = cloneSkinned(model.scene);
     this.object.add(body);
     this.blinking = new Blinking(body);
+    this.headlamp = new Headlamp(body);
     this.hornHalos = new HornHalos(body, model.hornLight);
     this.mixer = new THREE.AnimationMixer(body);
     this.actionOf('idle').play();
@@ -105,6 +110,17 @@ export class Plushie {
     if (atOnce) this.object.rotation.y = yaw;
   }
 
+  /** Shows the headlamp on the plushie's head at night, and lights or dims its lens. */
+  setHeadlamp(shown: boolean, lit: boolean) {
+    this.headlamp.setState(shown, lit);
+  }
+
+  /** Live world position of the headlamp lens, after updating the plushie's transforms. */
+  headlampOrigin(target: THREE.Vector3): THREE.Vector3 | undefined {
+    this.object.updateMatrixWorld(true);
+    return this.headlamp.emitterPosition(target) ?? undefined;
+  }
+
   /** `listener`: where the sounds are heard from. */
   update(deltaTime: number, listener: THREE.Vector3) {
     const turn = shortestTurn(this.object.rotation.y, this.targetYaw);
@@ -116,6 +132,7 @@ export class Plushie {
   }
 
   dispose() {
+    this.headlamp.dispose();
     this.mixer.stopAllAction();
     this.object.removeFromParent();
     this.object.traverse((object) => {

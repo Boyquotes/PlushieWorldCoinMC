@@ -37,6 +37,7 @@ export default {
   lookHint: 'Bofya ili kutazama kwa kipanya',
   soundOn: 'Sauti imewashwa',
   soundOff: 'Sauti imezimwa',
+  flashlight: 'Tochi',
   fullScreen: 'Skrini nzima',
   leaveFullScreen: 'Ondoka skrini nzima',
   findCrypto: 'Tafuta kripto',

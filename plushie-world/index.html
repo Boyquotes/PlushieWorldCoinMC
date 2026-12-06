@@ -20,12 +20,22 @@
         <button id="hud-copy" type="button" hidden></button>
         <button id="hud-vr" type="button" hidden></button>
         <button id="hud-fullscreen" type="button" hidden></button>
+        <button id="hud-flashlight" type="button" hidden></button>
         <button id="hud-sound" type="button"></button>
         <button id="hud-pause" type="button"></button>
       </div>
-      <div id="hud-me">
-        <span class="hud-tag"><span id="hud-name"></span><span class="hud-coin"></span><span id="hud-mine"></span></span>
-        <span class="hud-tag"><span id="hud-left-label"></span><span class="hud-coin"></span><span id="hud-left" dir="ltr"></span></span>
+      <div id="hud-right">
+        <div id="hud-me">
+          <span class="hud-tag"><span id="hud-name"></span><span class="hud-coin"></span><span id="hud-mine"></span></span>
+          <span class="hud-tag"><span id="hud-left-label"></span><span class="hud-coin"></span><span id="hud-left" dir="ltr"></span></span>
+        </div>
+        <div id="hud-players" hidden>
+          <div class="hud-players-head">
+            <span id="hud-players-count"></span>
+            <span id="hud-players-page" dir="ltr" hidden></span>
+          </div>
+          <ol id="hud-players-list"></ol>
+        </div>
       </div>
       <div id="hud-announcement" role="status" hidden></div>
       <div id="hud-debug" dir="ltr">

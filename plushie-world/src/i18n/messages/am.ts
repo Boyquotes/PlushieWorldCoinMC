@@ -37,6 +37,7 @@ export default {
   lookHint: 'በመዳፊት ለማየት ጠቅ ያድርጉ',
   soundOn: 'ድምፅ በርቷል',
   soundOff: 'ድምፅ ጠፍቷል',
+  flashlight: 'የእጅ ባትሪ',
   fullScreen: 'ሙሉ ስክሪን',
   leaveFullScreen: 'ከሙሉ ስክሪን ውጣ',
   findCrypto: 'ክሪፕቶ ፈልግ',

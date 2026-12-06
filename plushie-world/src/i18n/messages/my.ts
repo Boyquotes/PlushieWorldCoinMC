@@ -37,6 +37,7 @@ export default {
   lookHint: 'မောက်စ်ဖြင့် ကြည့်ရန် နှိပ်ပါ',
   soundOn: 'အသံဖွင့်',
   soundOff: 'အသံပိတ်',
+  flashlight: 'ဓာတ်မီး',
   fullScreen: 'မျက်နှာပြင်အပြည့်',
   leaveFullScreen: 'မျက်နှာပြင်အပြည့်မှ ထွက်',
   findCrypto: 'ခရစ်ပတိုရှာ',

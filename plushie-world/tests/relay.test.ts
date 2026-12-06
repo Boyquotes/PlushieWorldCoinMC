@@ -9,7 +9,7 @@ import { NetworkManager, type NetworkEvents } from '../src/network/NetworkManage
 import { parsePose, type Pose } from '../src/network/pose.ts';
 
 const server = createServer();
-const relay = createRelay({ maxPeersPerRoom: 3, newRoundMs: 50 });
+const relay = createRelay({ maxPeersPerRoom: 3, newRoundMs: 50, arrivalDrops: false, bots: false });
 let url = '';
 
 before(async () => {

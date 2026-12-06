@@ -37,6 +37,7 @@ export default {
   lookHint: 'Pịa iji òké lelee anya',
   soundOn: 'Ụda dị',
   soundOff: 'Ụda adịghị',
+  flashlight: 'Ọkụ aka',
   fullScreen: 'Ihuenyo zuru ezu',
   leaveFullScreen: 'Pụọ n’ihuenyo zuru ezu',
   findCrypto: 'Chọta kripto',

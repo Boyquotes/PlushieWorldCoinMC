@@ -37,6 +37,7 @@ export default {
   lookHint: 'คลิกเพื่อมองรอบด้วยเมาส์',
   soundOn: 'เสียงเปิด',
   soundOff: 'เสียงปิด',
+  flashlight: 'ไฟฉาย',
   fullScreen: 'เต็มจอ',
   leaveFullScreen: 'ออกจากเต็มจอ',
   findCrypto: 'ค้นหาคริปโต',

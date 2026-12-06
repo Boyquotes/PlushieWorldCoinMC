@@ -37,6 +37,7 @@ export default {
   lookHint: 'ମାଉସରେ ଦେଖିବା ପାଇଁ କ୍ଲିକ୍ କରନ୍ତୁ',
   soundOn: 'ଶବ୍ଦ ଚାଲୁ',
   soundOff: 'ଶବ୍ଦ ବନ୍ଦ',
+  flashlight: 'ଟର୍ଚ୍ଚ',
   fullScreen: 'ପୂର୍ଣ୍ଣ ସ୍କ୍ରିନ୍',
   leaveFullScreen: 'ପୂର୍ଣ୍ଣ ସ୍କ୍ରିନ୍ ଛାଡ଼ନ୍ତୁ',
   findCrypto: 'କ୍ରିପ୍ଟୋ ଖୋଜନ୍ତୁ',

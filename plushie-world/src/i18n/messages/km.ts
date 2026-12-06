@@ -37,6 +37,7 @@ export default {
   lookHint: 'ចុចដើម្បីមើលដោយម៉ៅស៍',
   soundOn: 'បើកសំឡេង',
   soundOff: 'បិទសំឡេង',
+  flashlight: 'ពិល',
   fullScreen: 'ពេញអេក្រង់',
   leaveFullScreen: 'ចេញពីពេញអេក្រង់',
   findCrypto: 'ស្វែងរកគ្រីបតូ',

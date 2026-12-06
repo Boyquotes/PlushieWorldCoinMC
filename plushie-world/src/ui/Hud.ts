@@ -3,6 +3,7 @@ import { language } from '../i18n/language.ts';
 import { copyText } from './clipboard.ts';
 import { byId } from './dom.ts';
 import { bindHudButton, labelHudButton } from './hudButton.ts';
+import { PlayerList, type PlayerEntry } from './PlayerList.ts';
 
 const COPY_KEY = 'c';
 /** How long the copy button says whether it worked. */
@@ -29,6 +30,7 @@ export class Hud {
   private readonly announcement = byId('hud-announcement');
   private readonly hint = byId('hud-hint');
   private readonly crosshair = byId('hud-crosshair');
+  private readonly playerList = new PlayerList();
   private roomCode = '';
   private copyNoticeTimer = 0;
 
@@ -68,6 +70,10 @@ export class Hud {
 
   setName(name: string) {
     this.name.textContent = name;
+  }
+
+  setPlayers(players: readonly PlayerEntry[]) {
+    this.playerList.setPlayers(players);
   }
 
   setCoins(mine: number, left: number, total: number) {

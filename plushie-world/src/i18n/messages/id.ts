@@ -37,6 +37,7 @@ export default {
   lookHint: 'Klik untuk melihat dengan tetikus',
   soundOn: 'Suara nyala',
   soundOff: 'Suara mati',
+  flashlight: 'Senter',
   fullScreen: 'Layar penuh',
   leaveFullScreen: 'Keluar layar penuh',
   findCrypto: 'Cari kripto',

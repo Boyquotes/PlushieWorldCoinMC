@@ -10,14 +10,18 @@ export interface Pose {
   gait: Gait;
   /** How many times they jumped: one more is heard as a jump. */
   jumps: number;
+  /** False only if the player turned their flashlight off at night. */
+  flashlight?: boolean;
 }
 
 /** A pose received from another player, or null if it is not a valid one. */
 export function parsePose(value: unknown): Pose | null {
   if (!value || typeof value !== 'object') return null;
-  const { x, y, z, yaw, gait, jumps } = value as Pose;
+  const { x, y, z, yaw, gait, jumps, flashlight } = value as Pose;
   if (![x, y, z, yaw, jumps].every(Number.isFinite) || !GAITS.includes(gait)) return null;
-  return { x, y, z, yaw, gait, jumps };
+  const parsed: Pose = { x, y, z, yaw, gait, jumps };
+  if (typeof flashlight === 'boolean') parsed.flashlight = flashlight;
+  return parsed;
 }
 
 /** To the centimeter (and centiradian): a third of the bytes of the full number. */

@@ -37,6 +37,7 @@ export default {
   lookHint: 'माउसले हेर्न क्लिक गर्नुहोस्',
   soundOn: 'आवाज खुला',
   soundOff: 'आवाज बन्द',
+  flashlight: 'टर्च',
   fullScreen: 'पूरा स्क्रिन',
   leaveFullScreen: 'पूरा स्क्रिन छोड्नुहोस्',
   findCrypto: 'क्रिप्टो खोज्नुहोस्',

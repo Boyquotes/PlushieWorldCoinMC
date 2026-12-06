@@ -29,6 +29,7 @@ To let other devices on your network join: `../open-lan.sh`. The game's server a
 | Esc                              | Pause menu: day or night, sound, picture, controls |
 | C                                | Copy room code |
 | M                                | Sound on or off |
+| F                                | Flashlight on or off (at night) |
 | P                                | Full screen |
 
 Take the coins (21, or from 1 to 100 as chosen in the menu by who starts the game): whoever has the most when none is left wins, and a new round starts 15 seconds later. A player who
@@ -42,7 +43,7 @@ On a phone or a tablet, the left stick moves (pushed to its edge: runs), the rig
 looks around too, two zoom, and a tap opens links and the kiosk. `../start.sh --lan` lets them play.
 
 Debug, ticked at first in the menu, shows the frames per second, alone or in a room (each player chooses for themselves). It also puts 2 coins
-in the menu, which can still be changed, and adds the CoinMarketCap credits left this month, when they start again, and a Fly button (F): Space goes up, E down, and Shift is faster.
+in the menu, which can still be changed, and adds the CoinMarketCap credits left this month, when they start again, and a Fly button (G): Space goes up, E down, and Shift is faster.
 
 The sky follows the whole crypto market's change over 24 hours, as CoinMarketCap gives it: below 0 %, gray with gray
 clouds; from 0 to 1.5 %, blue with white clouds; above 1.5 %, a clear sky and its sun. To see one of them, add

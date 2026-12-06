@@ -37,6 +37,7 @@ export default {
   lookHint: 'クリックするとマウスで見回せます',
   soundOn: 'サウンド オン',
   soundOff: 'サウンド オフ',
+  flashlight: '懐中電灯',
   fullScreen: '全画面',
   leaveFullScreen: '全画面を終了',
   findCrypto: '暗号資産を探す',

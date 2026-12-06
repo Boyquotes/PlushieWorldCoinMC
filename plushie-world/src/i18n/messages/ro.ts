@@ -37,6 +37,7 @@ export default {
   lookHint: 'Clic pentru a privi cu mouse-ul',
   soundOn: 'Sunet pornit',
   soundOff: 'Sunet oprit',
+  flashlight: 'Lanternă',
   fullScreen: 'Ecran complet',
   leaveFullScreen: 'Ieși din ecran complet',
   findCrypto: 'Găsește o cripto',

@@ -37,6 +37,7 @@ export default {
   lookHint: 'Клацніть, щоб оглядатися мишею',
   soundOn: 'Звук увімкнено',
   soundOff: 'Звук вимкнено',
+  flashlight: 'Ліхтарик',
   fullScreen: 'Повний екран',
   leaveFullScreen: 'Вийти з повного екрана',
   findCrypto: 'Знайти криптовалюту',

@@ -37,6 +37,7 @@ export default {
   lookHint: 'د موږک سره د کتلو لپاره کلیک وکړئ',
   soundOn: 'غږ چالان',
   soundOff: 'غږ بند',
+  flashlight: 'لاسي څراغ',
   fullScreen: 'بشپړ سکرین',
   leaveFullScreen: 'له بشپړ سکرین وتل',
   findCrypto: 'کریپټو ومومئ',

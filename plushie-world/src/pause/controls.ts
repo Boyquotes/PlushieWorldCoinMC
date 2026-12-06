@@ -32,9 +32,10 @@ export function keyboardControls(m: Messages): Control[] {
     ['Enter', m.findCrypto],
     ['C', m.copyCode],
     ['M', `${m.soundOn} / ${m.soundOff}`],
+    ['F', m.flashlight],
     ['P', m.fullScreen],
     ['V', m.playVr],
-    ['F', `Debug: ${m.fly} (${m.space} ▲, E ▼)`],
+    ['G', `Debug: ${m.fly} (${m.space} ▲, E ▼)`],
     ['Esc', m.menu],
   ];
 }
@@ -48,6 +49,7 @@ export function touchControls(m: Messages): Control[] {
     [m.twoFingers, m.zoom],
     [m.tap, m.openLink],
     ['▲ ▼', `Debug: ${m.fly}`],
+    ['🔦', m.flashlight],
     ['⛶', m.fullScreen],
     ['☰', m.menu],
   ];

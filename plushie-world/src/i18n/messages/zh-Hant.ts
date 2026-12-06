@@ -37,6 +37,7 @@ export default {
   lookHint: '點擊後用滑鼠環視',
   soundOn: '聲音：開',
   soundOff: '聲音：關',
+  flashlight: '手電筒',
   fullScreen: '全螢幕',
   leaveFullScreen: '離開全螢幕',
   findCrypto: '尋找加密貨幣',

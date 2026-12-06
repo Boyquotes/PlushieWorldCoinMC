@@ -37,6 +37,7 @@ export default {
   lookHint: 'انقر للنظر حولك بالفأرة',
   soundOn: 'الصوت مفعّل',
   soundOff: 'الصوت متوقف',
+  flashlight: 'مصباح يدوي',
   fullScreen: 'ملء الشاشة',
   leaveFullScreen: 'الخروج من ملء الشاشة',
   findCrypto: 'ابحث عن عملة مشفرة',

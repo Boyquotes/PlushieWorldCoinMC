@@ -37,6 +37,7 @@ export default {
   lookHint: 'Mag-click para tumingin gamit ang mouse',
   soundOn: 'May tunog',
   soundOff: 'Walang tunog',
+  flashlight: 'Flashlight',
   fullScreen: 'Buong screen',
   leaveFullScreen: 'Umalis sa buong screen',
   findCrypto: 'Maghanap ng crypto',

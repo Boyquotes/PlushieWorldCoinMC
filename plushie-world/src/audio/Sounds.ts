@@ -87,6 +87,22 @@ export class Sounds {
     this.tone({ kind: 'coins', from: 1319, to: 1319, start: 0.08, length: 0.35, volume: 0.22 * volume, type: 'triangle' });
   }
 
+  /** A cheerful cascading sparkle when arrival coins rain from the sky. */
+  coinShower(volume = 1) {
+    const notes = [1046.5, 1318.5, 1568, 2093];
+    notes.forEach((freq, index) => {
+      this.tone({
+        kind: 'coins',
+        from: freq,
+        to: freq,
+        start: index * 0.065,
+        length: 0.24,
+        volume: 0.13 * volume,
+        type: 'triangle',
+      });
+    });
+  }
+
   /** A little tune, for the end of the round. */
   victory() {
     const play = (notes: readonly Note[], volume: number, type: OscillatorType) => {

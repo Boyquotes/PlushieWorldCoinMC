@@ -37,6 +37,7 @@ export default {
   lookHint: 'Tẹ láti fi eku wò yíká',
   soundOn: 'Ohùn wà',
   soundOff: 'Ohùn kò sí',
+  flashlight: 'Fìtílà ọwọ́',
   fullScreen: 'Ojú ìbòjú kíkún',
   leaveFullScreen: 'Kúrò ní ojú ìbòjú kíkún',
   findCrypto: 'Wá kírípítò',

@@ -37,6 +37,7 @@ export default {
   lookHint: 'Nhấp để nhìn quanh bằng chuột',
   soundOn: 'Bật tiếng',
   soundOff: 'Tắt tiếng',
+  flashlight: 'Đèn pin',
   fullScreen: 'Toàn màn hình',
   leaveFullScreen: 'Thoát toàn màn hình',
   findCrypto: 'Tìm tiền mã hóa',

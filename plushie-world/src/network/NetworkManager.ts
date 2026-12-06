@@ -1,3 +1,4 @@
+import { parseDroppedCoin, type DroppedCoin } from '../../shared/CoinDrops.ts';
 import { DEFAULT_COIN_COUNT } from '../../shared/CoinRound.ts';
 import {
   RELAY_PATH,
@@ -18,6 +19,8 @@ export interface NetworkEvents {
   onPeerLeft(peerId: string): void;
   onPose(peerId: string, pose: Pose): void;
   onCoinTaken(coin: number, peerId: string): void;
+  onCoinsDropped?(coins: readonly DroppedCoin[]): void;
+  onDropTaken?(id: number, peerId: string): void;
   onNewRound(): void;
   onBox(coinId: number | null): void;
   onConnectionLost(): void;
@@ -51,6 +54,9 @@ export class NetworkManager {
   /** How many coins the room plays with, those already taken then, and their owners. */
   coinCount = DEFAULT_COIN_COUNT;
   coins: readonly [coin: number, peerId: string][] = [];
+  /** Falling arrival coins present when entering the room, and those already collected. */
+  drops: readonly DroppedCoin[] = [];
+  takenDrops: readonly [id: number, peerId: string][] = [];
   /** The coin whose box was in the circle then. */
   box: number | null = null;
   /** The code the other players join with. */
@@ -86,6 +92,11 @@ export class NetworkManager {
     this.request({ op: 'take-coin', coin });
   }
 
+  /** Claims a falling arrival coin (`onDropTaken`): the first to ask gets it. */
+  takeDrop(id: number) {
+    this.request({ op: 'take-drop', id });
+  }
+
   /** The box to have in the circle, for all (`onBox`); null: none. */
   chooseBox(coinId: number | null) {
     this.request({ op: 'choose-box', coinId });
@@ -106,6 +117,8 @@ export class NetworkManager {
     this.coinCount = reply.coinCount;
     this.others = reply.op === 'joined' ? reply.others : [];
     this.coins = reply.op === 'joined' ? reply.coins : [];
+    this.drops = reply.drops;
+    this.takenDrops = reply.op === 'joined' ? reply.takenDrops : [];
     this.box = reply.op === 'joined' ? reply.box : null;
   }
 
@@ -155,6 +168,14 @@ export class NetworkManager {
         break;
       case 'coin-taken':
         this.events?.onCoinTaken(reply.coin, reply.peerId);
+        break;
+      case 'coins-dropped': {
+        const coins = reply.coins.map(parseDroppedCoin).filter((coin): coin is DroppedCoin => coin !== null);
+        if (coins.length > 0) this.events?.onCoinsDropped?.(coins);
+        break;
+      }
+      case 'drop-taken':
+        this.events?.onDropTaken?.(reply.id, reply.peerId);
         break;
       case 'new-round':
         this.events?.onNewRound();

@@ -37,6 +37,7 @@ export default {
   lookHint: 'Hantuutaan ilaaluuf tuqi',
   soundOn: 'Sagaleen jira',
   soundOff: 'Sagaleen hin jiru',
+  flashlight: 'Ifaa harkaa',
   fullScreen: 'Iskiriinii guutuu',
   leaveFullScreen: 'Iskiriinii guutuu keessaa ba’i',
   findCrypto: 'Kiriiptoo barbaadi',

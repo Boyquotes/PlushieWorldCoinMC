@@ -2,7 +2,7 @@ import { language } from '../i18n/language.ts';
 import { byId } from './dom.ts';
 import { bindHudButton, labelHudButton } from './hudButton.ts';
 
-const FLY_KEY = 'f';
+const FLY_KEY = 'g';
 
 /** Turns flying on and off, with a button or a key, during a debug game. */
 export class FlyButton {
@@ -30,8 +30,8 @@ export class FlyButton {
 
   private apply() {
     const { fly, space } = language.messages;
-    if (this.flying) labelHudButton(this.button, `${fly} ✓`, `(F) · ${space} ▲ · E ▼`);
-    else labelHudButton(this.button, fly, '(F)');
+    if (this.flying) labelHudButton(this.button, `${fly} ✓`, `(G) · ${space} ▲ · E ▼`);
+    else labelHudButton(this.button, fly, '(G)');
     this.button.setAttribute('aria-pressed', String(this.flying));
   }
 }

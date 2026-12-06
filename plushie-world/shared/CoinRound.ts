@@ -51,8 +51,8 @@ export class CoinRound {
   }
 
   /** A player left: their coins are to be taken again, unless the round is over. Returns these coins. */
-  giveBack(playerId: string): number[] {
-    if (this.isOver) return [];
+  giveBack(playerId: string, roundOver = this.isOver): number[] {
+    if (roundOver) return [];
     const coins = this.taken.filter(([, owner]) => owner === playerId).map(([coin]) => coin);
     for (const coin of coins) this.owners.delete(coin);
     return coins;

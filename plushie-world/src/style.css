@@ -187,16 +187,90 @@ body {
   white-space: nowrap;
 }
 
-/* The player's name and coins, then those left: as the name tags over the plushies. */
-#hud-me {
+/* The player's name and coins, those left, and the rotating paginated player list. */
+#hud-right {
   position: absolute;
   top: 16px;
   right: 16px;
   display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: flex-end;
+  max-width: calc(100vw - 32px);
+}
+
+#hud-me {
+  display: flex;
   flex-wrap: wrap;
   gap: 8px;
   justify-content: flex-end;
-  max-width: calc(100vw - 32px);
+}
+
+#hud-players {
+  min-width: 190px;
+  max-width: 260px;
+  padding: 8px 14px;
+  border-radius: 16px;
+  background: rgb(255 255 255 / 85%);
+  color: #16324a;
+  font-size: 14px;
+  text-align: start;
+}
+
+.hud-players-head {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 6px;
+  font-size: 12px;
+  opacity: 0.8;
+}
+
+#hud-players-list {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.hud-player {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 6px;
+  align-items: center;
+  padding: 2px 6px;
+  border-radius: 8px;
+}
+
+.hud-player.is-self {
+  background: rgb(47 127 184 / 16%);
+}
+
+.hud-player-rank {
+  min-width: 1.6em;
+  opacity: 0.7;
+  font-variant-numeric: tabular-nums;
+}
+
+.hud-player-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.hud-player-score {
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.hud-player-score .hud-coin {
+  width: 12px;
+  height: 12px;
+  margin-inline-start: 0;
 }
 
 .hud-tag {
@@ -237,6 +311,10 @@ body {
   white-space: nowrap;
   pointer-events: auto;
   cursor: pointer;
+}
+
+#hud-flashlight[aria-pressed='false'] {
+  opacity: 0.65;
 }
 
 #hud-hint {
@@ -535,15 +613,21 @@ body {
 }
 
 /* Under the bar, which takes the whole width: on two lines on narrow screens. */
-.touch #hud-me {
+.touch #hud-right {
   top: calc(100px + env(safe-area-inset-top));
   right: calc(8px + env(safe-area-inset-right));
 }
 
 @media (min-width: 700px) {
-  .touch #hud-me {
+  .touch #hud-right {
     top: calc(56px + env(safe-area-inset-top));
   }
+}
+
+.touch #hud-players {
+  min-width: 150px;
+  padding: 6px 10px;
+  font-size: 12px;
 }
 
 .touch .hud-tag {
@@ -927,9 +1011,14 @@ body.night {
   color: #e3eef5;
 }
 
-.night .hud-tag {
+.night .hud-tag,
+.night #hud-players {
   background: rgb(16 38 58 / 85%);
   color: #e3eef5;
+}
+
+.night .hud-player.is-self {
+  background: rgb(47 127 184 / 35%);
 }
 
 .night :is(#hud-status, #hud-hint) {

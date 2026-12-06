@@ -1,4 +1,6 @@
 import * as THREE from 'three';
+import { BOT_NAMES, BotAgent, type BotCoinTarget } from '../shared/BotAgent.ts';
+import { BotSchedule } from '../shared/BotSchedule.ts';
 import { DEFAULT_COIN_COUNT } from '../shared/CoinRound.ts';
 import type { RoomPlayer } from '../shared/protocol.ts';
 import { Sounds, volumeAt } from './audio/Sounds.ts';
@@ -29,6 +31,7 @@ import { followWeather } from './market/weather.ts';
 import type { NetworkManager } from './network/NetworkManager.ts';
 import { PoseSender } from './network/PoseSender.ts';
 import { PhysicsSystem } from './physics/PhysicsSystem.ts';
+import { Flashlight } from './player/Flashlight.ts';
 import { OrbitCamera } from './player/OrbitCamera.ts';
 import { PlayerController } from './player/PlayerController.ts';
 import { Plushie, loadPlushieModel, type PlushieModel } from './player/Plushie.ts';
@@ -36,6 +39,7 @@ import { RemotePlayer } from './player/RemotePlayer.ts';
 import { PauseMenu } from './pause/PauseMenu.ts';
 import { Settings, type SettingValues } from './settings/Settings.ts';
 import { CreditMeter } from './ui/CreditMeter.ts';
+import { FlashlightButton } from './ui/FlashlightButton.ts';
 import { FlyButton } from './ui/FlyButton.ts';
 import { FpsMeter } from './ui/FpsMeter.ts';
 import type { Hud } from './ui/Hud.ts';
@@ -56,6 +60,7 @@ import { MostVisitedBoard } from './world/MostVisitedBoard.ts';
 import { MoversBoard } from './world/MoversBoard.ts';
 import { RecentlyAddedBoard } from './world/RecentlyAddedBoard.ts';
 import { RwaBoard } from './world/RwaBoard.ts';
+import { COIN_PLACES } from './world/coinPlaces.ts';
 import { INDICATOR_BOARDS, PRICE_BOXES, SPAWN, circleBlock } from './world/layout.ts';
 import type { Press } from './world/Pressable.ts';
 import { PressPicker } from './world/PressPicker.ts';
@@ -125,6 +130,9 @@ export class Game {
   private readonly sounds = new Sounds();
   private readonly settings = new Settings();
   private readonly sky = new Sky(this.scene);
+  private readonly flashlight = new Flashlight(this.scene);
+  private readonly headlampPos = new THREE.Vector3();
+  private readonly flashlightButton: FlashlightButton;
   private readonly pauseMenu: PauseMenu;
   private readonly coinField: CoinField;
   private readonly hunt: CoinHunt;
@@ -143,7 +151,11 @@ export class Game {
   private network: NetworkManager | null = null;
   private poseSender: PoseSender | null = null;
   private selfId = ALONE_ID;
+  private selfName = '';
   private readonly remotePlayers = new Map<string, RemotePlayer>();
+  private soloBotSchedule: BotSchedule | null = null;
+  private soloBot: BotAgent | null = null;
+  private soloBotNameIndex = Math.floor(Math.random() * BOT_NAMES.length);
 
   static async load(container: HTMLElement, hud: Hud): Promise<Game> {
     const [physics, model] = await Promise.all([PhysicsSystem.create(), loadPlushieModel()]);
@@ -239,11 +251,18 @@ export class Game {
     this.vrKiosk = new VrKiosk(this.vr.rig, kioskEvents);
     new FullscreenButton();
     const soundButton = new SoundButton(this.sounds);
+    this.flashlightButton = new FlashlightButton((lit) => {
+      this.flashlight.setLit(lit);
+      this.plushie?.setHeadlamp(this.settings.values.night, lit);
+      this.vrMenu?.refresh();
+    });
     this.vrMenu = new VrMenu(this.vr.rig, this.settings, {
       onOpen: () => this.input.disable(),
       onClose: () => this.input.enable(),
       isMuted: () => soundButton.isMuted,
       onMute: () => soundButton.toggle(),
+      isFlashlightOn: () => this.flashlightButton.isLit,
+      onFlashlight: () => this.flashlightButton.toggle(),
       onCenter: () => this.vr.center(),
       isFirstPerson: () => this.vr.firstPerson,
       onChangeView: () => this.vr.changeView(),
@@ -255,13 +274,18 @@ export class Game {
     this.player = new PlayerController(physics, spawnPoint());
     this.previousFeet.copy(this.player.feet);
     this.plushie = new Plushie(model, this.sounds);
+    this.plushie.object.position.copy(this.player.feet);
     this.plushie.face(this.player.yaw, true);
+    this.flashlight.follow(this.plushie.object, this.plushie.headlampOrigin(this.headlampPos));
     this.scene.add(this.plushie.object);
 
     this.confetti = new Confetti(this.scene);
     this.coinField = new CoinField(this.scene);
     this.hunt = new CoinHunt(this.coinField, {
       onTaken: (coin) => this.sounds.coin(volumeAt(coinCenter(coin).distanceTo(this.player.feet))),
+      onDropTaken: (position) =>
+        this.sounds.coin(position ? volumeAt(position.distanceTo(this.player.feet)) : 1),
+      onDropsAdded: () => this.sounds.coinShower(),
       onCounts: () => this.showCoins(),
       onOver: () => this.celebrate(),
       onNewRound: () => this.hud.announce(''),
@@ -281,6 +305,7 @@ export class Game {
   start(network: NetworkManager | null, { name, coinCount, debug }: GameOptions) {
     // In a room, the name may have got a number: another player had it.
     const ownName = (name && network?.self.name) || name;
+    this.selfName = ownName;
     this.sounds.enable();
     this.debug = debug;
     if (debug) {
@@ -289,14 +314,19 @@ export class Game {
     }
     this.showFps();
     this.hunt.start(network?.coinCount ?? coinCount);
-    if (network) this.connect(network);
-    else this.hunt.playAlone(ALONE_ID);
+    if (network) {
+      this.connect(network);
+    } else {
+      this.hunt.playAlone(ALONE_ID);
+      this.hunt.spawnArrivalDrops();
+      this.startSoloBotSchedule();
+    }
     this.hud.show();
     language.follow(({ messages }) => {
       this.hud.setName(ownName || messages.you);
       this.showRoom();
       this.showCoins();
-      if (this.hunt.round.isOver) this.announceWinner();
+      if (this.hunt.isOver) this.announceWinner();
     });
     this.input.enable();
     this.playing = true;
@@ -305,7 +335,10 @@ export class Game {
   private applySettings(values: Readonly<SettingValues>) {
     this.sky.setNight(values.night);
     showNight(values.night);
+    this.flashlightButton.setNight(values.night);
+    this.plushie.setHeadlamp(values.night, this.flashlightButton.isLit);
     this.sky.setShadows(values.shadows);
+    this.flashlight.setShadows(values.shadows);
     this.sky.setViewDistance(values.viewDistance);
     this.orbit.setFieldOfView(values.fieldOfView);
     this.orbit.lookSpeed = values.lookSpeed / 100;
@@ -418,6 +451,7 @@ export class Game {
   /** The player's own plushie, unseen when they see through its eyes. */
   private showSelf(shown: boolean) {
     this.plushie.object.visible = shown;
+    this.flashlight.setShowBeam(shown);
   }
 
   /** A player chose the box to have in the circle, or none: all those of the room see it. */
@@ -461,7 +495,13 @@ export class Game {
     this.selfId = network.self.peerId;
     this.poseSender = new PoseSender((pose) => network.sendPose(pose));
     for (const player of network.others) this.addRemotePlayer(player);
-    this.hunt.playInRoom(network.coins, (coin) => network.takeCoin(coin));
+    this.hunt.playInRoom(
+      network.coins,
+      network.drops,
+      network.takenDrops,
+      (coin) => network.takeCoin(coin),
+      (id) => network.takeDrop(id)
+    );
     this.showBox(network.box);
     network.setEvents({
       onPeerJoined: (player) => {
@@ -476,6 +516,8 @@ export class Game {
       },
       onPose: (peerId, pose) => this.remotePlayers.get(peerId)?.applyPose(pose, this.player.feet),
       onCoinTaken: (coin, peerId) => this.hunt.take(coin, peerId),
+      onCoinsDropped: (coins) => this.hunt.addDrops(coins),
+      onDropTaken: (id, peerId) => this.hunt.takeDrop(id, peerId),
       onNewRound: () => this.hunt.restart(),
       onBox: (coinId) => this.showBox(coinId),
       onConnectionLost: () => this.disconnect(),
@@ -490,8 +532,68 @@ export class Game {
       this.hunt.giveBack(peerId);
     }
     this.hunt.playAlone(this.selfId);
+    this.startSoloBotSchedule();
     this.connectionLost = true;
     this.showRoom();
+  }
+
+  private startSoloBotSchedule() {
+    this.soloBotSchedule?.stop();
+    this.soloBotSchedule = new BotSchedule({
+      onSpawn: () => this.spawnSoloBot(),
+      onDespawn: () => this.despawnSoloBot(),
+    });
+    this.soloBotSchedule.setRealPlayerCount(1);
+  }
+
+  private spawnSoloBot() {
+    if (this.network || this.soloBot) return;
+    let name = BOT_NAMES[this.soloBotNameIndex++ % BOT_NAMES.length];
+    if (name.toLowerCase() === this.selfName.toLowerCase()) {
+      name = BOT_NAMES[this.soloBotNameIndex++ % BOT_NAMES.length];
+    }
+    const bot = new BotAgent(`solo-bot-${this.soloBotNameIndex}`, name);
+    this.soloBot = bot;
+    this.addRemotePlayer({ peerId: bot.peerId, name: bot.name });
+    this.remotePlayers.get(bot.peerId)?.applyPose(bot.pose, this.player.feet);
+    this.hunt.spawnArrivalDrops();
+    this.showPlayers();
+  }
+
+  private despawnSoloBot() {
+    const bot = this.soloBot;
+    if (!bot) return;
+    this.soloBot = null;
+    this.removeRemotePlayer(bot.peerId);
+    this.hunt.giveBack(bot.peerId);
+    this.showPlayers();
+  }
+
+  private stepSoloBot(deltaTime: number) {
+    const bot = this.soloBot;
+    if (!bot) return;
+    const targets: BotCoinTarget[] = [];
+    for (let coin = 0; coin < this.hunt.round.coinCount; coin++) {
+      if (this.hunt.round.isTaken(coin)) continue;
+      const [x, y, z] = COIN_PLACES[coin];
+      targets.push({ kind: 'static', id: coin, x, y, z });
+    }
+    for (const drop of this.hunt.drops.uncollected) {
+      targets.push({
+        kind: 'drop',
+        id: drop.id,
+        x: drop.x,
+        y: drop.y,
+        z: drop.z,
+        airborne: this.coinField.isDropAirborne(drop.id),
+      });
+    }
+    const touched = bot.step(deltaTime, targets);
+    this.remotePlayers.get(bot.peerId)?.applyPose(bot.pose, this.player.feet);
+    for (const hit of touched) {
+      if (hit.kind === 'static') this.hunt.take(hit.id, bot.peerId);
+      else this.hunt.takeDrop(hit.id, bot.peerId);
+    }
   }
 
   private addRemotePlayer({ peerId, name }: RoomPlayer) {
@@ -506,13 +608,22 @@ export class Game {
   private showRoom() {
     if (this.network) this.hud.setRoom(this.network.roomCode, this.remotePlayers.size + 1);
     else this.hud.setAlone(this.connectionLost ? language.messages.connectionLost : language.messages.alone);
+    this.showPlayers();
   }
 
   private showCoins() {
-    const { round } = this.hunt;
-    const mine = round.countOf(this.selfId);
-    for (const [peerId, remote] of this.remotePlayers) remote.setCoins(round.countOf(peerId));
-    this.hud.setCoins(mine, round.coinsLeft, round.coinCount);
+    const mine = this.hunt.countOf(this.selfId);
+    for (const [peerId, remote] of this.remotePlayers) remote.setCoins(this.hunt.countOf(peerId));
+    this.hud.setCoins(mine, this.hunt.coinsLeft, this.hunt.totalCoins);
+    this.showPlayers();
+  }
+
+  private showPlayers() {
+    const players = [
+      { id: this.selfId, name: this.selfName || language.messages.you, coins: this.hunt.countOf(this.selfId), isSelf: true },
+      ...[...this.remotePlayers].map(([id, remote]) => ({ id, name: remote.name, coins: this.hunt.countOf(id) })),
+    ];
+    this.hud.setPlayers(players);
   }
 
   /** The last coin was taken. */
@@ -523,7 +634,7 @@ export class Game {
   }
 
   private announceWinner() {
-    this.hud.announce(announcement(this.hunt.round, this.selfId, (id) => this.remotePlayers.get(id)?.name ?? null));
+    this.hud.announce(announcement(this.hunt, this.selfId, (id) => this.remotePlayers.get(id)?.name ?? null));
   }
 
   /** `xrFrame`: in VR only. */
@@ -533,6 +644,7 @@ export class Game {
     const deltaTime = Math.min(elapsed, MAX_FRAME_TIME);
     if (this.vr.presenting) this.vr.readControllers();
     if (this.playing) this.stepPlayer(deltaTime);
+    if (this.playing) this.stepSoloBot(deltaTime);
 
     const feet = this.previousFeet.clone().lerp(this.player.feet, this.unstepped / STEP);
     this.plushie.object.position.copy(feet);
@@ -541,6 +653,7 @@ export class Game {
     this.plushie.setJumps(this.player.jumps, feet);
     this.model.hornLight.update(deltaTime);
     this.plushie.update(deltaTime, feet);
+    this.flashlight.follow(this.plushie.object, this.plushie.headlampOrigin(this.headlampPos));
     for (const remote of this.remotePlayers.values()) remote.update(deltaTime, feet);
     for (const stand of this.coinStands) stand.update(deltaTime);
     this.circleStand?.update(deltaTime);
@@ -597,7 +710,8 @@ export class Game {
 
   private sendPose(deltaTime: number) {
     const { feet, yaw, gait, jumps } = this.player;
-    this.poseSender?.update(deltaTime, { x: feet.x, y: feet.y, z: feet.z, yaw, gait, jumps });
+    const flashlight = this.flashlightButton.isEnabled;
+    this.poseSender?.update(deltaTime, { x: feet.x, y: feet.y, z: feet.z, yaw, gait, jumps, flashlight });
   }
 
   /** The keys held, turned with the view. */

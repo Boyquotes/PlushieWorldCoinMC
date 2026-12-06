@@ -1,9 +1,9 @@
-import type { CoinRound } from '../../shared/CoinRound.ts';
+import type { WinnerSource } from '../../shared/CoinDrops.ts';
 import { fill } from '../i18n/fill.ts';
 import { language } from '../i18n/language.ts';
 
 /** Who won the round. `nameOf`: a player's name, null if they left. */
-export function announcement(round: CoinRound, selfId: string, nameOf: (playerId: string) => string | null): string {
+export function announcement(round: WinnerSource, selfId: string, nameOf: (playerId: string) => string | null): string {
   const { playerIds, coins } = round.winners();
   const { messages, locales } = language;
   const count = coins.toLocaleString(locales);

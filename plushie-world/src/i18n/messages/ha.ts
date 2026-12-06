@@ -37,6 +37,7 @@ export default {
   lookHint: 'Danna don kallo da linzami',
   soundOn: 'Sauti a kunne',
   soundOff: 'Sauti a kashe',
+  flashlight: 'Tocila',
   fullScreen: 'Cikakken allo',
   leaveFullScreen: 'Fita cikakken allo',
   findCrypto: 'Nemo kirifto',

@@ -4,6 +4,7 @@ import { vrControls } from '../pause/controls.ts';
 import { AUDIO, VIEW_DISTANCE, nudge, type Slider } from '../pause/sliders.ts';
 import { SHADOWS, type Settings } from '../settings/Settings.ts';
 import { drawPlayIcon } from '../ui/playIcon.ts';
+import { flashlightLabel } from '../ui/FlashlightButton.ts';
 import { soundLabel } from '../ui/SoundButton.ts';
 import { ButtonBoard, GREEN, NAVY, type BoardButton } from './ButtonBoard.ts';
 
@@ -12,6 +13,8 @@ export interface VrMenuEvents {
   onClose: () => void;
   isMuted: () => boolean;
   onMute: () => void;
+  isFlashlightOn: () => boolean;
+  onFlashlight: () => void;
   onCenter: () => void;
   isFirstPerson: () => boolean;
   onChangeView: () => void;
@@ -77,6 +80,7 @@ export class VrMenu extends ButtonBoard {
     const rows: [label: string, press: () => void][][] = [
       [
         [night ? `☀️ ${messages.toDay}` : `🌙 ${messages.toNight}`, () => settings.change({ night: !night })],
+        ...(night ? ([[flashlightLabel(events.isFlashlightOn()), events.onFlashlight]] as [string, () => void][]) : []),
         [soundLabel(events.isMuted()), events.onMute],
       ],
       [
