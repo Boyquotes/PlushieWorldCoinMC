@@ -11,6 +11,8 @@ import {
   centerAbove,
   type MoveIntent,
 } from '../src/player/PlayerController.ts';
+import { JumpEffects } from '../src/player/jumpEffects.ts';
+import { JumpMotion } from '../src/player/jumpMotion.ts';
 import { buildWorld } from '../src/world/World.ts';
 import { FORECOURT, PRICE_BOXES, SPAWN, WORLD_SIZE } from '../src/world/layout.ts';
 
@@ -239,4 +241,93 @@ test('walks through the gate from the start, and cannot leave the forecourt', as
   const { x, y, z } = other.player.feet;
   assert.ok(x < FORECOURT.width / 2 && z < WORLD_SIZE / 2 + FORECOURT.depth);
   assertNear(y, 0, 0.05);
+});
+
+test('double jump flags as double and redirects cleanly in mid-air like a fresh launch', async () => {
+  const { player, run } = await playerAt(0, 12);
+  // First jump straight north.
+  run(0.35, { ...STAY, direction: NORTH, jump: true });
+  assert.equal(player.jumps, 1);
+  assert.equal(player.lastJumpWasDouble, false);
+  const zBeforeDouble = player.feet.z;
+
+  // Double jump toward +X (east): gives a fresh impulse in the new direction right away.
+  const east = new THREE.Vector3(1, 0, 0);
+  run(0.35, { ...STAY, direction: east, jump: true });
+  assert.equal(player.jumps, 2);
+  assert.equal(player.lastJumpWasDouble, true);
+  assert.ok(player.feet.x > 1.2, `expected crisp mid-air redirect east, got x=${player.feet.x}`);
+  assert.ok(player.feet.z <= zBeforeDouble + 0.5);
+});
+
+test('JumpMotion animates natural airborne pose, double-jump somersault, and landing squash without bone drift', () => {
+  const body = new THREE.Group();
+  const names = ['Chest', 'Arm_L', 'Arm_R', 'Leg_L', 'Leg_R', 'Horn_L', 'Horn_R'];
+  const bones = Object.fromEntries(
+    names.map((name) => {
+      const bone = new THREE.Object3D();
+      bone.name = name;
+      body.add(bone);
+      return [name, bone];
+    })
+  );
+
+  const motion = new JumpMotion(body);
+  // 1st jump: stretches upward and raises arms / strides legs without accumulating across frames.
+  motion.setGait('air');
+  motion.onJump(false);
+  assert.ok(motion.currentScaleY > 1.05);
+  for (let i = 0; i < 15; i++) {
+    motion.beforeMixer();
+    motion.update(STEP, i * 0.14);
+  }
+  assert.ok(bones.Arm_L.rotation.z < -0.5, 'left arm should lift during jump');
+  assert.ok(bones.Arm_R.rotation.z > 0.5, 'right arm should lift during jump');
+  assert.ok(Math.abs(bones.Leg_L.rotation.x) < 1.2 && Math.abs(bones.Leg_R.rotation.x) < 1.2, 'legs must not accumulate spin');
+
+  // Double jump: starts a full 360-degree mid-air forward flip with anticipation coil -> energetic stretch.
+  motion.onJump(true);
+  assert.equal(motion.isFlipping, true);
+  assert.ok(motion.currentScaleY < 0.9, 'brief mid-air coil before re-launch');
+  let maxFlip = 0;
+  let stretchedAfterCoil = false;
+  for (let i = 0; i < 35; i++) {
+    motion.beforeMixer();
+    motion.update(STEP, 2.2 + i * 0.08);
+    maxFlip = Math.max(maxFlip, motion.flipPivot.rotation.x);
+    if (i > 4 && motion.currentScaleY > 1.1) stretchedAfterCoil = true;
+  }
+  assert.ok(stretchedAfterCoil, 'double jump should rebound into an energetic stretch');
+  assert.ok(maxFlip > Math.PI * 1.8, `double jump should complete a full somersault, got ${maxFlip}`);
+  assert.equal(motion.isFlipping, false);
+
+  // Fall then land: triggers cushioned squash and returns bones cleanly to rest pose.
+  for (let i = 0; i < 25; i++) {
+    motion.beforeMixer();
+    motion.update(STEP, Math.max(0, 4.5 - i * 0.18));
+  }
+  const impact = motion.setGait('idle');
+  assert.ok(impact > 0.5);
+  assert.ok(motion.currentScaleY < 0.9, 'landing should squash the plushie');
+  for (let i = 0; i < 40; i++) {
+    motion.beforeMixer();
+    motion.update(STEP, 0);
+  }
+  assertNear(motion.currentScaleY, 1, 0.03);
+  assertNear(bones.Leg_L.rotation.x, 0, 0.03);
+  assertNear(bones.Arm_L.rotation.z, 0, 0.03);
+});
+
+test('JumpEffects spawns and cleans up double-jump air rings', () => {
+  const scene = new THREE.Scene();
+  const effects = new JumpEffects();
+  effects.spawnDoubleJump(scene, new THREE.Vector3(0, 2.2, 0));
+  effects.spawnGroundPuff(scene, new THREE.Vector3(0, 0, 0), 0.7);
+  assert.equal(effects.activeCount, 2);
+  assert.equal(scene.children.length, 2);
+
+  for (let i = 0; i < 40; i++) effects.update(STEP);
+  assert.equal(effects.activeCount, 0);
+  assert.equal(scene.children.length, 0);
+  effects.dispose();
 });

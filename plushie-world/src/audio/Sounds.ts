@@ -75,10 +75,31 @@ export class Sounds {
     else this.thud(330 * pitch, 0.09, 0.35 * volume);
   }
 
-  /** A springy rise. */
-  jump(volume = 1) {
-    this.tone({ kind: 'steps', from: 220, to: 560, start: 0, length: 0.18, volume: 0.3 * volume, type: 'sine' });
-    this.thud(600, 0.08, 0.3 * volume);
+  /** A natural springy rise; on double jump, a higher airy two-note rebound so it feels like a fresh launch. */
+  jump(volume = 1, isDouble = false) {
+    if (isDouble) {
+      this.tone({ kind: 'steps', from: 330, to: 820, start: 0, length: 0.17, volume: 0.28 * volume, type: 'sine' });
+      this.tone({ kind: 'steps', from: 520, to: 1080, start: 0.025, length: 0.17, volume: 0.16 * volume, type: 'triangle' });
+      this.thud(1350, 0.11, 0.24 * volume);
+      return;
+    }
+    this.tone({ kind: 'steps', from: 205, to: 520, start: 0, length: 0.17, volume: 0.28 * volume, type: 'sine' });
+    this.thud(560, 0.08, 0.28 * volume);
+  }
+
+  /** A soft muffled cushion when the plushie lands back on the ground. */
+  land(impact = 0.6, volume = 1) {
+    const strength = Math.min(1, Math.max(0.25, impact));
+    this.thud(220 + strength * 190, 0.095, (0.16 + strength * 0.24) * volume);
+    this.tone({
+      kind: 'steps',
+      from: 125 + strength * 25,
+      to: 64,
+      start: 0,
+      length: 0.08,
+      volume: (0.08 + strength * 0.1) * volume,
+      type: 'sine',
+    });
   }
 
   /** Two bright notes. */

@@ -651,7 +651,7 @@ export class Game {
     this.plushie.object.position.copy(feet);
     this.plushie.setGait(this.player.gait);
     this.plushie.face(this.player.yaw);
-    this.plushie.setJumps(this.player.jumps, feet);
+    this.plushie.setJumps(this.player.jumps, feet, this.player.lastJumpWasDouble);
     this.model.hornLight.update(deltaTime);
     this.plushie.update(deltaTime, feet);
     this.flashlight.follow(this.plushie.object, this.plushie.headlampOrigin(this.headlampPos));

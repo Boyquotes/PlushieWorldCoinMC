@@ -5,6 +5,8 @@ import { volumeAt, type Sounds } from '../audio/Sounds.ts';
 import { addEyes, Blinking } from './eyes.ts';
 import { addHeadlamp, Headlamp } from './headlamp.ts';
 import { addHornHalos, HornHalos, HornLight } from './hornHalo.ts';
+import { JumpEffects } from './jumpEffects.ts';
+import { JumpMotion } from './jumpMotion.ts';
 import type { Gait } from './gait.ts';
 import { PLAYER_HEIGHT } from './PlayerController.ts';
 
@@ -67,11 +69,15 @@ export class Plushie {
   private readonly blinking: Blinking;
   private readonly headlamp: Headlamp;
   private readonly hornHalos: HornHalos;
+  private readonly jumpMotion: JumpMotion;
+  private readonly jumpEffects = new JumpEffects();
   private readonly mixer: THREE.AnimationMixer;
   private readonly animations: THREE.AnimationClip[];
   private gait: Gait = 'idle';
   private targetYaw = 0;
   private jumps: number | null = null;
+  private airJumps = 0;
+  private pendingLandingImpact = 0;
   /** Half of the walk or run clip now played: a new one is a foot landing. */
   private stepIndex = 0;
 
@@ -79,7 +85,8 @@ export class Plushie {
     this.sounds = sounds;
     this.animations = model.animations;
     const body = cloneSkinned(model.scene);
-    this.object.add(body);
+    this.jumpMotion = new JumpMotion(body);
+    this.object.add(this.jumpMotion.root);
     this.blinking = new Blinking(body);
     this.headlamp = new Headlamp(body);
     this.hornHalos = new HornHalos(body, model.hornLight);
@@ -89,6 +96,10 @@ export class Plushie {
 
   setGait(gait: Gait) {
     if (gait === this.gait) return;
+    const landingImpact = this.jumpMotion.setGait(gait);
+    if (gait !== 'air') this.airJumps = 0;
+    if (landingImpact > 0) this.pendingLandingImpact = landingImpact;
+
     const [before, next] = [this.actionOf(this.gait), this.actionOf(gait)];
     if (before !== next) {
       before.fadeOut(FADE_SECONDS);
@@ -98,9 +109,19 @@ export class Plushie {
     this.stepIndex = 0;
   }
 
-  /** How many times they jumped: one more than before is heard. */
-  setJumps(jumps: number, listener: THREE.Vector3) {
-    if (this.jumps !== null && jumps !== this.jumps) this.sounds.jump(this.volumeFor(listener));
+  /** How many times they jumped: one more than before triggers takeoff feel, audio, and air effects. */
+  setJumps(jumps: number, listener: THREE.Vector3, isDouble?: boolean) {
+    if (this.jumps !== null && jumps > this.jumps) {
+      this.airJumps++;
+      const doubleJump = isDouble ?? this.airJumps >= 2;
+      this.sounds.jump(this.volumeFor(listener), doubleJump);
+      this.jumpMotion.onJump(doubleJump);
+      if (doubleJump) {
+        this.jumpEffects.spawnDoubleJump(this.object.parent, this.object.position);
+      } else {
+        this.jumpEffects.spawnGroundPuff(this.object.parent, this.object.position, 0.55);
+      }
+    }
     this.jumps = jumps;
   }
 
@@ -125,13 +146,23 @@ export class Plushie {
   update(deltaTime: number, listener: THREE.Vector3) {
     const turn = shortestTurn(this.object.rotation.y, this.targetYaw);
     this.object.rotation.y += turn * (1 - Math.exp(-TURN_RATE * deltaTime));
+    this.jumpMotion.beforeMixer();
     this.mixer.update(deltaTime);
+    this.jumpMotion.update(deltaTime, this.object.position.y);
+    if (this.pendingLandingImpact > 0) {
+      const impact = this.pendingLandingImpact;
+      this.pendingLandingImpact = 0;
+      this.sounds.land(impact, this.volumeFor(listener));
+      this.jumpEffects.spawnGroundPuff(this.object.parent, this.object.position, impact);
+    }
+    this.jumpEffects.update(deltaTime);
     this.blinking.update(deltaTime);
     this.hornHalos.update();
     this.playSteps(listener);
   }
 
   dispose() {
+    this.jumpEffects.dispose();
     this.headlamp.dispose();
     this.mixer.stopAllAction();
     this.object.removeFromParent();

@@ -16,10 +16,19 @@ export const FLY_CEILING = 50;
 const CEILING_SLOWING = 3;
 
 const JUMP_HEIGHT = 2.4;
-/** Seconds to the top of a jump: with the height, it gives the take-off speed and the gravity. */
+/** Seconds to the top of a jump: sets the base gravity; apex hang and snappier fall make the arc feel natural. */
 const JUMP_TIME = 0.465;
-const JUMP_SPEED = (2 * JUMP_HEIGHT) / JUMP_TIME;
 const GRAVITY = (2 * JUMP_HEIGHT) / (JUMP_TIME * JUMP_TIME);
+/** Vertical speed band around the peak where gravity eases slightly for a natural apex hang. */
+const APEX_SPEED = 2.2;
+const APEX_GRAVITY_FACTOR = 0.8;
+const FALL_GRAVITY_FACTOR = 1.24;
+/** Calibrated so a jump with the apex hang still peaks right at `JUMP_HEIGHT`. */
+const JUMP_SPEED = Math.sqrt(
+  2 * GRAVITY * JUMP_HEIGHT - (1 / APEX_GRAVITY_FACTOR - 1) * APEX_SPEED * APEX_SPEED
+);
+/** Share of horizontal velocity immediately redirected when kicking off a double jump in a new direction. */
+const DOUBLE_JUMP_REDIRECT = 0.65;
 
 /** A jump still works this long after walking off an edge. */
 const COYOTE_TIME = 0.1;
@@ -61,6 +70,8 @@ export class PlayerController {
   yaw = Math.PI;
   /** How many times they jumped. */
   jumps = 0;
+  /** Whether the most recent jump was a mid-air double jump. */
+  lastJumpWasDouble = false;
   /** Free of the ground and of gravity, but still stopped by what is solid. */
   flying = false;
 
@@ -133,14 +144,14 @@ export class PlayerController {
       this.jump();
       this.canDoubleJump = true;
     } else if (intent.jump && this.canDoubleJump) {
-      this.jump();
+      this.doubleJump(intent);
       this.canDoubleJump = false;
     } else if (grounded) {
       // Along the slope, and down onto the ground rather than floating off it.
       const settle = Math.max(0, ground.gap - CONTACT_MARGIN) / deltaTime;
       this.velocity.y = this.climbSpeed(ground) - settle;
     } else {
-      this.velocity.y -= GRAVITY * deltaTime;
+      this.velocity.y -= this.gravityFor(this.velocity.y) * deltaTime;
     }
   }
 
@@ -149,7 +160,25 @@ export class PlayerController {
     this.takingOff = true;
     this.jumpBuffer = 0;
     this.coyoteTimer = 0;
+    this.lastJumpWasDouble = false;
     this.jumps++;
+  }
+
+  /** A crisp fresh push-off in mid-air: resets vertical velocity and lets the player redirect cleanly. */
+  private doubleJump({ direction, run }: MoveIntent) {
+    this.jump();
+    this.lastJumpWasDouble = true;
+    if (direction.lengthSq() > 0) {
+      const speed = run ? RUN_SPEED : WALK_SPEED;
+      this.velocity.x = THREE.MathUtils.lerp(this.velocity.x, direction.x * speed, DOUBLE_JUMP_REDIRECT);
+      this.velocity.z = THREE.MathUtils.lerp(this.velocity.z, direction.z * speed, DOUBLE_JUMP_REDIRECT);
+      this.face(direction);
+    }
+  }
+
+  private gravityFor(vy: number): number {
+    if (Math.abs(vy) <= APEX_SPEED) return GRAVITY * APEX_GRAVITY_FACTOR;
+    return vy < 0 ? GRAVITY * FALL_GRAVITY_FACTOR : GRAVITY;
   }
 
   /** Brings the horizontal velocity closer to the wanted one. */
