@@ -152,6 +152,7 @@ export default {
   dexTrending: 'DEX-இல் டிரெண்டிங்',
   dexGainers: 'DEX-இல் அதிகம் உயர்ந்தவை',
   links: 'இணைப்புகள்',
+  socials: 'CoinMarketCap சமூக தளங்கள்',
   website: 'இணையதளம்',
   whitepaper: 'வெள்ளை அறிக்கை',
   explorer: 'எக்ஸ்ப்ளோரர்',

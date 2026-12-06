@@ -152,6 +152,7 @@ export default {
   dexTrending: 'DEX ಗಳಲ್ಲಿ ಟ್ರೆಂಡಿಂಗ್',
   dexGainers: 'DEX ಗಳಲ್ಲಿ ಹೆಚ್ಚು ಏರಿದವು',
   links: 'ಲಿಂಕ್‌ಗಳು',
+  socials: 'CoinMarketCap ಸೋಶಿಯಲ್ಸ್',
   website: 'ವೆಬ್‌ಸೈಟ್',
   whitepaper: 'ಶ್ವೇತಪತ್ರ',
   explorer: 'ಎಕ್ಸ್‌ಪ್ಲೋರರ್',

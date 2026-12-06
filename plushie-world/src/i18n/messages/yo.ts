@@ -152,6 +152,7 @@ export default {
   dexTrending: 'Gbajúmọ̀ lórí DEX',
   dexGainers: 'Àwọn tó gòkè jù lórí DEX',
   links: 'Àwọn ìjápọ̀',
+  socials: 'Àwọn Ìkànnì CoinMarketCap',
   website: 'Ojú òpó',
   whitepaper: 'Ìwé funfun',
   explorer: 'Olùṣàwárí',

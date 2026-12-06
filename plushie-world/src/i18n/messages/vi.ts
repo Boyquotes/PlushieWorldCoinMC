@@ -152,6 +152,7 @@ export default {
   dexTrending: 'Xu hướng trên DEX',
   dexGainers: 'Tăng mạnh nhất trên DEX',
   links: 'Liên kết',
+  socials: 'Mạng xã hội CoinMarketCap',
   website: 'Trang web',
   whitepaper: 'Sách trắng',
   explorer: 'Trình khám phá',

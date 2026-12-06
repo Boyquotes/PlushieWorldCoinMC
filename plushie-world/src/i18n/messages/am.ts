@@ -152,6 +152,7 @@ export default {
   dexTrending: 'በDEX ላይ ተወዳጅ',
   dexGainers: 'በDEX ላይ ከፍተኛ ጭማሪ',
   links: 'አገናኞች',
+  socials: 'CoinMarketCap ማህበራዊ ገጾች',
   website: 'ድረ ገጽ',
   whitepaper: 'ነጭ ወረቀት',
   explorer: 'አሳሽ',

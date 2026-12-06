@@ -152,6 +152,7 @@ export default {
   dexTrending: 'DEX 熱門',
   dexGainers: 'DEX 漲幅榜',
   links: '連結',
+  socials: 'CoinMarketCap 官方社群',
   website: '網站',
   whitepaper: '白皮書',
   explorer: '區塊瀏覽器',

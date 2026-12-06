@@ -152,6 +152,7 @@ export default {
   dexTrending: 'Masu tashe a DEX',
   dexGainers: 'Mafi hauhawa a DEX',
   links: 'Hanyoyin haɗi',
+  socials: 'Kafafen CoinMarketCap',
   website: 'Shafin yanar gizo',
   whitepaper: 'Farar takarda',
   explorer: 'Mai bincike',

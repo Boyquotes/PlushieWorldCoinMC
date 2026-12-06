@@ -152,6 +152,7 @@ export default {
   dexTrending: 'Na-ewu ewu na DEX',
   dexGainers: 'Ndị kacha rịa elu na DEX',
   links: 'Njikọ',
+  socials: 'Ọwa Mgbasa Ozi CoinMarketCap',
   website: 'Weebụsaịtị',
   whitepaper: 'Akwụkwọ ọcha',
   explorer: 'Ihe nchọgharị',

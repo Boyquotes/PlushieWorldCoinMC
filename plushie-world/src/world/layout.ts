@@ -257,6 +257,13 @@ export const GUIDE_BOARD: PanelPlace = {
   yaw: 0.5,
 };
 
+/** Official CoinMarketCap social links: symmetrically across from the guide board on the right of the forecourt, turned to players. */
+export const SOCIALS_BOARD: PanelPlace = {
+  position: [6.5, 2.975, WORLD_SIZE / 2 + 16],
+  size: [6, 5.95, 0.25],
+  yaw: -0.5,
+};
+
 /** The circle in the middle of the world, where a copy of a box comes: the boxes stand around it, and nothing in it. */
 export const CIRCLE_RADIUS = 10;
 

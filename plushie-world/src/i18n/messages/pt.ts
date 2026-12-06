@@ -152,6 +152,7 @@ export default {
   dexTrending: 'Em alta nas DEX',
   dexGainers: 'Maiores altas nas DEX',
   links: 'Links',
+  socials: 'Redes do CoinMarketCap',
   website: 'Site',
   whitepaper: 'Whitepaper',
   explorer: 'Explorador',

@@ -152,6 +152,7 @@ export default {
   dexTrending: 'DEX irratti beekamoo',
   dexGainers: 'DEX irratti kan baay’ee ol ka’an',
   links: 'Geessituuwwan',
+  socials: 'Miidiyaa Hawaasaa CoinMarketCap',
   website: 'Marsariitii',
   whitepaper: 'Waraqaa adii',
   explorer: 'Sakatta’aa',

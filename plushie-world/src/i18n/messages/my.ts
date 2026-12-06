@@ -152,6 +152,7 @@ export default {
   dexTrending: 'DEX တွင် ခေတ်စား',
   dexGainers: 'DEX တွင် အတက်ဆုံး',
   links: 'လင့်ခ်များ',
+  socials: 'CoinMarketCap လူမှုကွန်ရက်များ',
   website: 'ဝဘ်ဆိုက်',
   whitepaper: 'စာတမ်းဖြူ',
   explorer: 'ရှာဖွေကိရိယာ',

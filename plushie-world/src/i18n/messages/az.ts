@@ -152,6 +152,7 @@ export default {
   dexTrending: 'DEX-lərdə trend',
   dexGainers: 'DEX-lərdə artanlar',
   links: 'Keçidlər',
+  socials: 'CoinMarketCap Sosial Şəbəkələr',
   website: 'Veb-sayt',
   whitepaper: 'Ağ kitab',
   explorer: 'Eksplorer',

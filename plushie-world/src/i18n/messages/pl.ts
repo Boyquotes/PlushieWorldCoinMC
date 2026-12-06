@@ -152,6 +152,7 @@ export default {
   dexTrending: 'Popularne na DEX-ach',
   dexGainers: 'Wzrosty na DEX-ach',
   links: 'Linki',
+  socials: 'Społeczność CoinMarketCap',
   website: 'Strona',
   whitepaper: 'Biała księga',
   explorer: 'Eksplorator',

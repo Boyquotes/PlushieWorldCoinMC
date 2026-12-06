@@ -152,6 +152,7 @@ export default {
   dexTrending: 'Zinazovuma kwenye DEX',
   dexGainers: 'Zilizopanda zaidi kwenye DEX',
   links: 'Viungo',
+  socials: 'Mitandao ya CoinMarketCap',
   website: 'Tovuti',
   whitepaper: 'Waraka mweupe',
   explorer: 'Kichunguzi',

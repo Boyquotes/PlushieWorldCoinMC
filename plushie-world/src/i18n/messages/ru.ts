@@ -152,6 +152,7 @@ export default {
   dexTrending: 'В тренде на DEX',
   dexGainers: 'Рост на DEX',
   links: 'Ссылки',
+  socials: 'Соцсети CoinMarketCap',
   website: 'Сайт',
   whitepaper: 'Белая книга',
   explorer: 'Обозреватель',

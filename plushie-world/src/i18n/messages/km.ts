@@ -152,6 +152,7 @@ export default {
   dexTrending: 'ពេញនិយមលើ DEX',
   dexGainers: 'ឡើងខ្លាំងបំផុតលើ DEX',
   links: 'តំណ',
+  socials: 'បណ្ដាញសង្គម CoinMarketCap',
   website: 'គេហទំព័រ',
   whitepaper: 'ឯកសារស',
   explorer: 'កម្មវិធីរុករក',

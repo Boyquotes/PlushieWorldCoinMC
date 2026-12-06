@@ -180,6 +180,7 @@ export interface Messages {
 
   // The panels of a crypto.
   links: string;
+  socials: string;
   website: string;
   whitepaper: string;
   explorer: string;

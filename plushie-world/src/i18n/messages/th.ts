@@ -152,6 +152,7 @@ export default {
   dexTrending: 'มาแรงบน DEX',
   dexGainers: 'ขึ้นมากสุดบน DEX',
   links: 'ลิงก์',
+  socials: 'โซเชียล CoinMarketCap',
   website: 'เว็บไซต์',
   whitepaper: 'เอกสารไวต์เปเปอร์',
   explorer: 'ตัวสำรวจ',

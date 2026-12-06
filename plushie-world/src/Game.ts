@@ -60,6 +60,7 @@ import { INDICATOR_BOARDS, PRICE_BOXES, SPAWN, circleBlock } from './world/layou
 import type { Press } from './world/Pressable.ts';
 import { PressPicker } from './world/PressPicker.ts';
 import { Sky } from './world/Sky.ts';
+import { SocialsBoard } from './world/SocialsBoard.ts';
 import { TrendingBoard } from './world/TrendingBoard.ts';
 import { Portico } from './world/Portico.ts';
 import { buildWorld } from './world/World.ts';
@@ -164,6 +165,7 @@ export class Game {
     const ground = buildWorld(this.scene, physics);
     const portico = new Portico(this.scene, physics);
     const guideBoard = new GuideBoard(this.scene, physics);
+    const socialsBoard = new SocialsBoard(this.scene, physics);
     followFearGreed((index) => {
       portico.show(index);
       guideBoard.showFearGreed(index.value);
@@ -205,7 +207,7 @@ export class Game {
     followRwa((assets) => rwaBoard.show(assets));
     this.coinStands = PRICE_BOXES.map((block) => new CoinStand(physics, block));
     this.scene.add(...this.coinStands.map(({ object }) => object));
-    this.pressPicker = new PressPicker([guideBoard, categoryBoard, ...this.coinStands.map(({ linkPanel }) => linkPanel)], physics);
+    this.pressPicker = new PressPicker([guideBoard, socialsBoard, categoryBoard, ...this.coinStands.map(({ linkPanel }) => linkPanel)], physics);
     void this.addCharts();
     this.kiosk = new Kiosk(this.scene, physics);
     const kioskEvents: KioskEvents = {

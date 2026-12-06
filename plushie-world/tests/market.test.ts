@@ -19,7 +19,8 @@ import { parsePrice } from '../src/market/prices.ts';
 import { parseRwa } from '../src/market/rwa.ts';
 import { parseCoins, parseMovers, parseNewCoins } from '../src/market/trending.ts';
 import { parseMarketChange, weatherOf } from '../src/market/weather.ts';
-import { CANDLE_BOARD, FAR_BOARDS, PRICE_BOXES, WORLD_SIZE, chartBoardOf } from '../src/world/layout.ts';
+import { CANDLE_BOARD, FAR_BOARDS, FORECOURT, GUIDE_BOARD, PRICE_BOXES, SOCIALS_BOARD, WORLD_SIZE, chartBoardOf } from '../src/world/layout.ts';
+import { CMC_SOCIALS } from '../src/world/SocialsBoard.ts';
 
 // English.
 language.choose(LANGUAGES[0]);
@@ -204,4 +205,14 @@ test('no two charts stand in the same place', () => {
   boards.forEach(([x1, , z1], i) =>
     boards.slice(i + 1).forEach(([x2, , z2]) => assert.ok(Math.abs(z1 - z2) >= 1 || Math.abs(x1 - x2) >= 5.2))
   );
+});
+
+test('the socials board mirrors the guide board in the forecourt and links all 8 official CoinMarketCap socials', () => {
+  assert.equal(SOCIALS_BOARD.position[0], -GUIDE_BOARD.position[0]);
+  assert.equal(SOCIALS_BOARD.position[2], GUIDE_BOARD.position[2]);
+  assert.equal(SOCIALS_BOARD.yaw, -GUIDE_BOARD.yaw);
+  assert.ok(Math.abs(SOCIALS_BOARD.position[0]) + SOCIALS_BOARD.size[0] / 2 < FORECOURT.width / 2);
+  assert.equal(CMC_SOCIALS.length, 8);
+  assert.equal(new Set(CMC_SOCIALS.map(({ id }) => id)).size, 8);
+  for (const { url } of CMC_SOCIALS) assert.ok(url.startsWith('https://'), url);
 });

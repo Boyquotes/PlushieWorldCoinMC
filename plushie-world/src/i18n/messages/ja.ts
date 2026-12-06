@@ -152,6 +152,7 @@ export default {
   dexTrending: 'DEXのトレンド',
   dexGainers: 'DEXの値上がり',
   links: 'リンク',
+  socials: 'CoinMarketCap 公式SNS',
   website: 'サイト',
   whitepaper: 'ホワイトペーパー',
   explorer: 'エクスプローラー',

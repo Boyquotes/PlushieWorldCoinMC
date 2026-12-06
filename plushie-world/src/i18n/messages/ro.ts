@@ -152,6 +152,7 @@ export default {
   dexTrending: 'În tendințe pe DEX-uri',
   dexGainers: 'Creșteri pe DEX-uri',
   links: 'Linkuri',
+  socials: 'Rețele CoinMarketCap',
   website: 'Site web',
   whitepaper: 'Carte albă',
   explorer: 'Explorator',

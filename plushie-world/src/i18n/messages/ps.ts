@@ -152,6 +152,7 @@ export default {
   dexTrending: 'په DEX کې رواج',
   dexGainers: 'په DEX کې ډېر لوړ شوي',
   links: 'لینکونه',
+  socials: 'د CoinMarketCap ټولنیزې شبکې',
   website: 'وېب پاڼه',
   whitepaper: 'سپینه پاڼه',
   explorer: 'لټوونکی',

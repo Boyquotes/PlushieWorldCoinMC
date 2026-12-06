@@ -152,6 +152,7 @@ export default {
   dexTrending: 'پرطرفدار در DEXها',
   dexGainers: 'بیشترین رشد در DEXها',
   links: 'پیوندها',
+  socials: 'شبکه‌های اجتماعی CoinMarketCap',
   website: 'وب‌سایت',
   whitepaper: 'سپیدنامه',
   explorer: 'کاوشگر',

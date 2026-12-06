@@ -152,6 +152,7 @@ export default {
   dexTrending: 'DEX वर ट्रेंडिंग',
   dexGainers: 'DEX वर सर्वाधिक वाढ',
   links: 'लिंक',
+  socials: 'CoinMarketCap सोशल',
   website: 'वेबसाइट',
   whitepaper: 'श्वेतपत्रिका',
   explorer: 'एक्सप्लोरर',

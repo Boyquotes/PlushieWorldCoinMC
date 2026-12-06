@@ -152,6 +152,7 @@ export default {
   dexTrending: 'الرائج على منصات DEX',
   dexGainers: 'الأكثر ارتفاعًا على DEX',
   links: 'روابط',
+  socials: 'شبكات CoinMarketCap',
   website: 'الموقع',
   whitepaper: 'الورقة البيضاء',
   explorer: 'المستكشف',

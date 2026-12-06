@@ -152,6 +152,7 @@ export default {
   dexTrending: 'Tren ing DEX',
   dexGainers: 'Mundhak paling akeh ing DEX',
   links: 'Tautan',
+  socials: 'Media Sosial CoinMarketCap',
   website: 'Situs web',
   whitepaper: 'Buku putih',
   explorer: 'Penjelajah',
